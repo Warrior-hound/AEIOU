@@ -373,7 +373,7 @@ function onChange(c){
       CH.lastMedium = b; break;
     }
     case 'bass_change': case 'timbre_change': case 'change':
-      if(c.mag >= 2.2 && medOk){
+      if(c.mag >= 2.2 && medOk && LY.warm < 8){
         const fl = (D.B || D.A).flavor || FL.cur, mood = F.breakdown ? 'calm' : (F.energy > .55 ? 'hard' : 'mid'), c2 = mk(mood, fl);
         D.fade(c2, beatSec() * (fl === 'psy' ? 8 : 4));
         CH.lastMedium = b;
@@ -404,7 +404,8 @@ function triggerDrop(auto){
 // that layer usually is in this song. A layer coming IN or dropping OUT is the arrangement changing: on the bar's "1" the
 // current pattern evolves with it (a layer joins = the pattern gains that part, leaves = it simplifies). The kick coming
 // back after 2+ bars away is the drop.
-const LY = { keys: ['bass', 'lowmid', 'mid', 'high', 'kick', 'snare', 'hat'], acc: {}, n: 0, ref: {}, on: {}, away: {}, held: {}, lastBar: -1, warm: 0 };
+const LY = { keys: ['bass', 'lowmid', 'mid', 'high', 'kick', 'snare', 'hat'], acc: {}, n: 0, ref: {}, on: {}, away: {}, held: {}, lastBar: -1, warm: 0,
+  sig: '', sec: null, cand: null, cn: 0, secBars: 0, nSec: 0, looks: [], maxD: 0, hist: [] };
 function layersTick(dt){
   const F = audio.F;
   if(F.silent || (F.quiet || 0) > 2){ LY.warm = 0; LY.n = 0; for(const k of LY.keys) LY.acc[k] = 0; return; }
@@ -425,6 +426,32 @@ function layersTick(dt){
   }
   LY.n = 0; LY.warm++;
   if(LY.warm > 4 && (ins.length || outs.length)) layersChanged(ins, outs);
+  // ARRANGEMENT over time: which layers play, bar by bar. A new section = 2+ layers differ from the section's mix for 2 bars.
+  const sig = LY.keys.map((k, i) => LY.on[k] ? 'BLMHKSh'[i] : '.').join('');
+  LY.sig = sig; LY.hist.push(sig); if(LY.hist.length > 64) LY.hist.shift();
+  const dist = (a, x) => { let d = 0; for(let i = 0; i < a.length; i++) if(a[i] !== x[i]) d++; return d; };
+  if(LY.warm <= 4) return;
+  if(LY.sec === null){ LY.sec = sig; LY.secBars = 0; LY.nSec = 1; return; }
+  LY.secBars++;
+  if(dist(sig, LY.sec) >= 2){
+    if(LY.cand && dist(sig, LY.cand) <= 1) LY.cn++; else { LY.cand = sig; LY.cn = 1; }
+    if(LY.cn >= 2){ const prev = LY.sec; LY.sec = LY.cand; LY.cand = null; LY.cn = 0; LY.secBars = 0; LY.nSec++; onArrangement(prev, LY.sec, dist); }
+  } else { LY.cand = null; LY.cn = 0; }
+}
+// a new section of the song (from the bars): a section that RETURNS gets its earlier look back; a new one gets a fresh scene
+// whose intensity follows how full the arrangement is
+function onArrangement(prev, sig, dist){
+  const c = D.B || D.A, dens = [...sig].filter(x => x !== '.').length;
+  LY.maxD = Math.max(LY.maxD, dens);
+  if(c){ LY.looks = LY.looks.filter(l => l.sig !== prev); LY.looks.push({ sig: prev, c: structuredClone(c) }); if(LY.looks.length > 12) LY.looks.shift(); }
+  CH.note('section (bars): ' + prev + ' -> ' + sig);
+  if(!S.auto || S.show !== 'party' || audio.lastBeatInt < D.hold) return;
+  if(audio.lastBeatInt - D.lastNewBeat < 16) return;                         // a scene that just started keeps its bars
+  const back = LY.looks.filter(l => dist(l.sig, sig) <= 1).pop();
+  if(back){ const c2 = structuredClone(back.c); c2.amt2T = undefined; D.fade(c2, beatSec() * 8, 4); toast('section returns: ' + sig + ' - its look comes back'); return; }
+  const mood = dens >= LY.maxD ? 'hard' : dens <= Math.max(1, LY.maxD - 3) ? 'calm' : 'mid';
+  D.fade(D.make(mood, undefined, (c || {}).flavor || FL.cur), beatSec() * 4);
+  toast('new section: ' + sig + ' (' + mood + ')');
 }
 function layersChanged(ins, outs){
   if(!S.auto || S.show !== 'party' || audio.lastBeatInt < D.hold) return;
@@ -881,6 +908,8 @@ function drawDebug(){
     `src ${F.source}  bpm ${F.bpm.toFixed(2)} beat ${F.beatCount} ph ${F.beat.toFixed(2)}  visLat ${S.visLat}ms inLat ${(audio.inputLatency * 1000).toFixed(0)}ms\n` +
     `reactor ${rs}\n` +
     `smart ${S.smart ? 'on' : 'off'} [${A.SMART.D.src}] ${A.SMART.AX.map((k, i) => k.slice(0, 4) + ' ' + A.SMART.D.v[i].toFixed(2)).join(' ')}\n` +
+    `layers ${LY.sig || '-'}  section ${LY.nSec} (${LY.secBars} bars)  recent ${LY.hist.slice(-8).join(' ')}
+` +
     `tags ${A.SMART.D.tags.map(t => t.tag + ' ' + (+t.score).toFixed(2)).join(', ') || '-'}  combo match ${((D.B || D.A || {}).score || 0).toFixed(2)}\n` +
     (A.AI && A.AI.enabled ? `ai ${A.AI.status} opacity ${A.AI.opacity.toFixed(2)} fps ${A.AI.fps} style ${A.AI.style} drops ${A.AI.dropCount}\n` : '') +
     `room ${RS.mode >= 0 ? ROOM_MODES[RS.mode] : '-'} amt ${RS.amt.toFixed(2)} (${RS.why || '-'}) dir ${RS.dir > 0 ? '>' : '<'}\n` +
@@ -1018,6 +1047,6 @@ window.__aeiou = {
   force: (g, g2, xf, xn) => { const c = D.make('mid', g); if(g2 !== undefined){ c.L[1] = g2 >= 0 ? D.makeLayer(g2, false, 'mid') : null; c.amt2 = g2 >= 0 ? .9 : 0; } if(xf !== undefined){ c.L[0].xf = xf; c.L[0].xn = xn || 6; } D.cut(c); },
   perf, Qa, setPalette, FL, chooseFlavor, onChange, CH, RS, roomStart, ROOM_MODES
 };
-A.ctl = { layersChanged: (a, b) => layersChanged(a, b), audio, D, S, toast, currentPalette, get state(){ return lastState; } };
+A.ctl = { layersChanged: (a, b) => layersChanged(a, b), LY, onArrangement: (p, q) => onArrangement(p, q, (a, x) => { let d = 0; for(let i = 0; i < a.length; i++) if(a[i] !== x[i]) d++; return d; }), audio, D, S, toast, currentPalette, get state(){ return lastState; } };
 start();
 })();
