@@ -133,7 +133,7 @@ function sceneReport(kind, from, to, dur){
     const nm = c => c ? c.L.map(L => L && G[L.g].name + (L.neon ? '~n' : '') + (L.twinOf !== undefined ? '~twin' : '')).filter(Boolean).join('+') : '';
     const b = audio.lastBeatInt;
     A.CVJ.send({ type: 'plan_event', ev: kind, what: (from ? nm(from) + ' -> ' : '') + nm(to) + (kind === 'fade' ? ' [' + TRANS_NAMES[D.trans] + ' ' + (+dur).toFixed(1) + 's]' : ''),
-      pos: +planPos().toFixed(1), beat: b, down: CH.onsetNow ? 'onset' : toDownbeat(b), ph: +(audio.F.beat || 0).toFixed(2), sec: planSec() ? planSec().label : '', why: (CH.log || []).slice(-1)[0] || '' });
+      pos: +planPos().toFixed(1), beat: b, down: CH.onsetNow ? 'onset' : toDownbeat(b), ph: +(audio.F.beat || 0).toFixed(2), sec: planSec() ? planSec().label : '', why: (CP.why ? '[' + CP.why + '] ' : '') + ((CH.log || []).slice(-1)[0] || '') });
   } catch(e){}
 }
 const D = {
@@ -304,7 +304,7 @@ const D = {
     if(!manual && !opt.force && this.cq) return;                                   // a beat-quantised cut is about to happen
     if(!manual && !opt.force && audio.lastBeatInt < (this.lockUntil || 0)) return; // let a fresh drop scene breathe
     if(this.pending && this.pending.opt && this.pending.opt.manual && !opt.manual) return;   // never overwrite the operator's pick
-    if(this.B || this.q){ this.pending = { c, dur, trans, opt }; return; }       // keep only the latest pending change
+    if(this.B || this.q){ if(manual) this.pending = { c, dur, trans, opt }; return; }   // automatic changes never chain behind a transition
     if(!manual && !opt.exact) dur = musicalDur(c);
     const b = audio.lastBeatInt;
     this.q = { c, dur: Math.max(.05, dur), trans, opt, startBeat: manual ? b : b + toDownbeat(b) };   // start on a REAL downbeat
@@ -318,22 +318,18 @@ const D = {
   },
   // small musical variation on phrase boundaries - same layers, new flavour
   vary(){
-    const src = this.B || this.A;
-    if(!src) return;
-    const c = structuredClone(src);
+    const c = this.B || this.A;
+    if(!c) return;
     const r = Math.random();
     const L = c.L[0];
-    const oldXf = L.xf;
     if(r < .3){ const nl = this.makeLayer(L.g, true, c.mood, c.flavor); L.xf = nl.xf; L.xn = nl.xn; L.xrotSpd = nl.xrotSpd; toast('vary: ' + XF_NAMES[L.xf]); }
     else if(r < .5){ const fp = FLAVOR_PALS[c.flavor || 'peak']; c.pal = fp[(fp.indexOf(c.pal) + 1 + ((Math.random() * (fp.length - 1)) | 0)) % fp.length]; setPalette(c.pal, false); toast('vary: palette ' + PALETTES[c.pal].name); }
     else if(r < .65){ L.route = this.makeLayer(L.g, true, c.mood).route; if(c.L[1]) c.L[1].route = this.makeLayer(c.L[1].g, false, c.mood).route; toast('vary: modulation re-routed'); }
     else if(r < .8){ c.fx.edge = c.fx.edge ? 0 : rnd(.4, .8); toast('vary: outline ' + (c.fx.edge ? 'on' : 'off')); }
     else if(c.L[1]){ c.blend = (c.blend + 1 + ((Math.random() * 5) | 0)) % 6; toast('vary: blend ' + BLEND_NAMES[c.blend]); }
     else { L.xn = L.xf === 1 ? pick([3, 4, 6, 8, 12]) : L.xn; L.seed = Math.random(); toast('vary: reseed'); }
-    const fam = x => (x === 1 || x === 2 || x === 3) ? x : 0;
-    const tr = L.xf !== oldXf || L.xn !== src.L[0].xn ? (fam(L.xf) && fam(L.xf) === fam(oldXf) ? 7 : 4) : (L.seed !== src.L[0].seed ? 4 : 0);
-    this.fade(c, (1 + Math.round(Math.random())) * 4 * beatSec(), tr, { vary: true, exact: true });
   },
+
   // DROP BLOOM: the neon version of the current scene opens up into its full wild version (same scene, no cut)
   startBloom(){
     const c = this.A; if(!c) return false;
@@ -415,7 +411,7 @@ function handleEvents(){
       }
       // CONDUCTOR cues (Claude plans, we execute on the beat): next_phrase / after_bars:N on a downbeat
       if(S.auto && b >= D.hold && toDownbeat(b) === 0 && A.CVJ){
-        const cc = A.CVJ.dueCue(b, S.phrase);
+        const cc = performance.now() / 1000 - CP.t0 > 16 * beatSec() ? A.CVJ.dueCue(b, S.phrase) : null;   // a fresh scene is not replaced by a cue
         if(cc){ D.fade(cc, beatSec() * 8, cc._cueTrans, { exact: false }); CH.lastNew = b; CH.lastVaryFallback = b; CH.lastAny = b; }
       }
       // FALLBACK when the music doesn't change: vary on every phrase, and move to a NEW combo
@@ -442,8 +438,7 @@ function handleEvents(){
       CH.kickAway = true; CH.tension = true; DR.armed = true;
       const riser = audio.reactor && audio.reactor.latest && audio.reactor.latest.state === 'build';
       if(S.auto && audio.lastBeatInt >= D.hold && !riser){
-        const cb = A.CVJ && A.CVJ.take('next_breakdown', 'calm');
-        D.fade(cb || D.make('calm', undefined, FL.cur === 'peak' ? chooseFlavor(false) : FL.cur), beatSec() * (FL.cur === 'psy' ? 16 : 8), cb && cb._cueTrans !== undefined ? cb._cueTrans : 1);
+        cpAdd(.6, 'breakdown');                            // the pressure model answers it on a bar "1" (calm scene: newScene reads the breakdown)
       }
       toast('BREAKDOWN');
     } else if(ev === 'return'){
@@ -779,7 +774,7 @@ function onMoment(m){
   CH.note('moment: ' + m.kind);
   switch(m.kind){
     case 'beat_in': case 'beat_out': break;      // the reactor hears the kick come and go (kick_return / kick_out) - the music decides
-    case 'break': brkArm = performance.now() / 1000 + 3; break;      // armed: only if the music REALLY drops out (checked every frame)
+    case 'break': break;                                             // the music itself (silence / return) handles real stops
     case 'big_line': flash = Math.max(flash, .12 + .2 * S.flashAmt); audio.kick = 1; cpAdd(.2, 'big line'); break;
     case 'singer_change': {                                                                       // new voice = new colour role, same scene
       const c = D.B || D.A; if(!c) break;
@@ -942,9 +937,9 @@ function buildState(dt){
   // energy for this section (the reactor energy is normalised, so nearly every loud song reads ~1)
   { const ps = planSec(), songE = ps ? ps.energy : (A.CVJ && A.CVJ.songInfo && A.CVJ.songInfo.energy ? A.CVJ.songInfo.energy : F.energy);
     const tempoK = clamp((audio.bpm || 120) / 128, .55, 1.2);
-    const lvl = (0.35 + 0.45 * songE + 0.3 * (F.bassAvg !== undefined ? F.bassAvg : F.bass) * I + 1.1 * F.build) * tempoK * (1 - .45 * calm) * (1 + sk * (SD[0] - .5) * .5);
-    mtLvl += (lvl - mtLvl) * (1 - Math.exp(-dt / 1.5));
-    mt += dt * (performance.now() / 1000 < brkUntil ? 0 : mtLvl + 0.35 * F.bass * I + 1.2 * F.drop); }   // a break freezes motion
+    void songE;
+    // motion surges with every bass hit (the groove) - yesterday's feel; only the overall scale follows the song's tempo
+    mt += dt * (0.45 + 0.9 * F.bass * I + 0.5 * F.energy + 1.4 * F.drop + 1.8 * F.build) * (1 - .45 * calm) * (1 + sk * (SD[0] - .5) * .7) * clamp(tempoK, .75, 1.1); }
   songUpdate(dt, F);
   if(palMix < 1) palMix = Math.min(1, palMix + dt / palDur);
   const cA = D.A, cB = D.B, m = cB ? ease(D.mix) : 0;
