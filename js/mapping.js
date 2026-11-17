@@ -23,12 +23,12 @@ const hash = x => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s
 const MAXV = 48;
 // Mapped shapes use crisp 1-2 colour palettes: white + one accent (cosine palette oscillating accent <-> near-white)
 function duo(name, acc, hiMix, acc2){
-  const hi = acc2 || acc.map(v => v + (1 - v) * (hiMix === undefined ? .7 : hiMix));
+  const hi = acc2 || acc.map(v => v + (1 - v) * (hiMix === undefined ? .3 : Math.min(hiMix, .3)));   /* neon: highlights stay coloured */
   return { name, p: [acc.map((v, i) => (v + hi[i]) / 2), acc.map((v, i) => (hi[i] - v) / 2), [1, 1, 1], [.5, .5, .5]] };
 }
 // (ROOM derived in normalize)
 const DUO = [duo('CYAN', [0, .8, 1]), duo('MAGENTA', [1, 0, .7]), duo('RED', [1, .04, .03], .55), duo('AMBER', [1, .5, 0], .6),
-  duo('UV', [.5, .08, 1]), duo('LIME', [.55, 1, 0], .6), duo('WHITE', [.9, .92, 1], 1), duo('ICE', [.1, .35, 1]),
+  duo('UV', [.5, .08, 1]), duo('LIME', [.55, 1, 0], .6), duo('WHITE', [.9, .92, 1], 1, [1, 1, 1]), duo('ICE', [.1, .35, 1]),
   duo('MAGENTA+CYAN', [1, 0, .7], 0, [0, .85, 1]), duo('RED+AMBER', [1, .02, .05], 0, [1, .6, 0])];
 
 // ------------------------------------------------------------------ catalogue
@@ -672,7 +672,7 @@ function fromWall(s, y){
 const MF = { sig: '', map: null, prev: null, t0: 0, dur: 2 };
 const MD = { cur: null, until: -1, phase: 'normal', lastPick: -99, pal: 0 };
 const newPal = (fl) => { const L = FLAVOR_DUO[fl || 'peak'] || FLAVOR_DUO.peak; let i, n = 0; do { i = L[(Math.random() * L.length) | 0]; } while(i === MD.pal && n++ < 8); MD.pal = i; };
-const FLAVOR_DUO = { psy: [4, 1, 5, 8, 0], techno: [6, 2, 6, 2, 7], peak: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] };
+const FLAVOR_DUO = { psy: [4, 1, 5, 8, 0], techno: [2, 3, 4, 7, 8, 9], peak: [0, 1, 2, 3, 4, 5, 7, 8, 9] };   /* WHITE (6) only on some drops */
 function pickNormal(st){
   if(st && st.show === 'gathering'){       // gentle intro: slow waves / chases on the frames, soft fills
     return { patT: Math.random() < .5 ? 'wave' : 'pingpong', patF: Math.random() < .5 ? 'wave' : 'breathe', bord: Math.random() < .5 ? 2 : 1, bordF: 0,
@@ -698,6 +698,12 @@ function pickNormal(st){
     hue: Math.random(), seed: Math.random()
   };
   if(c.patT === 'all' && c.bord < 5) c.bord = Math.random() < .5 ? 5 : 6;
+  if(!st || !(st.hype > .35)){                                   // normal groove: no flicker on the shapes (drops bring it)
+    const calmT = { random: 'chase', all: 'wave', hits: 'alternate' };
+    if(calmT[c.patT]) c.patT = calmT[c.patT]; if(calmT[c.patF]) c.patF = calmT[c.patF];
+    if(c.bord === 10 || c.bord === 4) c.bord = Math.random() < .5 ? 2 : 1;
+    if(c.bordF === 10) c.bordF = 0;
+  }
   return c;
 }
 function applyChange(c, st){
@@ -772,9 +778,10 @@ const API = {
     const b = st.beatCount;
     MD.fl = st.flavor;
     if(!MD.cur){ newPal(st.flavor); MD.cur = pickNormal(st); }
-    for(const ev of F.events){
+    const evs = MD.hit ? F.events.concat(F.events.indexOf('drop') < 0 ? ['drop'] : []) : F.events; MD.hit = false;
+    for(const ev of evs){
       if(ev === 'drop'){
-        newPal(st.flavor);
+        newPal(st.flavor); if(Math.random() < .35) MD.pal = 6;
         MD.cur = Object.assign(pickNormal(st), { patT: 'all', patF: 'all', bord: st.flavor === 'techno' ? 10 : st.flavor === 'psy' ? 2 : (Math.random() < .5 ? 4 : 1), fill: Math.random() < .5 ? 2 : 1, fillSrc: 0, wall: 1 });
         MD.until = b + 8; MD.phase = 'drop';
       } else if(ev === 'breakdown'){
@@ -800,6 +807,7 @@ const API = {
     }
   },
   onChange(c){ MD.pendingChange = c; },
+  hit(){ MD.hit = true; },          // the main director fired a drop (any source): the shapes hit with it
   dice(){ newPal(MD.fl); MD.cur = pickNormal({ flavor: MD.fl }); MD.phase = 'normal'; ctx.toast('mapping: new pattern ' + MD.cur.patT + ' / ' + BORDERS[MD.cur.bord]); },
 
   render(R, frames, st){

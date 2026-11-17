@@ -413,7 +413,7 @@ function onChange(c){
     default:   // layer_in / layer_out / hats_* : small
       if(smallOk){ D.vary(); CH.lastSmall = b; }
   }
-  if(A.mapping && A.mapping.onChange) A.mapping.onChange(c);
+  if(A.mapping && A.mapping.onChange) A.mapping.onChange(LY.warm >= 8 && !/track|kick/.test(c.kind) ? { kind: 'layer_in', mag: 1.5 } : c);
   RS.dir = -RS.dir;
   if(/timbre|bass|track/.test(c.kind) && c.mag >= 2.2 && RS.amt < .1 && Math.random() < .35) roomStart('change', 32);
   CH.note('change: ' + label);
@@ -431,6 +431,7 @@ function triggerDrop(auto, src){
   const bNow = audio.lastBeatInt;
   if(auto && bNow - (CH.lastDropB !== undefined ? CH.lastDropB : -999) < 32){ return; }   /* a real drop never follows another within 8 bars */
   CH.lastDropB = bNow; CH.note('drop (' + (src || (auto ? 'auto' : 'manual')) + ')');
+  if(A.mapping && A.mapping.hit) A.mapping.hit();
   CH.hypeT = performance.now() / 1000;
   flash = Math.max(flash, 0.3 + 0.6 * S.flashAmt);
   flashCol = [1, 1, 1];
@@ -492,6 +493,7 @@ function onArrangement(prev, sig, dist){
   LY.maxD = Math.max(LY.maxD, dens);
   if(c){ LY.looks = LY.looks.filter(l => l.sig !== prev); LY.looks.push({ sig: prev, c: structuredClone(c) }); if(LY.looks.length > 12) LY.looks.shift(); }
   CH.note('section (bars): ' + prev + ' -> ' + sig);
+  if(A.mapping && A.mapping.onChange) A.mapping.onChange({ kind: 'section', mag: 3 });
   if(!S.auto || S.show !== 'party' || audio.lastBeatInt < D.hold) return;
   if(audio.lastBeatInt - D.lastNewBeat < 16) return;                         // a scene that just started keeps its bars
   const back = LY.looks.filter(l => dist(l.sig, sig) <= 1).pop();
@@ -541,6 +543,7 @@ function layersChanged(ins, outs){
     else if(k === 'snare' && c.fx.edge){ c.fx.edge = 0; did.push('snare out: outline off'); }
     else if(k === 'lowmid' && c.fbBase !== undefined){ c.fb = c.fbBase; c.fbBase = undefined; did.push('pads out'); }
   }
+  if(did.length && A.mapping && A.mapping.onChange) A.mapping.onChange({ kind: 'layer_in', mag: 1.5 });
   if(did.length){ toast('layers: ' + did.join(', ')); CH.note('layers: ' + did.join(', ')); }
 }
 
@@ -632,6 +635,7 @@ function buildState(dt){
     exposure: (1.0 + (0.15 + 0.2 * hype) * F.kick * I + 0.08 * hype * F.snare * I + 0.3 * F.build - 0.15 * calm) * S.bright, vib: S.vib,   // K thumps the whole picture, S adds an accent
     // average-luminance cap (GPU side): mostly dark outside drops / peaks
     hueKeep: window.AE_HUEKEEP !== undefined ? window.AE_HUEKEEP : .9 - .5 * hype,   /* neon stays coloured; drops may go white */
+    hype,
     lumCap: window.AE_LUMCAP !== undefined ? window.AE_LUMCAP : .2 + .9 * hype,              /* dark theme: a frame's AVERAGE brightness is capped in the groove (washes), lifted at drops; dark neon frames are far below it */
     ember: S.ember && !blackout ? (1 - master) * .14 * (.55 + .45 * Math.sin(performance.now() / 1000 * 1.1)) : 0,
     fft: F.fft.slice(), trails: S.trails, flavor: (cB || cA).flavor || FL.cur, strobeOk: strobeOn, show: S.show, aiOn: !!S.ai,
