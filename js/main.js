@@ -480,7 +480,7 @@ function onArrangement(prev, sig, dist){
   if(!S.auto || S.show !== 'party' || audio.lastBeatInt < D.hold) return;
   if(audio.lastBeatInt - D.lastNewBeat < 16) return;                         // a scene that just started keeps its bars
   const back = LY.looks.filter(l => dist(l.sig, sig) <= 1).pop();
-  if(back){ const c2 = structuredClone(back.c); c2.amt2T = undefined; D.fade(c2, beatSec() * 8, 4); toast('section returns: ' + sig + ' - its look comes back'); return; }
+  if(back){ const c2 = structuredClone(back.c); c2.amt2T = undefined; if(PALETTES[c2.pal].name === 'TECHNO WHITE'){ const fp = FLAVOR_PALS[c2.flavor || FL.cur] || [15]; c2.pal = fp[(Math.random() * fp.length) | 0]; }   /* white stays a drop thing */ D.fade(c2, beatSec() * 8, 4); toast('section returns: ' + sig + ' - its look comes back'); return; }
   const mood = dens >= LY.maxD ? 'hard' : dens <= Math.max(1, LY.maxD - 3) ? 'calm' : 'mid';
   D.fade(D.make(mood, undefined, (c || {}).flavor || FL.cur), beatSec() * 4);
   toast('new section: ' + sig + ' (' + mood + ')');
