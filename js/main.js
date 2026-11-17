@@ -195,12 +195,18 @@ const D = {
     setPalette(c.pal, false);
     toast(this.describe(c));
   },
-  cut(c){ this._push(c); this.A = c; this.B = null; this.mix = 0; },
-  fade(c, dur, trans){
-    if(this.B){ this.A = this.B; this.B = null; }
-    this._push(c);
-    this.B = c; this.mix = 0; this.dur = Math.max(.05, dur);
-    this.trans = trans === undefined ? (Math.random() * 4) | 0 : trans;
+  cut(c){ this.q = null; this._push(c); this.A = c; this.B = null; this.mix = 0; },
+  // a fade starts on the bar's "1" and never interrupts a running one (the newest request waits for it to finish)
+  fade(c, dur, trans, now){
+    const b = audio.lastBeatInt, F = audio.F;
+    const toDown = F && F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4;
+    this.q = { c, dur: Math.max(.05, dur), trans, beat: now ? b : b + toDown };
+    if(now){ if(this.B){ this.A = this.B; this.B = null; } const q = this.q; this.q = null; this._startFade(q); }   // operator picks start instantly
+  },
+  _startFade(q){
+    this._push(q.c);
+    this.B = q.c; this.mix = 0; this.dur = q.dur;
+    this.trans = q.trans === undefined ? (Math.random() * 4) | 0 : q.trans;
   },
   // small musical variation on phrase boundaries - same layers, new flavour
   vary(){
@@ -220,6 +226,7 @@ const D = {
       this.mix += dt / this.dur;
       if(this.mix >= 1){ this.A = this.B; this.B = null; this.mix = 0; }
     }
+    if(!this.B && this.q && audio.lastBeatInt >= this.q.beat){ const q = this.q; this.q = null; this._startFade(q); }
   }
 };
 
@@ -354,13 +361,13 @@ function onChange(c){
       break;
     case 'track_change': {
       const fl = chooseFlavor(false), c2 = mk(F.energy > .55 ? 'hard' : 'mid', fl);
-      if(fl === 'psy') D.fade(c2, beatSec() * 8); else D.cut(c2);
+      D.fade(c2, beatSec() * (fl === 'psy' ? 8 : 4));
       CH.lastMedium = b; break;
     }
     case 'bass_change': case 'timbre_change': case 'change':
       if(c.mag >= 2.2 && medOk){
         const fl = (D.B || D.A).flavor || FL.cur, mood = F.breakdown ? 'calm' : (F.energy > .55 ? 'hard' : 'mid'), c2 = mk(mood, fl);
-        if(fl === 'techno' && mood !== 'calm') D.cut(c2); else D.fade(c2, beatSec() * (fl === 'psy' ? 8 : 4));
+        D.fade(c2, beatSec() * (fl === 'psy' ? 8 : 4));
         CH.lastMedium = b;
       } else if(smallOk){ D.vary(); CH.lastSmall = b; }
       break;
@@ -422,7 +429,7 @@ function buildState(dt){
   mtLvl += ((0.5 * F.energy + 1.8 * F.build) * (1 - .45 * calm) - mtLvl) * (1 - Math.exp(-dt / 2.5));
   mt += dt * ((0.45 + 0.9 * F.bass * I + 1.4 * F.drop) * (1 - .45 * calm) + mtLvl) * (1 + sk * (SD[0] - .5) * .7);
   if(palMix < 1) palMix = Math.min(1, palMix + dt / 2.5);
-  const cA = D.A, cB = D.B, m = cB ? D.mix : 0;
+  const cA = D.A, cB = D.B, m = cB ? D.mix * D.mix * (3 - 2 * D.mix) : 0;
   const ref = cB && m > .5 ? cB : cA;
   let strobe = 0;
   if(strobeOn && !F.silent && F.beat < 0.07) strobe = 0.9;
@@ -431,10 +438,10 @@ function buildState(dt){
   // master follows the music: outros dim with loudness, silence fades to black (gathering stays softly visible)
   let mTgt = blackout ? 0 : 1;
   if(!blackout){
-    mTgt = (F.quiet || 0) > 0.4 ? 0 : (F.loud === undefined ? 1 : .1 + .9 * F.loud);
+    mTgt = (F.quiet || 0) > 0.8 ? 0 : 1;                // full brightness while music plays; only a real stop goes dark
     if(S.show === 'gathering') mTgt = Math.max(mTgt, .35);
   }
-  const mTau = mTgt < master ? ((F.quiet || 0) > 0.4 ? 0.15 : 0.6) : 0.06;
+  const mTau = mTgt < master ? 0.3 : 0.06;
   master += (mTgt - master) * (1 - Math.exp(-dt / (blackout ? 0.25 : mTau)));
   const fb = lerp(cA.fb, cB ? cB.fb : cA.fb, m);
   const fx = ref.fx;
@@ -648,7 +655,7 @@ function toggleFs(){
 function forceGen(g, cut){
   if(G[g].text && S.show === 'party'){ toast('No text during the party (gathering mode only)'); return; }
   const c = D.make(D.A ? D.A.mood : 'mid', g);
-  if(cut) D.cut(c); else D.fade(c, 1.0);
+  if(cut) D.cut(c); else D.fade(c, 1.0, undefined, true);
   D.hold = audio.lastBeatInt + S.phrase * 2;     // manual override: director waits 2 phrases
 }
 
@@ -681,8 +688,8 @@ function onKey(e, remoteKey){
   const ni = nums.indexOf(code);
   if(ni >= 0 && ni < NG){ forceGen(ni, shift); return true; }
   switch(code){
-    case 'ArrowRight': { const c = D.make(D.A.mood); shift ? D.cut(c) : D.fade(c, 1); D.hold = audio.lastBeatInt + S.phrase; return true; }
-    case 'ArrowLeft': { if(S.show === 'party') D.back = D.back.filter(x => !x.L.some(L => L && G[L.g].text)); const c = D.back.pop(); if(c){ D.back.pop; shift ? D.cut(c) : D.fade(c, 1); D.back.pop(); D.hold = audio.lastBeatInt + S.phrase; } return true; }
+    case 'ArrowRight': { const c = D.make(D.A.mood); shift ? D.cut(c) : D.fade(c, 1, undefined, true); D.hold = audio.lastBeatInt + S.phrase; return true; }
+    case 'ArrowLeft': { if(S.show === 'party') D.back = D.back.filter(x => !x.L.some(L => L && G[L.g].text)); const c = D.back.pop(); if(c){ D.back.pop; shift ? D.cut(c) : D.fade(c, 1, undefined, true); D.back.pop(); D.hold = audio.lastBeatInt + S.phrase; } return true; }
     case 'KeyN': D.vary(); return true;
     case 'KeyJ': toast(A.AI && A.AI.burst(8) ? 'AI burst (8 bars)' : 'AI layer not connected'); return true;
     case 'KeyR': roomStart(RS.amt > .1 ? 'change' : 'drop', 32); toast('Room effect: ' + ROOM_MODES[RS.mode]); return true;
