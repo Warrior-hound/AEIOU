@@ -388,6 +388,7 @@ function onChange(c){
       if(!fresh && (!F.breakdown || b - CH.lastMedium > 8)){ const fl = (D.B || D.A).flavor; D.fade(mk('calm', fl), beatSec() * (fl === 'psy' ? 16 : 8), 1); CH.lastMedium = b; }
       break;
     case 'track_change': {
+      if(b - D.lastNewBeat < 8 || D.q) { CH.lastMedium = b; break; }   /* one new track = one change (silence-return + reactor both report it) */
       const fl = chooseFlavor(false), c2 = mk(F.energy > .55 ? 'hard' : 'mid', fl);
       D.fade(c2, beatSec() * (fl === 'psy' ? 8 : 4));
       CH.lastMedium = b; break;
