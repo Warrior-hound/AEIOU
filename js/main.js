@@ -226,6 +226,7 @@ const D = {
     else { L.xn = L.xf === 1 ? pick([3, 4, 6, 8, 12]) : L.xn; L.seed = Math.random(); toast('vary: reseed'); }
   },
   update(dt){
+    for(const c of [this.A, this.B]) if(c && c.amt2T !== undefined) c.amt2 += (c.amt2T - c.amt2) * (1 - Math.exp(-dt / (beatSec() * 2)));
     if(this.B){
       this.mix += dt / this.dur;
       if(this.mix >= 1){ this.A = this.B; this.B = null; this.mix = 0; }
@@ -396,6 +397,57 @@ function triggerDrop(auto){
   if(A.AI && S.show === 'party') A.AI.onBigDrop(S.aiEvery);
   if(c.fx.invertOnDrop || !auto) invertPulse = 1;
   toast('DROP! ' + D.describe(c));
+}
+
+// ------------------------------------------------------------------ LAYERS (the bars): what is playing right now
+// Each bar (bass, low-mids, mids, highs, kick, snare, hats) is averaged over every musical bar and compared with how strong
+// that layer usually is in this song. A layer coming IN or dropping OUT is the arrangement changing: on the bar's "1" the
+// current pattern evolves with it (a layer joins = the pattern gains that part, leaves = it simplifies). The kick coming
+// back after 2+ bars away is the drop.
+const LY = { keys: ['bass', 'lowmid', 'mid', 'high', 'kick', 'snare', 'hat'], acc: {}, n: 0, ref: {}, on: {}, away: {}, held: {}, lastBar: -1, warm: 0 };
+function layersTick(dt){
+  const F = audio.F;
+  if(F.silent || (F.quiet || 0) > 2){ LY.warm = 0; LY.n = 0; for(const k of LY.keys) LY.acc[k] = 0; return; }
+  for(const k of LY.keys) LY.acc[k] = (LY.acc[k] || 0) + (F[k] || 0) * dt;
+  LY.n += dt;
+  const b = audio.lastBeatInt, toDown = F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4;
+  if(toDown !== 0 || b === LY.lastBar || LY.n < .3) return;
+  LY.lastBar = b;
+  const ins = [], outs = [], barLen = LY.n;
+  for(const k of LY.keys){
+    const v = LY.acc[k] / LY.n; LY.acc[k] = 0;
+    const r = LY.ref[k] = Math.max(v, (LY.ref[k] || v) * Math.exp(-barLen / 90));     // this layer's usual strength in the song
+    const was = !!LY.on[k];
+    // a layer only counts as in / out once it held its previous state for 2+ bars (no flicker)
+    if(!was && r > .04 && v > .45 * r){ LY.on[k] = true; if((LY.away[k] || 0) >= 2) ins.push([k, LY.away[k]]); LY.away[k] = 0; LY.held[k] = 0; }
+    else if(was && v < .18 * r){ LY.on[k] = false; if((LY.held[k] || 0) >= 2) outs.push(k); }
+    if(!LY.on[k]) LY.away[k] = (LY.away[k] || 0) + 1; else LY.held[k] = (LY.held[k] || 0) + 1;
+  }
+  LY.n = 0; LY.warm++;
+  if(LY.warm > 4 && (ins.length || outs.length)) layersChanged(ins, outs);
+}
+function layersChanged(ins, outs){
+  if(!S.auto || S.show !== 'party' || audio.lastBeatInt < D.hold) return;
+  const c = D.B || D.A; if(!c) return;
+  const kIn = ins.find(x => x[0] === 'kick');
+  if(kIn && kIn[1] >= 4 && performance.now() / 1000 - audio.lastDrop > 16){                 // the beat was really gone (4+ bars)
+    audio.lastDrop = performance.now() / 1000; triggerDrop(true); CH.note('layers: kick back after ' + kIn[1] + ' bars = DROP'); return;
+  }
+  const L0 = c.L[0], did = [];
+  for(const [k] of ins){
+    if(k === 'bass' || k === 'lowmid'){ L0.route.bass = k; if(c.L[1]) c.amt2T = Math.min(1, (c.amt2T !== undefined ? c.amt2T : c.amt2) + .35); did.push(k + ' in'); }
+    else if(k === 'hat' || k === 'high'){ L0.route.high = k; c.fx.sparkle = Math.min(1.2, c.fx.sparkle + .4); did.push(k + ' in'); }
+    else if(k === 'snare'){ L0.route.mid = 'snare'; if(!c.fx.edge) c.fx.edge = rnd(.4, .7); did.push('snare in'); }
+    else if(k === 'mid'){ L0.route.mid = 'mid'; did.push('mids in'); }
+    else if(k === 'kick'){ L0.route.kick = 'kick'; did.push('kick in'); }
+  }
+  for(const k of outs){
+    if(k === 'bass'){ if(c.L[1]) c.amt2T = Math.max(.15, (c.amt2T !== undefined ? c.amt2T : c.amt2) - .4); did.push('bass out'); }
+    else if(k === 'hat' || k === 'high'){ c.fx.sparkle = Math.max(.3, c.fx.sparkle - .4); did.push(k + ' out'); }
+    else if(k === 'snare'){ c.fx.edge = 0; did.push('snare out'); }
+    else if(k === 'kick') did.push('kick out');
+  }
+  if(did.length){ toast('layers: ' + did.join(', ')); CH.note('layers: ' + did.join(', ')); }
 }
 
 function srcVal(F, name){
@@ -892,7 +944,7 @@ function frame(){
   } else {
     audio.update(dt);
     handleEvents();
-    D.update(dt);
+    D.update(dt); layersTick(dt);
     if(S.show === 'party' && D.A && [D.A, D.B].some(c => c && c.L.some(L => L && G[L.g].text))){ D.cut(D.make('hard', undefined, FL.cur)); }
     st = buildState(dt);
     if(!IS_OUTPUT && A.mapping) A.mapping.direct(st, audio.F, D);
