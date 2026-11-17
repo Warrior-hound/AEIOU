@@ -433,6 +433,7 @@ function buildState(dt){
   // the energy / build level glides, so the pace only changes with the music's real sections
   mtLvl += ((0.4 * F.energy + 1.0 * F.build) * (1 - .45 * calm) - mtLvl) * (1 - Math.exp(-dt / 2.5));
   mt += dt * ((0.6 + 0.9 * F.kick * I + 1.0 * F.drop) * (1 - .45 * calm) + mtLvl) * (1 + sk * (SD[0] - .5) * .5);
+  if(!isFinite(mtLvl)) mtLvl = .3; if(!isFinite(mt)) mt = 0;           // one bad input must never freeze every pattern black
   if(palMix < 1) palMix = Math.min(1, palMix + dt / 2.5);
   const cA = D.A, cB = D.B, m = cB ? D.mix * D.mix * (3 - 2 * D.mix) : 0;
   const ref = cB && m > .5 ? cB : cA;
