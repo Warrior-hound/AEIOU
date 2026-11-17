@@ -411,8 +411,13 @@ function triggerDrop(auto){
   flash = Math.max(flash, 0.3 + 0.6 * S.flashAmt);
   flashCol = [1, 1, 1];
   if(!auto) audio.drop = 1;
-  const c = D.make('hard', undefined, chooseFlavor(true));
-  if(Math.random() < .35) c.pal = 14;                  // white is rare: some drops only
+  let c = D.make('hard', undefined, chooseFlavor(true));
+  // SHOWPIECE MOMENT: some drops (about 1 in 3, at most every 4 min) bring a giant neon face mask or a dragon, alone on stage
+  { const now = performance.now() / 1000, shows = G.map((g, i) => (g.monster || g.showpiece) && R.genOk(i) && (!g.strokes || (A.STROKES && A.STROKES.ready())) ? i : -1).filter(i => i >= 0);
+    if(auto && S.show === 'party' && shows.length && now - (CH.showT || -1e9) > 240 && Math.random() < .35){
+      CH.showT = now; const gi = shows[(Math.random() * shows.length) | 0];
+      c = D.make('hard', gi, chooseFlavor(true)); c.L[1] = null; c.amt2 = 0; CH.note('showpiece: ' + G[gi].name); } }
+  if(Math.random() < .35 && !(G[c.L[0].g].monster || G[c.L[0].g].showpiece)) c.pal = 14;                  // white is rare: some drops only
   if(S.auto || !auto){ D.cut(c); if(Math.random() < .7) roomStart('drop', 16); }
   if(A.AI && S.show === 'party') A.AI.onBigDrop(S.aiEvery);
   if(c.fx.invertOnDrop || !auto) invertPulse = 1;
@@ -1058,6 +1063,8 @@ function start(){
     if(Q.has('gen')){ S.auto = false; const a = $('auto'); if(a) a.checked = false; }
     if(Q.has('pal')) D.A.pal = clamp(+Q.get('pal') | 0, 0, PALETTES.length - 1);
     setPalette(D.A.pal, true);
+    if(A.TEX) try { A.TEX.init(R.gl, Q.get('texmanifest') || undefined); } catch(e){ console.error('textures', e); }   /* texture animators */
+    if(A.STROKES) try { A.STROKES.init(R.gl); } catch(e){ console.error('strokes', e); }   /* neon drawings, face masks, dragons */
     try { R.warm(buildState(0)); } catch(e){ console.error(e); }
     if(R.errors.length){ $('err').textContent = R.errors.join('\n\n'); $('err').style.display = 'block'; }
     $('loading').remove();
