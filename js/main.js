@@ -151,7 +151,7 @@ const D = {
       else if(S.show === 'gathering') g1 = gatherG();
       else if(S.smart){ const pk = SM.pick(cands, smartScore, .45, cands.length); g1 = pk.i; this.played = this.played || {}; this.played[g1] = (this.played[g1] || 0) + 1; this.lastScore = SM.score(SM.GEN[G[g1].name] || []); }   /* every pattern can be chosen; fit only weights it */
       else g1 = wpick(cands, i => G[i].prim * fit(G[i]) * recent(i) * psyP(i));
-      const pSec = { calm: .35, mid: .6, hard: .75 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);
+      const pSec = { calm: .15, mid: .3, hard: .45 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);
       let g2 = -1;
       const solo = G[g1].strokes || G[g1].showpiece || G[g1].monster;    /* drawings & showpieces are never blended with a 2nd pattern */
       if(!solo && Math.random() < (S.show === 'gathering' ? .3 : pSec)){
@@ -484,7 +484,7 @@ function layersChanged(ins, outs){
         const cand = [...Array(NG).keys()].filter(ok);
         if(cand.length){ const g2 = wpick(cand, i => G[i].sec * (.3 + Math.exp(-Math.pow((G[i].energy - MOOD_E[c.mood || 'mid']) / .35, 2))));
           c.L[1] = D.makeLayer(g2, false, c.mood, c.flavor); c.blend = OVERLAY[G[g2].name] ? 0 : wpick([0, 1, 3, 4], b => [3, 2, 1, 1][b]);
-          c.amt2 = 0; c.amt2T = rnd(.55, .8); did.push('bass in: + ' + G[g2].name); }
+          c.amt2 = 0; c.amt2T = rnd(.4, .6); did.push('bass in: + ' + G[g2].name); }
       } else { c.amt2T = Math.min(1, amt() + .35); did.push('bass in: 2nd layer up'); }
       L0.route.bass = 'bass';
     }
@@ -549,8 +549,9 @@ function buildState(dt){
   // the bass groove pushes motion on every hit (instant); the energy / build level glides, so speed never jumps on its own
   // motion pushes on every KICK (on the beat - the raw bass level is too jittery and made motion lurch at random);
   // the energy / build level glides, so the pace only changes with the music's real sections
-  mtLvl += ((0.4 * F.energy + 1.0 * F.build) * (1 - .45 * calm) - mtLvl) * (1 - Math.exp(-dt / 2.5));
-  mt += dt * ((0.6 + 0.9 * F.kick * I + 1.0 * F.drop) * (1 - .45 * calm) + mtLvl) * (1 + sk * (SD[0] - .5) * .5);
+  mtLvl += ((0.25 * F.energy + 0.7 * F.build) * (1 - .45 * calm) - mtLvl) * (1 - Math.exp(-dt / 2.5));
+  const tempoK = clamp((audio.bpm || 120) / 128, .65, 1.1);                  // the song's tempo sets the pace
+  mt += dt * ((0.4 + 0.6 * F.kick * I + 0.8 * F.drop) * (1 - .45 * calm) + mtLvl) * tempoK * (1 + sk * (SD[0] - .5) * .4);
   if(!isFinite(mtLvl)) mtLvl = .3; if(!isFinite(mt)) mt = 0;           // one bad input must never freeze every pattern black
   if(palMix < 1) palMix = Math.min(1, palMix + dt / 2.5);
   const cA = D.A, cB = D.B, m = cB ? D.mix * D.mix * (3 - 2 * D.mix) : 0;
@@ -600,7 +601,7 @@ function buildState(dt){
     lumCap: 50,
     ember: S.ember && !blackout ? (1 - master) * .14 * (.55 + .45 * Math.sin(performance.now() / 1000 * 1.1)) : 0,
     fft: F.fft.slice(), trails: S.trails, flavor: (cB || cA).flavor || FL.cur, strobeOk: strobeOn, show: S.show, aiOn: !!S.ai,
-    room: { mode: RS.mode, amt: RS.amt * (master < 0.002 ? 0 : master), dir: RS.dir, n: RS.n, seed: RS.seed }
+    room: { mode: RS.mode, amt: (document.getElementById('roomFx') || {}).checked ? RS.amt * (master < 0.002 ? 0 : master) : 0, dir: RS.dir, n: RS.n, seed: RS.seed }   /* Room FX box (default off) */
   };
   return st;
 }
