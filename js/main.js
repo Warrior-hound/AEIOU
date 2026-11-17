@@ -116,7 +116,9 @@ const D = {
     const xn = xf === 1 ? (dn > .65 ? pick([8, 10, 12, 16]) : dn < .35 ? pick([3, 4, 5, 6]) : pick([5, 6, 6, 8, 8])) : xf === 2 ? rnd(0, 1) : xf === 3 ? pick([1, 2, 2, 3]) :
                xf === 4 ? pick([2, 2, 3, 4]) : xf === 5 ? rnd(1, 4) : xf === 6 ? rnd(1, 3) : 1;
     return {
-      g, seed: Math.random(), speed: mood === 'calm' ? rnd(.6, .85) : mood === 'hard' ? rnd(.9, 1.15) : rnd(.8, 1.0),
+      g, tex: gen.tex && A.TEX ? A.TEX.pick(S.show, flavor || FL.cur, gen.need) : null,
+      pool: gen.strokes && A.STROKES && A.STROKES.ready() ? A.STROKES.pickPool(S.show === 'gathering' ? 'gathering' : (flavor || FL.cur), 12) : null,
+      seed: Math.random(), speed: mood === 'calm' ? rnd(.6, .85) : mood === 'hard' ? rnd(.9, 1.15) : rnd(.8, 1.0),
       xf, xn, xrot0: (xf === 1 || xf >= 4) ? rnd(0, 6.28) : (gen.orient ? 0 : rnd(-.3, .3)), xrotSpd: xf === 1 || xf === 5 ? rnd(-.12, .12) : (gen.orient && xf !== 4 && xf !== 6 ? 0 : rnd(-.03, .03)),
       xzoom: xf === 4 ? rnd(.8, 1.3) : rnd(.85, 1.15), punch: primary ? rnd(.6, 1.2) : rnd(.3, .8),
       route: {
@@ -137,12 +139,13 @@ const D = {
       const fit = g => Math.exp(-Math.pow((g.energy - E) / .35, 2));
       const recent = i => this.genHist.lastIndexOf(i) >= 0 ? (this.genHist.length - this.genHist.lastIndexOf(i) < 3 ? .1 : .5) : 1;
       const brand = i => G[i].name === 'AEIOU' && this.sinceAEIOU > 2 ? 4 : 1;
-      const ok = i => R.genOk(i) && (S.show === 'gathering' || !G[i].text);
+      const ok = i => R.genOk(i) && (S.show === 'gathering' || !G[i].text) && !G[i].world && !G[i].physics3d && (!G[i].tex || (A.TEX && A.TEX.count(S.show) > 0)) && (!G[i].strokes || (A.STROKES && A.STROKES.ready()));
       const GATHER = ['MANDALA', 'RINGS', 'SQUARES', 'RIDGES', 'HEX', 'SPECTRUM', 'WARP', 'YANTRA', 'METATRON', 'GRID', 'RINGMANDALA', 'TORUS', 'RIBBONS', 'FLOWER', 'RADAR'];
       const psyP = i => Math.max(.02, (G[i].flv || {})[flavor] === undefined ? .5 : G[i].flv[flavor]);
       const gatherG = () => Math.random() < .45 && gi('AEIOU') >= 0 ? gi('AEIOU') : wpick(GATHER.map(gi).filter(i => i >= 0 && ok(i)), i => recent(i) + .2);
       const SM = A.SMART, cands = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3));
-      const smartScore = i => SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - .6 * Math.log1p((this.played || {})[i] || 0) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
+      const special = i => (G[i].monster || G[i].showpiece) ? -4 : G[i].strokes ? -2 : 0;
+      const smartScore = i => special(i) + SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - .6 * Math.log1p((this.played || {})[i] || 0) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
       let g1;
       if(forceGen !== undefined) g1 = forceGen;
       else if(S.show === 'gathering') g1 = gatherG();
@@ -150,7 +153,8 @@ const D = {
       else g1 = wpick(cands, i => G[i].prim * fit(G[i]) * recent(i) * psyP(i));
       const pSec = { calm: .35, mid: .6, hard: .75 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);
       let g2 = -1;
-      if(Math.random() < (S.show === 'gathering' ? .3 : pSec)){
+      const solo = G[g1].strokes || G[g1].showpiece || G[g1].monster;    /* drawings & showpieces are never blended with a 2nd pattern */
+      if(!solo && Math.random() < (S.show === 'gathering' ? .3 : pSec)){
         const c = [...Array(NG).keys()].filter(i => i !== g1 && ok(i) && (!G[i].text || S.show === 'gathering') && (S.show !== 'gathering' || G[i].style !== 'psy') && G[i].sec > 0 && !(G[i].cost >= 2 && G[g1].cost >= 2) && !(G[i].cost >= 3));
         if(c.length) g2 = S.smart && S.show !== 'gathering' ? A.SMART.pick(c, i => A.SMART.score(A.SMART.GEN[G[i].name] || []) + .5 * Math.log(G[i].sec + .05) + .5 * Math.log(recent(i)) + .3 * Math.log(psyP(i) + .05), .15, 5).i : wpick(c, i => G[i].sec * (.3 + fit(G[i])) * recent(i) * psyP(i));
       }
@@ -474,7 +478,8 @@ function layersChanged(ins, outs){
   const L0 = c.L[0], did = [], amt = () => (c.amt2T !== undefined ? c.amt2T : c.amt2);
   for(const [k, away] of ins){
     if(k === 'bass'){                                     // bass joins: a second pattern joins the picture (or the existing one rises)
-      if(!c.L[1]){
+      if(G[L0.g].strokes || G[L0.g].showpiece || G[L0.g].monster){ /* solo pieces stay solo */ }
+      else if(!c.L[1]){
         const ok = i => R.genOk(i) && !G[i].text && G[i].sec > 0 && G[i].cost < 2 && i !== L0.g;
         const cand = [...Array(NG).keys()].filter(ok);
         if(cand.length){ const g2 = wpick(cand, i => G[i].sec * (.3 + Math.exp(-Math.pow((G[i].energy - MOOD_E[c.mood || 'mid']) / .35, 2))));
@@ -526,7 +531,7 @@ function layerPack(L, F, I){
   const r = n => clamp(srcVal(F, L.route[n]) * I, 0, 1.5);
   const nt = performance.now() / 1000 - NIGHT0, gd = L.g * 1.7;
   return {
-    g: L.g, seed: L.seed + nt / 3600 * .13, speed: L.speed * (1 - .4 * calm) * (1 + .18 * Math.sin(nt / 700 + gd)), xf: L.xf, xn: L.xn,
+    g: L.g, tex: L.tex, pool: L.pool, gene: L.seed, seed: L.seed + nt / 3600 * .13, speed: L.speed * (1 - .4 * calm) * (1 + .18 * Math.sin(nt / 700 + gd)), xf: L.xf, xn: L.xn,
     xrot: L.xrot0 + L.xrotSpd * mt * (1 + F.build) + .25 * Math.sin(nt / 1500 + gd), xzoom: L.xzoom * (1 - .25 * F.build) * (1 + .1 * Math.sin(nt / 1100 + gd)) * (1 - .07 * clamp(F.bass * I, 0, 1.2)),   /* B: the pattern breathes with the bass */
     punch: clamp(F.kick * I * L.punch, 0, 1.3),
     kick: r('kick'), bass: r('bass'), mid: r('mid'), high: r('high')
