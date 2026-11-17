@@ -195,8 +195,8 @@ const D = {
   },
 
   _push(c){
-    try { if(A.CVJ && A.CVJ.send){ const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
-      A.CVJ.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
+    try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
+      LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
         why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
@@ -1013,9 +1013,21 @@ function makeFrames(st){
 
 // ------------------------------------------------------------------ main loop
 let last = performance.now() / 1000, started = false;
+// ------------------------------------------------------------------ LOG (diagnostics only): scene changes + stutters -> live log.
+// Sends ONLY plan_event messages (no hello / context), so the server never conducts or calls Claude because of this.
+const LOGWS = { ws: null, lag: [], lastSend: 0,
+  open(){ if(IS_OUTPUT) return; try { const q = Q.get('cvj'), u = q && /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(q) ? q : 'ws://localhost:8769';
+    this.ws = new WebSocket(u); this.ws.onmessage = () => {}; this.ws.onerror = () => {}; this.ws.onclose = () => setTimeout(() => this.open(), 10000); } catch(e){} },
+  send(o){ if(this.ws && this.ws.readyState === 1) try { this.ws.send(JSON.stringify(o)); } catch(e){} },
+  frame(rawDt){
+    if(rawDt > .12 && D.A) this.lag.push({ ms: Math.round(rawDt * 1000), scene: D.A.L.map(L => L && G[L.g].name).filter(Boolean).join('+'), next: D.B ? D.B.L.map(L => L && G[L.g].name).filter(Boolean).join('+') : '' });
+    const now = performance.now() / 1000;
+    if(this.lag.length && now - this.lastSend > 10){ this.lastSend = now; this.send({ type: 'plan_event', ev: 'lag', frames: this.lag.splice(0, 40) }); }
+  } };
 function frame(){
   requestAnimationFrame(frame);
   const tnow = performance.now() / 1000;
+  LOGWS.frame(tnow - last);
   const dt = clamp(tnow - last, 0, 0.1); last = tnow;
   let st;
   if(IS_OUTPUT && remote && tnow - remoteAt < 2){
@@ -1064,6 +1076,7 @@ function start(){
     if(Q.has('pal')) D.A.pal = clamp(+Q.get('pal') | 0, 0, PALETTES.length - 1);
     setPalette(D.A.pal, true);
     if(A.TEX) try { A.TEX.init(R.gl, Q.get('texmanifest') || undefined); } catch(e){ console.error('textures', e); }   /* texture animators */
+    LOGWS.open();
     if(A.STROKES) try { A.STROKES.init(R.gl); } catch(e){ console.error('strokes', e); }   /* neon drawings, face masks, dragons */
     try { R.warm(buildState(0)); } catch(e){ console.error(e); }
     if(R.errors.length){ $('err').textContent = R.errors.join('\n\n'); $('err').style.display = 'block'; }
