@@ -275,8 +275,9 @@ function handleEvents(){
            (b - D.lastNewBeat >= 64 || performance.now() / 1000 - D.lastNewT > 40)){
           const dens = LY.sig ? [...LY.sig].filter(x => x !== '.').length : 5, mx = Math.max(LY.maxD || 0, dens);
           const mood = F.breakdown ? 'calm' : dens >= mx && F.energy > .5 ? 'hard' : dens <= mx - 3 ? 'calm' : 'mid';
-          D.fade(D.make(mood, undefined, (D.A || {}).flavor || FL.cur), beatSec() * 8);
-          CH.note('timely change after ' + Math.round((b - D.lastNewBeat) / 4) + ' bars (' + mood + ')');
+          const sc = mood !== 'calm' && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .12 ? showpieceScene() : null;
+          D.fade(sc || D.make(mood, undefined, (D.A || {}).flavor || FL.cur), beatSec() * 8);
+          CH.note((sc ? 'showpiece ' + G[sc.L[0].g].name + ' / ' : '') + 'timely change after ' + Math.round((b - D.lastNewBeat) / 4) + ' bars (' + mood + ')');
         } }
       // FALLBACK only: no musical change for 4+ phrases -> gentle evolution (never a full combo jump)
       if(S.auto && b >= D.hold && b % S.phrase === 0 && b - CH.lastAny >= S.phrase * 4 && b - CH.lastVaryFallback >= S.phrase){
@@ -406,6 +407,14 @@ function onChange(c){
   CH.note('change: ' + label);
 }
 
+// SHOWPIECES: giant neon face masks + dragons (drawing engine). Staged alone; rare by default, M key = one now
+function showpieceScene(){
+  const shows = G.map((g, i) => (g.monster || g.showpiece) && R.genOk(i) && (!g.strokes || (A.STROKES && A.STROKES.ready())) ? i : -1).filter(i => i >= 0);
+  if(!shows.length) return null;
+  const recent = CH.showLast || -1, cand = shows.filter(i => i !== recent), gi = (cand.length ? cand : shows)[(Math.random() * (cand.length || shows.length)) | 0];
+  CH.showLast = gi; CH.showT = performance.now() / 1000;
+  const c = D.make('hard', gi, chooseFlavor(true)); c.L[1] = null; c.amt2 = 0; return c;
+}
 function triggerDrop(auto){
   CH.hypeT = performance.now() / 1000;
   flash = Math.max(flash, 0.3 + 0.6 * S.flashAmt);
@@ -413,10 +422,8 @@ function triggerDrop(auto){
   if(!auto) audio.drop = 1;
   let c = D.make('hard', undefined, chooseFlavor(true));
   // SHOWPIECE MOMENT: some drops (about 1 in 3, at most every 4 min) bring a giant neon face mask or a dragon, alone on stage
-  { const now = performance.now() / 1000, shows = G.map((g, i) => (g.monster || g.showpiece) && R.genOk(i) && (!g.strokes || (A.STROKES && A.STROKES.ready())) ? i : -1).filter(i => i >= 0);
-    if(auto && S.show === 'party' && shows.length && now - (CH.showT || -1e9) > 240 && Math.random() < .35){
-      CH.showT = now; const gi = shows[(Math.random() * shows.length) | 0];
-      c = D.make('hard', gi, chooseFlavor(true)); c.L[1] = null; c.amt2 = 0; CH.note('showpiece: ' + G[gi].name); } }
+  if(auto && S.show === 'party' && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
+    const sc = showpieceScene(); if(sc){ c = sc; CH.note('showpiece: ' + G[c.L[0].g].name); } }
   if(Math.random() < .35 && !(G[c.L[0].g].monster || G[c.L[0].g].showpiece)) c.pal = 14;                  // white is rare: some drops only
   if(S.auto || !auto){ D.cut(c); if(Math.random() < .7) roomStart('drop', 16); }
   if(A.AI && S.show === 'party') A.AI.onBigDrop(S.aiEvery);
@@ -832,6 +839,7 @@ function onKey(e, remoteKey){
     case 'ArrowLeft': { if(S.show === 'party') D.back = D.back.filter(x => !x.L.some(L => L && G[L.g].text)); const c = D.back.pop(); if(c){ D.back.pop; shift ? D.cut(c) : D.fade(c, 1, undefined, true); D.back.pop(); D.hold = audio.lastBeatInt + S.phrase; } return true; }
     case 'KeyN': D.vary(); return true;
     case 'KeyJ': toast(A.AI && A.AI.burst(8) ? 'AI burst (8 bars)' : 'AI layer not connected'); return true;
+    case 'Backquote': { const sc = showpieceScene(); if(sc){ D.cut(sc); D.hold = audio.lastBeatInt + 32; toast('SHOWPIECE: ' + G[sc.L[0].g].name); } else toast('showpieces not ready yet'); return true; }
     case 'KeyR': roomStart(RS.amt > .1 ? 'change' : 'drop', 32); toast('Room effect: ' + ROOM_MODES[RS.mode]); return true;
     case 'KeyK': S.smart = !S.smart; setUi('smart', S.smart); save(); toast(S.smart ? 'SMART: choices follow the music' : 'smart off (classic weighting)'); return true;
     case 'ArrowUp': S.intensity = clamp(S.intensity + .1, .2, 2); save(); setUi('intensity', S.intensity); toast('Intensity ' + S.intensity.toFixed(1)); return true;
