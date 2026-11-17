@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIX (yesterday director) - aeiou visualizer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<script>if(new URLSearchParams(location.search).has('sim')) window.AEIOU = { SIM_MODE: true };</script>
+<canvas id="gl"></canvas>
+<div id="simhint">ROOM SIMULATOR &middot; drag = orbit &middot; wheel = zoom &middot; Y = 3D / flat outputs &middot; M = mapping editor &middot; play music via "System audio"</div>
+<div id="loading">loading...</div>
+
+<div id="panel">
+  <div class="row title"><b>aeiou</b><span id="fps"></span></div>
+  <div class="row"><span id="status">DEMO</span></div>
+  <div class="row"><span id="sceneName"></span></div>
+
+  <div class="sec">AUDIO IN</div>
+  <div class="row">
+    <button id="btnTab" class="hot" title="Spotify / anything playing on this laptop: Entire screen + Also share system audio">System audio (Spotify)</button>
+    <button id="btnDemo" title="Synthetic 120 BPM beat">Demo</button>
+  </div>
+  <div class="row">
+    <select id="devSel" title="Input device (labels appear after first permission grant)"><option value="">Default input</option></select>
+    <button id="btnMic" title="Microphone / line-in / USB interface (no echo cancel, no AGC)">Line-in / Mic</button>
+    <button id="btnFile">File...</button>
+    <input type="file" id="fileIn" accept="audio/*" hidden>
+  </div>
+  <div class="row"><label>Gain</label><input type="range" id="gain" min="0" max="6" step="0.01"><span id="gainV" class="v"></span></div>
+  <div class="row"><label class="cb" title="Python analysis service on ws://localhost:8766 - falls back to in-browser analysis automatically"><input type="checkbox" id="reactor"> External reactor</label><span id="reactorSt" class="small">off</span></div>
+  <div class="row"><label class="cb" title="AI img2img engine on ws://localhost:9765 (ai/run_ai.bat, triggered mode). Bursts fade in over the walls."><input type="checkbox" id="ai"> AI layer</label>
+    <select id="aiEvery" data-num="1" title="Burst on every N-th drop (J = manual burst)"><option value="1">every drop</option><option value="2">every 2nd drop</option><option value="3">every 3rd drop</option><option value="999">manual only</option></select></div>
+  <div class="row"><label class="cb" title="Claude VJ (factory/live_server.py on ws://localhost:8769): live generators + direction. Shift+K = request a generator"><input type="checkbox" id="cvj"> Claude VJ</label><span id="cvjSt" class="small">not connected</span></div>
+  <div class="row"><label class="cb" title="Voice reactor (ws://localhost:8768): a subtle vowel-shaped neon form while vocals are present"><input type="checkbox" id="voiceForm"> Voice form</label><span id="voiceSt" class="small">voice: not connected</span></div>
+  <div class="row small" id="cvjSong" title="Current song (operator only)"></div>
+  <div class="row small" id="cvjCues" title="Claude conductor: next queued cues (operator only)"></div>
+  <canvas id="meter" width="300" height="70"></canvas>
+  <div class="row"><label title="Fire beat-locked visuals this much early to cancel render + projector latency">Visual latency</label><input type="range" id="visLat" min="-50" max="250" step="1"><span id="visLatV" class="v"></span></div>
+
+  <div class="sec">SHOW MODE</div>
+  <div class="row"><span id="showSt" class="showst">GATHERING</span></div>
+  <div class="row">
+    <button id="btnGather" title="Intro mode while people arrive: calm, AEIOU typography allowed (G)">Gathering</button>
+    <button id="btnParty" class="party" title="Countdown to the next bar's downbeat, then SLAM into party mode (G). Press again to go immediately.">START PARTY</button>
+    <label class="cb" title="During silence leave a faint breathing glow on the mapped frames"><input type="checkbox" id="ember"> ember</label>
+    <button id="btnPartyDrop" title="Start the party automatically on the next detected drop">on next drop</button>
+  </div>
+
+  <div class="sec">DIRECTOR</div>
+  <div class="row">
+    <select id="sceneSel" title="Force a primary generator (director resumes after 2 phrases)"></select>
+    <label class="cb"><input type="checkbox" id="auto"> Auto</label>
+    <label class="cb" title="SMART (K): every choice is scored against the music descriptors"><input type="checkbox" id="smart"> Smart</label>
+    <select id="journeys" title="3D journey worlds: rare special moments (C = now)"><option value="off">Journeys: off</option><option value="rare">Journeys: rare</option><option value="more">Journeys: more</option></select>
+    <select id="flavor" title="Visual flavor (U): auto-detects psy vs techno from BPM / rolling bass / acid; or lock one"><option value="auto">Flavor: auto</option><option value="psy">Flavor: PSY</option><option value="techno">Flavor: TECHNO</option><option value="peak">Flavor: PEAK</option></select>
+    <select id="phrase" data-num="1" title="Phrase length in beats"><option value="16">16</option><option value="32">32</option><option value="64">64</option></select>
+  </div>
+  <div class="row"><label>Intensity</label><input type="range" id="intensity" min="0.2" max="2" step="0.05"><span id="intensityV" class="v"></span></div>
+  <div class="row"><label>Vibrance</label><input type="range" id="vib" min="0.5" max="1.6" step="0.05"><span id="vibV" class="v"></span></div>
+  <div class="row"><label>Brightness</label><input type="range" id="bright" min="0.5" max="1.6" step="0.05"><span id="brightV" class="v"></span></div>
+  <div class="row"><label>Beat flash</label><input type="range" id="flashAmt" min="0" max="1" step="0.05"><span id="flashAmtV" class="v"></span></div>
+  <div class="row">
+    <label class="cb"><input type="checkbox" id="trails"> Trails</label>
+    <label class="cb" title="Room-wide overlay effects (sweep lines, corners, orbs, swarms) on top of the patterns. Off = patterns only."><input type="checkbox" id="roomFx"> Room FX</label>
+    <label class="cb"><input type="checkbox" id="autoPal"> Palettes</label>
+    <label class="cb warn" title="Photosensitivity warning: full-white flash once per beat"><input type="checkbox" id="strobe"> STROBE</label>
+  </div>
+
+  <div class="sec">ROOM / OUTPUT</div>
+  <div class="row"><label>Res scale</label><input type="range" id="scale" min="0.5" max="1" step="0.05"><span id="scaleV" class="v"></span><label class="cb"><input type="checkbox" id="autoQ"> auto</label></div>
+  <div class="row">
+    <select id="layout" title="How this window maps onto the two projectors (O)">
+      <option value="span">Span: one continuous panorama</option>
+      <option value="echo">Echo: right half = left, 1 beat later, mirrored, complementary</option>
+      <option value="mirror">Mirror: left/right symmetric</option>
+      <option value="duplicate">Duplicate: same on both</option>
+    </select>
+    <select id="echoBeats" data-num="1" title="Echo delay in beats"><option value="0.5">1/2</option><option value="1">1 beat</option><option value="2">2 beats</option></select>
+  </div>
+  <div class="row">
+    <select id="view" title="Which part this window shows (V)">
+      <option value="full">This window: full view</option>
+      <option value="left">This window: left half of panorama</option>
+      <option value="right">This window: right half of panorama</option>
+      <option value="preview">This window: low-res preview</option>
+    </select>
+  </div>
+  <div class="row">
+    <button id="btnOut" title="Open an extra output window (W)">+ Output window</button>
+    <button id="btnPlace" title="Open outputs on each projector (Q) - uses Window Management API">Place on screens</button>
+    <button id="btnFs" title="Fullscreen (F)">Fullscreen</button>
+  </div>
+  <div class="row">
+    <button id="btnMap" title="Projection mapping editor (M)">Mapping editor</button>
+    <button id="btnSim" title="Open the 3D room simulator">Room simulator</button>
+  </div>
+  <div class="row small">H hide UI &middot; D debug &middot; / help</div>
+</div>
+
+<div id="capHelp">
+  <div class="htitle">Capture Spotify / system audio</div>
+  <ol>
+    <li>In Chrome's dialog, open the <b>Entire screen</b> tab.</li>
+    <li>Click the screen thumbnail.</li>
+    <li>Switch ON <b>"Also share system audio"</b> (bottom left of the dialog).</li>
+    <li>Click <b>Share</b>. Then click <b>Hide</b> on the "Chrome is sharing" bar.</li>
+  </ol>
+  <div class="warnmsg">No audio arrived - the system-audio switch was off. Click "System audio" again and turn it on.</div>
+  <div class="small">Tab-only audio also works (Chrome tab tab + "Also share tab audio"). Spotify desktop app needs Entire screen.</div>
+  <button id="capClose">close</button>
+</div>
+
+<div id="help">
+  <div class="htitle">aeiou &mdash; keys</div>
+  <div class="cols">
+    <div><b>1-9 0 - =</b> force generator (Shift = cut)</div>
+    <div><b>&rarr;</b> new combo &middot; <b>&larr;</b> previous</div>
+    <div><b>N</b> small variation</div>
+    <div><b>U</b> flavor auto/psy/techno/peak</div>
+    <div><b>K</b> smart mode</div>
+    <div><b>R</b> room travelling effect</div>
+    <div><b>J</b> AI burst</div>
+    <div><b>C</b> journey (3D world) now</div>
+    <div><b>Shift+K</b> Claude: new generator</div>
+    <div><b>A</b> director on/off</div>
+    <div><b>Enter</b> force DROP</div>
+    <div><b>T / Space</b> tap tempo</div>
+    <div><b>Backspace</b> tempo auto</div>
+    <div><b>, .</b> nudge beat phase</div>
+    <div><b>&uarr; &darr;</b> intensity</div>
+    <div><b>P / Shift+P</b> palette</div>
+    <div><b>X</b> trails &middot; <b>I</b> invert hit</div>
+    <div><b>G</b> gathering / START PARTY</div>
+    <div><b>Z</b> one white flash</div>
+    <div><b>S</b> STROBE (off by default)</div>
+    <div><b>B</b> blackout</div>
+    <div><b>O</b> room layout &middot; <b>V</b> view</div>
+    <div><b>W</b> output window &middot; <b>Q</b> place</div>
+    <div><b>M</b> mapping editor</div>
+    <div><b>[ ]</b> resolution &middot; <b>D</b> debug</div>
+    <div><b>F</b> fullscreen &middot; <b>H</b> hide UI</div>
+  </div>
+  <div class="small">/ toggles this help</div>
+</div>
+<div id="outhint"></div>
+<div id="toast"></div>
+<pre id="debug"></pre>
+<pre id="err"></pre>
+
+<script src="js/scenes.js"></script>
+<script src="js/smart.js"></script>
+<script src="js/scenes2.js"></script>
+<script src="js/scenes3.js"></script>
+<script src="js/scenes4.js"></script>
+<script src="js/strokes.js"></script>
+<script src="js/monster_art.js"></script>
+<script src="js/monsters.js"></script>
+<script src="js/dragon.js"></script>
+<script src="js/physics3d.js"></script>
+<script src="js/gen_factory.js"></script>
+<script src="js/gen_opus.js"></script>
+<script src="js/scenes7_design.js"></script>
+<script src="js/scenes6_techno.js"></script>
+<script src="js/scenes5_psy.js"></script>
+<script src="js/scenes8_gpsy.js"></script>
+<script src="js/scenes9_gtech.js"></script>
+<script src="js/scenes10_gflow.js"></script>
+<script>/* held back until fixed (too empty / too filled) */ (function(){ const HOLD = ["CONSTRUCT","G_PNFLUID","T_DIFFRACT"]; const G = AEIOU.GENS; for(let i = G.length - 1; i >= 0; i--) if(HOLD.includes(G[i].name)) G.splice(i, 1); })();</script>
+<script src="js/texlib.js"></script>
+<script src="js/texgens.js"></script>
+<script src="js/post.js"></script>
+<script src="js/reactor.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/simroom.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/ailayer.js"></script>
+<script src="js/mapping.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/claudevj.js"></script>
+<script src="js/coverage.js"></script>
+<script src="js/neon.js"></script>
+<script src="yesterday/main.js"></script>
+</body>
+</html>

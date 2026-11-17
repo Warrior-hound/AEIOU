@@ -49,14 +49,11 @@ function flavorUpdate(dt){
     const sig = x => 1 / (1 + Math.exp(-x));
     target = .5 * sig((F.bpm - 138) / 3) + .35 * clamp((F.offbass - .35) / .4, 0, 1) + .15 * F.acid;
   }
-  { const sg = A.CVJ && A.CVJ.on() && A.CVJ.songInfo; if(sg && sg.flavor === 'psy') target = Math.min(1, target + .25); else if(sg && sg.flavor === 'techno') target = Math.max(0, target - .25); }   // song profile: soft flavor bias
-  if(!isFinite(FL.score)) FL.score = .5;
-  if(isFinite(target)) FL.score += (target - FL.score) * (1 - Math.exp(-dt / 15));
+  FL.score += (target - FL.score) * (1 - Math.exp(-dt / 15));
 }
 // only called at phrase boundaries / drops, so flavors never flip mid-phrase
 function chooseFlavor(isDrop){
   if(S.flavor && S.flavor !== 'auto') return (FL.cur = S.flavor);
-  { const cd = A.CVJ && A.CVJ.bias(); if(cd && cd.flavor) return (FL.cur = cd.flavor); }   // Claude direction (bias, ttl)
   if(isDrop && Math.random() < .5) return 'peak';
   if(FL.score > .56) FL.cur = 'psy'; else if(FL.score < .44) FL.cur = 'techno';
   else if(FL.cur === 'peak') FL.cur = FL.score >= .5 ? 'psy' : 'techno';
@@ -66,20 +63,15 @@ const CALM_PALS = [4, 6, 1, 8], HARD_PALS = [0, 2, 3, 9, 1, 7];
 const XF_NAMES = ['plain', 'kaleido', 'mirror', 'polar', 'tile', 'swirl', 'fisheye'];
 const BLEND_NAMES = ['add', 'screen', 'lighten', 'difference', 'fill-dark', 'modulate'];
 const OVERLAY = { WARP: 1, LASERS: 1, SPECTRUM: 1, AEIOU: 1, RIDGES: 1 };
-const G = A.GENS; let NG = G.length;          // grows at runtime (Claude VJ hot-adds generators)
+const G = A.GENS, NG = G.length;
 const gi = name => G.findIndex(g => g.name === name);
 
 // ------------------------------------------------------------------ settings
-const DEFAULTS = { cfgV: 2, scale: 1, autoQ: true, layout: 'span', view: 'full', gain: 1, intensity: 1, flashAmt: 0.35,
-  trails: true, roomFx: false, autoPal: true, auto: true, phrase: 32, deviceId: '', visLat: 30, reactor: true, echoBeats: 1, debug: false, flavor: 'auto', show: 'gathering', ember: true, smart: true, journeys: 'rare', cvj: true, voiceForm: true, ai: false, aiEvery: 2, vib: 1, bright: 1 };
+const DEFAULTS = { scale: 0.8, autoQ: true, layout: 'span', view: 'full', gain: 1, intensity: 1, flashAmt: 0.35,
+  trails: true, autoPal: true, auto: true, phrase: 32, deviceId: '', visLat: 30, reactor: false, echoBeats: 1, debug: false, flavor: 'auto', show: 'gathering', ember: true, smart: true, ai: false, aiEvery: 2, vib: 1, bright: 1 };
 let S = Object.assign({}, DEFAULTS);
 const SKEY = IS_OUTPUT ? 'aeiou-out' : A.SIM_MODE ? 'aeiou-sim-settings' : 'aeiou-settings';
-try {
-  const saved = JSON.parse(localStorage.getItem(SKEY) || '{}');
-  // settings v2 migration: full resolution by default (RTX 5080) and the external reactor auto-connects
-  if(!(saved.cfgV >= 2)){ delete saved.scale; delete saved.reactor; saved.cfgV = 2; }
-  Object.assign(S, saved);
-} catch(e){}
+try { Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch(e){}
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch(e){} };
 if(IS_OUTPUT){ S.view = Q.get('role') || S.view || 'full'; S.layout = 'span'; }
 if(Q.has('reactor')) S.reactor = Q.get('reactor') !== '0';
@@ -94,48 +86,13 @@ try { R = new A.Renderer(canvas); }
 catch(e){ $('err').textContent = String(e.message || e); $('err').style.display = 'block'; throw e; }
 const audio = new A.AudioEngine();
 audio.visualLatency = S.visLat / 1000;
-const reactor = new A.ReactorClient((() => { const u = Q.get('reactor'); return u && /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(u) ? u : 'ws://localhost:8766'; })());   // ?reactor= for test replays
+const reactor = new A.ReactorClient('ws://localhost:8766');
 audio.reactor = reactor;
 reactor.onStatus = s => { const el = $('reactorSt'); if(el) el.textContent = s; };
 
 // ------------------------------------------------------------------ DIRECTOR
-// screen coverage per generator (share of the wall that is lit), measured offline -> js/coverage.js
-const cov = i => { const g = G[i]; if(!g) return .2; const c = (A.COVER || {})[g.name]; if(c !== undefined) return c;
-  return g.strokes || g.monster || g.showpiece || g.physics3d ? .1 : .25; };
-// neon version of a dense generator (approved by eye, measured): { m: 1 contour | 2 highlights, c: its coverage }
-const neonOf = i => G[i] && (A.NEON || {})[G[i].name];
-// hand-made neon twins (generator with neonOf: 'ORIGINAL'): played during the song, the original arrives at the drop
-let TWIN = null;
-// stage-light beam family (lasers, fans, scanners): an accent, not a constant overlay
-const isBeam = i => G[i] && /LASER|FANS?$|BEAM|SCAN|SPOT|STROBEGEO/.test(G[i].name);
-const twinOf = i => { if(!TWIN){ TWIN = {}; G.forEach((g, k) => { if(g.neonOf) TWIN[g.neonOf] = k; }); } const t = G[i] && TWIN[G[i].name]; return t === undefined ? -1 : t; };
-// coverage the director can get from this generator right now: its neon version when it would not fit the room
-const covFit = (i, room) => { if(cov(i) <= room) return cov(i); const t = twinOf(i); if(t >= 0) return Math.min(cov(i), cov(t)); const n = neonOf(i); return n ? Math.min(cov(i), n.c) : cov(i); };
-// coverage budget: a slow memory (~40 s) of how much of the room has been lit; drops get a big allowance, the rest of the
-// song stays mostly black, and if the room has been bright for a while the allowance shrinks until it has been dark again
-const CB = A.CB = { ema: .15,
-  room(mood, peak){
-    const sinceDrop = performance.now() / 1000 - (CH.lastDropT || -999);
-    const T = peak ? .45 : sinceDrop < 20 ? .26 : mood === 'calm' ? .14 : .2;
-    return clamp(T + 1.2 * (T - this.ema), .06, .75);
-  },
-  tick(dt){
-    if(!D.A || D.A.cov === undefined) return;
-    const c = D.B && D.B.cov !== undefined ? D.A.cov * (1 - D.mix) + D.B.cov * D.mix : D.A.cov;
-    this.ema += (c - this.ema) * (1 - Math.exp(-dt / 40));
-  } };
 // mood: 'calm' | 'mid' | 'hard'
 const MOOD_E = { calm: .25, mid: .6, hard: .95 };
-// every scene change is reported to the Claude VJ log (operator diagnostics: song time, beat, on a real downbeat?, transition)
-function sceneReport(kind, from, to, dur){
-  try {
-    if(!A.CVJ || !A.CVJ.send) return;
-    const nm = c => c ? c.L.map(L => L && G[L.g].name + (L.neon ? '~n' : '') + (L.twinOf !== undefined ? '~twin' : '')).filter(Boolean).join('+') : '';
-    const b = audio.lastBeatInt;
-    A.CVJ.send({ type: 'plan_event', ev: kind, what: (from ? nm(from) + ' -> ' : '') + nm(to) + (kind === 'fade' ? ' [' + TRANS_NAMES[D.trans] + ' ' + (+dur).toFixed(1) + 's]' : ''),
-      pos: +planPos().toFixed(1), beat: b, down: CH.onsetNow ? 'onset' : toDownbeat(b), ph: +(audio.F.beat || 0).toFixed(2), sec: planSec() ? planSec().label : '', why: (CP.why ? '[' + CP.why + '] ' : '') + ((CH.log || []).slice(-1)[0] || '') });
-  } catch(e){}
-}
 const D = {
   A: null, B: null, mix: 0, dur: 1, trans: 0,
   hist: [], genHist: [], back: [],
@@ -154,9 +111,7 @@ const D = {
     const xn = xf === 1 ? (dn > .65 ? pick([8, 10, 12, 16]) : dn < .35 ? pick([3, 4, 5, 6]) : pick([5, 6, 6, 8, 8])) : xf === 2 ? rnd(0, 1) : xf === 3 ? pick([1, 2, 2, 3]) :
                xf === 4 ? pick([2, 2, 3, 4]) : xf === 5 ? rnd(1, 4) : xf === 6 ? rnd(1, 3) : 1;
     return {
-      g, tex: gen.tex && A.TEX ? A.TEX.pick(S.show, flavor || FL.cur, gen.need) : null,
-      pool: gen.strokes && A.STROKES && A.STROKES.ready() ? A.STROKES.pickPool(S.show === 'gathering' ? 'gathering' : (flavor || FL.cur), 12) : null,
-      seed: Math.random(), speed: mood === 'calm' ? rnd(.5, .75) : mood === 'hard' ? rnd(.9, 1.15) : rnd(.75, 1),
+      g, seed: Math.random(), speed: mood === 'calm' ? rnd(.6, .85) : mood === 'hard' ? rnd(.9, 1.15) : rnd(.8, 1.0),
       xf, xn, xrot0: (xf === 1 || xf >= 4) ? rnd(0, 6.28) : (gen.orient ? 0 : rnd(-.3, .3)), xrotSpd: xf === 1 || xf === 5 ? rnd(-.12, .12) : (gen.orient && xf !== 4 && xf !== 6 ? 0 : rnd(-.03, .03)),
       xzoom: xf === 4 ? rnd(.8, 1.3) : rnd(.85, 1.15), punch: primary ? rnd(.6, 1.2) : rnd(.3, .8),
       route: {
@@ -170,66 +125,32 @@ const D = {
 
   make(mood, forceGen, flavor){
     mood = mood || 'mid';
-    if(forceGen === undefined && A.CVJ){ const sg = A.CVJ.takeShowcase(); if(sg >= 0) forceGen = sg; }   // fresh Claude generator gets the next slot
     flavor = flavor || FL.cur;
     const E = MOOD_E[mood];
     let best = null;
     for(let attempt = 0; attempt < 6; attempt++){
       const fit = g => Math.exp(-Math.pow((g.energy - E) / .35, 2));
-      // anti-repeat: strong penalty for the last few generators, softer for the rest of the history window
-      const recent = i => { const k = this.genHist.lastIndexOf(i); if(k < 0) return 1; const ago = this.genHist.length - k; return ago <= 4 ? .03 : ago <= 10 ? .25 : .6; };
+      const recent = i => this.genHist.lastIndexOf(i) >= 0 ? (this.genHist.length - this.genHist.lastIndexOf(i) < 3 ? .1 : .5) : 1;
       const brand = i => G[i].name === 'AEIOU' && this.sinceAEIOU > 2 ? 4 : 1;
-      const ok = i => R.genOk(i) && (S.show === 'gathering' || !G[i].text) && !G[i].world && (!G[i].tex || (A.TEX && A.TEX.count(S.show) > 0)) && (!G[i].strokes || (A.STROKES && A.STROKES.ready()));
+      const ok = i => R.genOk(i) && (S.show === 'gathering' || !G[i].text);
       const GATHER = ['MANDALA', 'RINGS', 'SQUARES', 'RIDGES', 'HEX', 'SPECTRUM', 'WARP', 'YANTRA', 'METATRON', 'GRID', 'RINGMANDALA', 'TORUS', 'RIBBONS', 'FLOWER', 'RADAR'];
       const psyP = i => Math.max(.02, (G[i].flv || {})[flavor] === undefined ? .5 : G[i].flv[flavor]);
-      const gatherG = () => Math.random() < .2 && gi('AEIOU') >= 0 && recent(gi('AEIOU')) > .5 ? gi('AEIOU') : wpick(GATHER.map(gi).filter(i => i >= 0 && ok(i)), i => recent(i) + .2);
-      const SM = A.SMART, cands0 = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3));
-      // patterns are the priority: neon object drawings are rare accents
-      // monster masks: occasional showpieces (never two within the last 8 picks); other neon drawings: rare accents
-      const isShow = g => g && (g.monster || g.showpiece);
-      const monsterRecent = this.genHist.slice(-8).some(k => isShow(G[k]));
-      // total showpiece share stays roughly what 12 monsters had, however many showpieces exist
-      const nShow = this._nShow || (this._nShow = Math.max(1, G.filter(isShow).length));
-      const showW = Math.log(.22 * Math.min(1, 12 / nShow) + 1e-6);
-      const rarity = i => isShow(G[i]) ? (monsterRecent ? Math.log(.002) : showW) : G[i].strokes ? Math.log(.08) : 0;
-      // COVERAGE BUDGET: most of the time the room stays mostly black; full-wall patterns are for drops/peaks,
-      // and the longer the room has been bright, the sparser the next picks (choice only - colours are never dimmed)
-      const psNow = planSec(), peakSec = psNow && /chorus|drop/.test(psNow.label);
-      const room = CB.room(mood, this.peakPick) + (peakSec && !this.peakPick ? .1 : 0);   // a chorus gets a little more room; only the real drop gets the full wall
-      const beamRecent = audio.lastBeatInt - (this.beamBeat || -999) < 64;
-      // beams get an explicit rate: ~12% of scenes as the main layer, ~6% as an overlay, never twice within 16 bars
-      const beamMain = !beamRecent && Math.random() < .12, beamOver = !beamRecent && !beamMain && Math.random() < .06;
-      const beamW = i => 0;
-      const cands = cands0.filter(i => beamMain ? isBeam(i) : !isBeam(i)).length ? cands0.filter(i => beamMain ? isBeam(i) : !isBeam(i)) : cands0;
-      const covPen = i => -7 * Math.max(0, covFit(i, room) - room);
-      const ps = planSec(), psG = ps && ps.gens ? ps.gens : null, motif = ps ? PLAN.motif[ps.label] : undefined;
-      // the song's plan is a strong preference; the chorus look is MEANT to return, so it is exempt from anti-repeat + novelty
-      const planB = i => (psG && psG.indexOf(G[i].name) >= 0 ? 1.8 : 0) +
-        (motif === i ? 2.4 - .5 * Math.log(recent(i)) + .45 * Math.log1p((this.played || {})[i] || 0) : 0);
-      const smartScore = i => planB(i) + SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + rarity(i) + covPen(i) + beamW(i) - .2 * Math.log1p((this.played || {})[i] || 0) + (this.peakPick ? 1.6 * (G[i].energy - .5) + 2.2 * Math.min(cov(i), .45) : 0) + .35 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0) + (A.CVJ && A.CVJ.bias() ? A.CVJ.bias().bias * (G[i].energy - .5) * 1.2 : 0) + (A.CVJ && A.CVJ.on() && A.CVJ.songInfo && A.CVJ.songInfo.energy ? (A.CVJ.songInfo.energy - .5) * (G[i].energy - .5) * .8 : 0);
+      const gatherG = () => Math.random() < .45 && gi('AEIOU') >= 0 ? gi('AEIOU') : wpick(GATHER.map(gi).filter(i => i >= 0 && ok(i)), i => recent(i) + .2);
+      const SM = A.SMART, cands = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3));
+      const smartScore = i => SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .35 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - .3 * Math.log1p((this.played || {})[i] || 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
       let g1;
       if(forceGen !== undefined) g1 = forceGen;
       else if(S.show === 'gathering') g1 = gatherG();
-      else if(S.smart){ const pk = SM.pick(cands, smartScore, .55, cands.length); g1 = pk.i; this.lastScore = SM.score(SM.GEN[G[g1].name] || []); }
-      else g1 = wpick(cands, i => G[i].prim * fit(G[i]) * recent(i) * psyP(i) * Math.exp(covPen(i) + beamW(i)));
-      // a second layer only when there is coverage left after the primary
-      const left = room - covFit(g1, room);
-      const solo = G[g1].strokes || G[g1].showpiece || G[g1].monster;   // drawings & showpieces are never blended with a 2nd pattern
-      const pSec = { calm: .35, mid: .6, hard: .75 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1) * clamp(left / .12, 0, 1);
+      else if(S.smart){ const pk = SM.pick(cands, smartScore, .25, 14); g1 = pk.i; this.played = this.played || {}; this.played[g1] = (this.played[g1] || 0) + 1; this.lastScore = SM.score(SM.GEN[G[g1].name] || []); }
+      else g1 = wpick(cands, i => G[i].prim * fit(G[i]) * recent(i) * psyP(i));
+      const pSec = { calm: .35, mid: .6, hard: .75 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);
       let g2 = -1;
-      if(!solo && Math.random() < (S.show === 'gathering' ? .3 : pSec)){
-        const c = [...Array(NG).keys()].filter(i => i !== g1 && ok(i) && !G[g1].world && (!G[i].text || S.show === 'gathering') && (S.show !== 'gathering' || G[i].style !== 'psy') && G[i].sec > 0 && !(G[i].cost >= 2 && G[g1].cost >= 2) && !(G[i].cost >= 3));
-        { const cb = c.filter(i => beamOver ? isBeam(i) : !isBeam(i)); if(cb.length) c.splice(0, c.length, ...cb); }
-        if(c.length) g2 = S.smart && S.show !== 'gathering' ? A.SMART.pick(c, i => A.SMART.score(A.SMART.GEN[G[i].name] || []) + .5 * Math.log(G[i].sec + .05) + .5 * Math.log(recent(i)) + .3 * Math.log(psyP(i) + .05) + (G[i].strokes ? Math.log(.12) : 0)  - 7 * Math.max(0, covFit(i, left) - left) - .45 * Math.log1p((this.played || {})[i] || 0), .55, c.length).i : wpick(c, i => G[i].sec * (G[i].strokes ? .12 : 1) * (.3 + fit(G[i])) * recent(i) * psyP(i) * 1 * Math.exp(-7 * Math.max(0, covFit(i, left) - left)));
+      if(Math.random() < (S.show === 'gathering' ? .3 : pSec)){
+        const c = [...Array(NG).keys()].filter(i => i !== g1 && ok(i) && (!G[i].text || S.show === 'gathering') && (S.show !== 'gathering' || G[i].style !== 'psy') && G[i].sec > 0 && !(G[i].cost >= 2 && G[g1].cost >= 2) && !(G[i].cost >= 3));
+        if(c.length) g2 = S.smart && S.show !== 'gathering' ? A.SMART.pick(c, i => A.SMART.score(A.SMART.GEN[G[i].name] || []) + .5 * Math.log(G[i].sec + .05) + .5 * Math.log(recent(i)) + .3 * Math.log(psyP(i) + .05), .15, 5).i : wpick(c, i => G[i].sec * (.3 + fit(G[i])) * recent(i) * psyP(i));
       }
       const L1 = this.makeLayer(g1, true, mood, flavor);
       const L2 = g2 >= 0 ? this.makeLayer(g2, false, mood, flavor) : null;
-      const neonize = (L, budget) => {
-        if(this.peakPick || cov(L.g) <= budget) return;
-        const t = twinOf(L.g); if(t >= 0 && R.genOk(t)){ L.twinOf = L.g; L.g = t; return; }
-        const n = neonOf(L.g); if(n){ L.neon = n.m; L.neonAmt = 1; } };
-      neonize(L1, room); if(L2) neonize(L2, Math.max(.04, left));
-      const lcov = L => L.neon ? neonOf(L.g).c : cov(L.g);   // a twin layer already carries the twin's own generator
       const ov = g2 >= 0 && OVERLAY[G[g2].name];
       const blend = g2 < 0 ? 0 : ov ? wpick([0, 1, 2, 3, 4, 5], b => [4, 4, 2, .7, .5, .4][b]) : wpick([0, 1, 2, 3, 4, 5], b => [1, 1.5, 1, 2, 2, 2.5][b]);
       const pg = G[g1];
@@ -246,28 +167,20 @@ const D = {
              : wpick([...PALETTES.keys()], i => FLAVOR_PALS[flavor].indexOf(i) >= 0 ? 4 : ((mood === 'calm' ? CALM_PALS : HARD_PALS).indexOf(i) >= 0 && flavor === 'peak' ? 2 : .05)),
         mood, flavor, show: S.show, score: this.lastScore || 0
       };
-      { const cd = A.CVJ && A.CVJ.bias(); if(cd && cd.pal >= 0 && Math.random() < .75) combo.pal = cd.pal; }
-      { const ps = planSec(), sig = this.peakPick || (ps && /chorus|drop/.test(ps.label));
-        if(SONG.idx >= 0 && SONG.active && Math.random() < (sig ? .6 : .2)) combo.pal = SONG.idx; }   // song colours = signature moments; otherwise varied
       if(S.smart){ const SD = A.SMART.D.v; if(combo.fx.edge) combo.fx.edge *= A.SMART.score(A.SMART.FX.edge) > 0 ? 1 : 0; if(combo.fx.sort) combo.fx.sort *= A.SMART.score(A.SMART.FX.sort) > .2 ? 1 : 0; }
       if(S.show === 'gathering'){ L1.speed *= .6; if(L2) L2.speed *= .6; combo.fx.edge = 0; combo.fx.sort = 0; combo.fx.glitch *= .3; }
       if(flavor === 'techno'){ combo.fx.edge = 0; combo.fx.sort = 0; combo.fbHue = 0; combo.fb = Math.min(combo.fb, .45); }
-      if(lcov(L1) > .3 && mood !== 'hard') combo.fb = Math.min(combo.fb, .35);                // trails smear dense patterns into full-wall wash
-      combo.cov = clamp(lcov(L1) + (L2 ? .6 * combo.amt2 * lcov(L2) : 0) + .12 * combo.fb, 0, 1);
       const sig = g1 + '-' + g2 + '-' + L1.xf;
       combo.sig = sig;
       best = combo;
       if(this.hist.indexOf(sig) < 0) break;
     }
-    { const ps = planSec(); if(best && ps && /chorus|drop/.test(ps.label) && PLAN.motif[ps.label] === undefined) PLAN.motif[ps.label] = best.L[0].g; }   // remember the chorus look
-    this.peakPick = false;
-    if(best && best.L.some(L => L && isBeam(L.g))) this.beamBeat = audio.lastBeatInt;
     return best;
   },
 
   describe(c){
     if(!c) return '';
-    const l = L => G[L.g].name + (L.neon ? (L.neon === 1 ? '~contour' : '~glow') : '') + (L.twinOf !== undefined ? '(neon twin)' : '') + (L.xf ? '(' + XF_NAMES[L.xf] + (L.xf === 1 ? L.xn : '') + ')' : '');
+    const l = L => G[L.g].name + (L.xf ? '(' + XF_NAMES[L.xf] + (L.xf === 1 ? L.xn : '') + ')' : '');
     return l(c.L[0]) + (c.L[1] ? ' ' + BLEND_NAMES[c.blend] + ' ' + l(c.L[1]) : '') +
       (c.fx.edge ? ' +edge' : '') + (c.fx.sort ? ' +sort' : '') + '  [' + PALETTES[c.pal].name + ']';
   },
@@ -275,46 +188,19 @@ const D = {
   _push(c){
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
-    this.played = this.played || {}; this.played[c.L[0].g] = (this.played[c.L[0].g] || 0) + 1; if(c.L[1]) this.played[c.L[1].g] = (this.played[c.L[1].g] || 0) + .5;
-    while(this.genHist.length > 16) this.genHist.shift();
+    while(this.genHist.length > 10) this.genHist.shift();
     this.sinceAEIOU = (G[c.L[0].g].name === 'AEIOU' || (c.L[1] && G[c.L[1].g].name === 'AEIOU')) ? 0 : this.sinceAEIOU + 1;
     this.lastNewBeat = audio.lastBeatInt; this.lastNewT = performance.now() / 1000;
     if(this.A){ this.back.push(this.A); if(this.back.length > 20) this.back.shift(); }
     setPalette(c.pal, false);
     toast(this.describe(c));
   },
-  // drops / kick returns / party slam: HARD CUT on the beat (the only thing allowed to interrupt a transition)
-  // Beat-quantised: if we're just past a beat (detection lag) cut now, otherwise wait for the next beat.
-  cut(c, now){
-    const ph = audio.F ? audio.F.beat : 0, b = audio.lastBeatInt, dn = toDownbeat(b);
-    if(now || (dn === 0 && ph < .12) || (dn === 1 && ph > .97)){ this._cutNow(c); return; }
-    this.cq = { c, beat: b + (dn || 4) };                 // on the next bar "1"
-  },
-  _cutNow(c){
-    this.cq = null; this.q = null;
-    if(!(this.pending && this.pending.opt && this.pending.opt.manual)) this.pending = null;   // a manual pick survives automatic cuts
-    this._push(c); setPalette(c.pal, true); this.A = c; this.B = null; this.mix = 0;
-    this.lockUntil = audio.lastBeatInt + 4;                 // (fresh scenes are protected by the pressure model)
-    sceneReport('cut', null, c); CP.t0 = performance.now() / 1000; CP.p = 0; CP.urgent = false;
-  },
-  // every other change: queued (never pops), snapped to a downbeat, long + eased, transition chosen from the pair
-  fade(c, dur, trans, opt){
-    opt = opt || {};
-    const manual = !!opt.manual;   // only real operator actions (keys / dropdown) start instantly - never judged by duration
-    if(!manual && !opt.force && this.cq) return;                                   // a beat-quantised cut is about to happen
-    if(!manual && !opt.force && audio.lastBeatInt < (this.lockUntil || 0)) return; // let a fresh drop scene breathe
-    if(this.pending && this.pending.opt && this.pending.opt.manual && !opt.manual) return;   // never overwrite the operator's pick
-    if(this.B || this.q){ if(manual) this.pending = { c, dur, trans, opt }; return; }   // automatic changes never chain behind a transition
-    if(!manual && !opt.exact) dur = musicalDur(c);
-    const b = audio.lastBeatInt;
-    this.q = { c, dur: Math.max(.05, dur), trans, opt, startBeat: manual ? b : b + toDownbeat(b) };   // start on a REAL downbeat
-  },
-  _start(q){
-    if(!q.opt.vary) this._push(q.c);
-    this.B = q.c; this.mix = 0; this.dur = q.dur;
-    this.trans = q.trans === undefined ? (this.nextTrans !== undefined ? this.nextTrans : pickTrans(this.A, q.c)) : q.trans; this.nextTrans = undefined;
-    palDur = Math.max(.5, q.dur * .9); setPalette(q.c.pal, false);
-    if(!q.opt.vary){ sceneReport('fade', this.A, q.c, q.dur); CP.t0 = performance.now() / 1000; }
+  cut(c){ this._push(c); this.A = c; this.B = null; this.mix = 0; },
+  fade(c, dur, trans){
+    if(this.B){ this.A = this.B; this.B = null; }
+    this._push(c);
+    this.B = c; this.mix = 0; this.dur = Math.max(.05, dur);
+    this.trans = trans === undefined ? (Math.random() * 4) | 0 : trans;
   },
   // small musical variation on phrase boundaries - same layers, new flavour
   vary(){
@@ -329,76 +215,29 @@ const D = {
     else if(c.L[1]){ c.blend = (c.blend + 1 + ((Math.random() * 5) | 0)) % 6; toast('vary: blend ' + BLEND_NAMES[c.blend]); }
     else { L.xn = L.xf === 1 ? pick([3, 4, 6, 8, 12]) : L.xn; L.seed = Math.random(); toast('vary: reseed'); }
   },
-
-  // DROP BLOOM: the neon version of the current scene opens up into its full wild version (same scene, no cut)
-  startBloom(){
-    const c = this.A; if(!c) return false;
-    if(c.L.some(L => L && L.twinOf !== undefined)){            // twin -> original: a fast liquid morph on the drop
-      const full = L => L && Object.assign({}, L, L.twinOf !== undefined ? { g: L.twinOf, twinOf: undefined } : {}, { neon: 0, neonAmt: 1 });
-      const c2 = Object.assign({}, c, { L: c.L.map(full) });
-      c2.cov = clamp(cov(c2.L[0].g) + (c2.L[1] ? .6 * c2.amt2 * cov(c2.L[1].g) : 0) + .12 * c2.fb, 0, 1);
-      this.fade(c2, clamp(beatSec() * 1, .3, 1.2), 4, { force: true, exact: true });
-      if(this.q && this.q.c === c2) this.q.startBeat = audio.lastBeatInt;   // start on this beat, not the next bar
-      this.lockUntil = audio.lastBeatInt + 16;
-      return true;
-    }
-    this.bloomS = { c, t0: performance.now() / 1000, dur: clamp(beatSec() * 1, .3, 1.2) };
-    c.cov = clamp(cov(c.L[0].g) + (c.L[1] ? .6 * c.amt2 * cov(c.L[1].g) : 0) + .12 * c.fb, 0, 1);
-    this.lockUntil = audio.lastBeatInt + 16;          // let the bloomed scene breathe like any drop scene
-    return true;
-  },
-  _bloomTick(){
-    const b = this.bloomS; if(!b) return;
-    if(this.A !== b.c || this.B){ this.bloomS = null; return; }
-    const k = clamp((performance.now() / 1000 - b.t0) / b.dur, 0, 1), e = k * k * k * (k * (k * 6 - 15) + 10);
-    for(const L of b.c.L) if(L && L.neon) L.neonAmt = 1 - e;
-    if(k >= 1){ for(const L of b.c.L) if(L){ L.neon = 0; L.neonAmt = 1; } this.bloomS = null; }
-  },
   update(dt){
-    this._bloomTick();
-    { const b = audio.lastBeatInt;                                  // safety: no beat-based lock may point absurdly far ahead
-      if((this.lockUntil || 0) > b + 64) this.lockUntil = b + 16;
-      if((this.hold || 0) > b + 256) this.hold = b;
-      for(const k of ['lastMedium', 'lastSmall', 'lastAny', 'lastKickRet']) if((CH[k] || 0) > b) CH[k] = b - 16;
-      for(const k of ['lastAny', 'lastVaryFallback']) if(b - (CH[k] || 0) > 512) CH[k] = b;   // counter jumped on sync: not 'a thousand bars without change'
-      if((this.beamBeat || 0) > b) this.beamBeat = -999;
-      if((SONG.dropUntil || 0) > b + 64) SONG.dropUntil = b; }
-    if(this.cq && audio.lastBeatInt >= this.cq.beat){ this._cutNow(this.cq.c); return; }
-    if(this.cq) return;                                     // a beat-quantised cut is pending: don't start fades meanwhile
-    if(this.pending && this.pending.opt && this.pending.opt.manual && !this.B && !this.q){ const p = this.pending; this.pending = null; this.fade(p.c, p.dur, p.trans, p.opt); }
-    if(this.q && audio.lastBeatInt >= this.q.startBeat){ const q = this.q; this.q = null; this._start(q); }
     if(this.B){
       this.mix += dt / this.dur;
-      if(this.mix >= 1){
-        this.A = this.B; this.B = null; this.mix = 0;
-        if(this.pending){ const p = this.pending; this.pending = null; this.fade(p.c, p.dur, p.trans, p.opt); }
-      }
+      if(this.mix >= 1){ this.A = this.B; this.B = null; this.mix = 0; }
     }
   }
 };
 
-let palIdx = 0, palFrom = PALETTES[0].p, palMix = 1, palDur = 2.5;
-const ease = t => { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };   // smootherstep
+let palIdx = 0, palFrom = PALETTES[0].p, palMix = 1;
 function setPalette(i, instant){
   palFrom = instant ? PALETTES[i].p : currentPalette();
   palIdx = i; palMix = instant ? 1 : 0;
 }
 function currentPalette(){
-  const t = ease(palMix), to = PALETTES[palIdx].p;
+  const t = palMix * palMix * (3 - 2 * palMix), to = PALETTES[palIdx].p;
   return [0, 1, 2, 3].map(k => [0, 1, 2].map(c => lerp(palFrom[k][c], to[k][c], t)));
 }
 
 // ------------------------------------------------------------------ show state
-let voiceSwell = 0, vfAmt = 0, vfR = [.2, .1], vfTilt = 0;
-let mtLvl = .8, mt = 0, flash = 0, flashCol = [1, 1, 1], master = 1, blackout = false, seq = 0, calm = 0, invertPulse = 0;
+let mtLvl = .3, mt = 0, flash = 0, flashCol = [1, 1, 1], master = 1, blackout = false, seq = 0, calm = 0, invertPulse = 0;
 let midiMaster = 1, midiFb = 1, midiAmt2 = 1, midiGlitch = 1, midiEdge = -1, midiHue = 0;
 let lastState = null;
 const beatSec = () => 60 / audio.bpm;
-// the music's REAL bar grid (reactor downbeat tracking); falls back to the beat counter without it
-const mod = (a, n) => ((a % n) + n) % n;
-const gridOk = () => audio.F && audio.F.downAnchor !== undefined;   // the held grid (audio.js) - never an arbitrary count
-const toDownbeat = b => gridOk() ? mod(audio.F.downAnchor - b, 4) : mod(-b, 4);            // 0 = b is a downbeat
-const barOf = b => Math.floor(mod(b - (gridOk() && audio.F.phraseAnchor !== undefined ? audio.F.phraseAnchor : 0), 32) / 4);
 
 function handleEvents(){
   const F = audio.F;
@@ -409,51 +248,25 @@ function handleEvents(){
         const left = SHOW.countAt - b;
         if(left <= 0) startParty('countdown'); else if(left <= 4) toast('PARTY IN ' + left);
       }
-      // CONDUCTOR cues (Claude plans, we execute on the beat): next_phrase / after_bars:N on a downbeat
-      if(S.auto && b >= D.hold && toDownbeat(b) === 0 && A.CVJ){
-        const cc = performance.now() / 1000 - CP.t0 > 16 * beatSec() ? A.CVJ.dueCue(b, S.phrase) : null;   // a fresh scene is not replaced by a cue
-        if(cc){ D.fade(cc, beatSec() * 8, cc._cueTrans, { exact: false }); CH.lastNew = b; CH.lastVaryFallback = b; CH.lastAny = b; }
-      }
-      // FALLBACK when the music doesn't change: vary on every phrase, and move to a NEW combo
-      // (smooth fade, on the phrase boundary) if nothing has changed the picture for 2 phrases.
-      if(false && S.auto && b >= D.hold && toDownbeat(b) === 0 && barOf(b) % (S.phrase / 4) === 0 && b - CH.lastVaryFallback >= S.phrase - 2){   // replaced by scene staleness (pressure model)   // on the music's REAL phrase start
-        CH.lastVaryFallback = b;
-        const quietFor = b - Math.max(CH.lastAny, CH.lastNew || 0);
-        if(quietFor >= S.phrase * 2 && !(A.CVJ && A.CVJ.holding())){
-          CH.lastNew = b;
-          const fl = (D.B || D.A || {}).flavor || FL.cur, mood = audio.F.breakdown ? 'calm' : (audio.F.energy > .55 ? 'hard' : 'mid');
-          D.fade(D.make(mood, undefined, fl), beatSec() * (fl === 'psy' ? 8 : 4));
-          CH.note('evolve: new combo (' + Math.round(quietFor / 4) + ' bars without a change)');
-        } else if(b - CH.lastAny >= S.phrase){ D.vary(); CH.note('evolve: variation'); }
+      // FALLBACK only: no musical change for 4+ phrases -> gentle evolution (never a full combo jump)
+      if(S.auto && b >= D.hold && b % S.phrase === 0 && b - CH.lastAny >= S.phrase * 4 && b - CH.lastVaryFallback >= S.phrase){
+        CH.lastVaryFallback = b; D.vary(); CH.note('evolve (no change for ' + Math.round((b - CH.lastAny) / 4) + ' bars)');
       }
       if(S.autoPal && b % 16 === 8 && !(D.A && D.A.mood === 'calm')) { /* palette stays tied to combo; gentle drift */ }
     } else if(ev === 'kick'){
       flash = Math.max(flash, S.flashAmt * 0.05 * F.kick * (1 - calm * .7));   // tiny coloured lift only
-      flashCol = SONG.active && SONG.acc.length ? SONG.acc[(audio.lastBeatInt >> 2) % SONG.acc.length].slice() : currentPalette()[0].slice();
+      flashCol = currentPalette()[0].slice();
     } else if(ev === 'drop'){
       if(S.show === 'gathering'){ if(SHOW.armDrop){ startParty('drop'); } else if(S.auto){ D.fade(D.make('mid'), beatSec() * 4); } }
       else triggerDrop(true);
     } else if(ev === 'breakdown'){
-      planConfirm('breakdown');
-      CH.kickAway = true; CH.tension = true;
-      const riser = audio.reactor && audio.reactor.latest && audio.reactor.latest.state === 'build';
-      if(S.auto && audio.lastBeatInt >= D.hold && !riser){
-        cpAdd(.6, 'breakdown');                            // the pressure model answers it on a bar "1" (calm scene: newScene reads the breakdown)
-      }
+      if(S.auto && audio.lastBeatInt >= D.hold) D.fade(D.make('calm', undefined, FL.cur === 'peak' ? chooseFlavor(false) : FL.cur), beatSec() * (FL.cur === 'psy' ? 16 : 8), 1);
       toast('BREAKDOWN');
     } else if(ev === 'return'){
       if(!blackout) master = 1;                       // punch back in
       const qd = F.lastQuietDur || 0;
-      if(qd > .4 && qd <= 2.5) CH.tension = true;          // a short stop-time before a drop: the next drop may slam
       if(S.show === 'gathering'){ if(S.auto && qd > 2.5) D.cut(D.make('mid')); }
-      else if(qd > 2.5 && S.auto){
-        // music back after a real pause = ONE beat-locked slam into a new scene; it holds 4 bars,
-        // and the drop / kick-return / track-change detections that follow for the same moment are absorbed
-        onsetHit('music back after a pause', true);               // the music's first hit IS the moment: slam now, it becomes bar 1
-        CH.tension = false; CH.kickAway = false;          // this slam consumed the pause's tension
-        CH.lastMedium = audio.lastBeatInt; CH.lastKickRet = audio.lastBeatInt; CH.lastAny = audio.lastBeatInt;
-        CH.note('music back: new scene');
-      }
+      else if(qd > 2.5) onChange({ kind: 'track_change', mag: 3, src: 'local', t: performance.now() / 1000 });
       else if(S.auto) triggerDrop(true);                // pre-drop stop-time -> explode out of the dark
     } else if(ev === 'change'){
       onChange(audio.lastChange);
@@ -462,60 +275,6 @@ function handleEvents(){
   }
 }
 
-// ------------------------------------------------------------------ JOURNEYS (3D world generators, tagged world:true, e.g. js/worlds.js)
-// Patterns are main; journeys are rare special moments: never layer 2, <= ~10% screen time, one per ~8-10 min,
-// 1-3 phrases long, at fitting moments (breakdown -> build, the occasional big drop, a psy track change), then back.
-const W = { active: false, until: 0, last: -1e9, worldSec: 0, t0: performance.now() / 1000, reason: '' };
-const worldGens = () => G.map((g, i) => g.world ? i : -1).filter(i => i >= 0 && R.genOk(i));
-function worldUpdate(dt){
-  if(W.active){ W.worldSec += dt; if(audio.lastBeatInt >= W.until){ W.active = false; D.fade(D.make((D.A || {}).mood || 'mid'), beatSec() * 16, 4); CH.note('journey: back to patterns'); } }
-}
-function maybeWorld(reason, force){
-  const ws = worldGens();
-  if(!ws.length || W.active || S.show !== 'party' && !force) return false;
-  const mode = S.journeys || 'rare';
-  if(!force){
-    if(mode === 'off') return false;
-    const now = performance.now() / 1000, gap = mode === 'more' ? 240 : 540, share = mode === 'more' ? .2 : .1;
-    if(now - W.last < gap || W.worldSec / Math.max(60, now - W.t0) > share) return false;
-    if(Math.random() > (mode === 'more' ? .8 : .5)) return false;
-  }
-  const pk = A.SMART.pick(ws, i => A.SMART.score(A.SMART.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + Math.random() * .3, .2, 4);
-  const c = D.make(reason === 'drop' ? 'hard' : 'mid', pk.i, (D.B || D.A || {}).flavor);
-  c.L[1] = null; c.amt2 = 0;
-  if(reason === 'drop') D.cut(c); else D.fade(c, beatSec() * 8, 4, { exact: true });
-  W.active = true; W.last = performance.now() / 1000; W.reason = reason; MOM.t.journey = W.last;
-  W.until = audio.lastBeatInt + S.phrase * (1 + Math.floor(Math.random() * 3)) + 8;
-  CH.note('journey: ' + G[pk.i].name + ' (' + reason + ')');
-  return true;
-}
-// ------------------------------------------------------------------ TRANSITIONS
-// 0 soft OKLab crossfade, 1 wide noise dissolve, 2 iris, 3 luma reveal, 4 liquid morph, 5 feedback melt, 6 dip through dark, 7 symmetry morph
-const TRANS_NAMES = ['crossfade', 'dissolve', 'iris', 'luma', 'liquid', 'melt', 'dip', 'symmetry'];
-function musicalDur(c){
-  const fl = S.show === 'gathering' ? 'gathering' : (c.flavor || 'peak');
-  const bars = fl === 'gathering' ? 6 + Math.round(Math.random() * 4) : fl === 'psy' ? 2 + Math.round(Math.random() * 2) : 1 + Math.round(Math.random());   // felt on the bar, still smooth
-  return bars * 4 * beatSec();
-}
-function pickTrans(A, B){
-  if(!A || !B) return 0;
-  const fam = x => (x === 1 || x === 2 || x === 3) ? x : 0;
-  const ga = G[A.L[0].g], gb = G[B.L[0].g];
-  const symOK = fam(A.L[0].xf) && fam(A.L[0].xf) === fam(B.L[0].xf);
-  const dE = Math.abs(ga.energy - gb.energy), busy = x => (x.style === 'psy' ? .7 : .4) + (x.cost - 1) * .1;
-  if(symOK && Math.random() < .7) return 7;
-  if(B.mood === 'calm' && (dE > .35 || Math.abs(busy(ga) - busy(gb)) > .25)) return 6;   // dip-through-dark only into a calm breakdown
-  const fl = S.show === 'gathering' ? 'gathering' : (B.flavor || 'peak');
-  const W = { psy: [1, 0, 0, 0, 6, 3, .2, 0], techno: [3, .5, 0, 0, 3, 0, .2, 0], gathering: [2, 0, 0, 0, 5, 3, .2, 0], peak: [2, .3, 0, 0, 5, 1, .2, 0] }[fl];   // smooth types only (liquid morph, OKLab crossfade, melt)   // dip-to-dark rare (reads as random blackouts)
-  return wpick([0, 1, 2, 3, 4, 5, 6, 7], i => W[i] * (ga.style === gb.style || i !== 4 ? 1 : .5));
-}
-// symmetry morph: both scenes' transforms glide through the same N / rotation (fractional kaleido N is blended in the shader)
-function symMorph(Ls, m){
-  if(m < 0 || !Ls[0] || !Ls[2]) return Ls;
-  const a = Ls[0], b = Ls[2], xn = a.xn + (b.xn - a.xn) * m, xr = a.xrot + (b.xrot - a.xrot) * m;
-  const fix = L => L && Object.assign({}, L, { xn: L.xf === 1 ? xn : L.xn, xrot: xr });
-  return [fix(a), Ls[1], fix(b), Ls[3]];
-}
 // ------------------------------------------------------------------ ROOM-SPACE travelling effects (need the mapping room model)
 const ROOM_MODES = ['SWEEP', 'ORBS', 'CORNER', 'ANAMORPH', 'SWARM'];
 const RS = { mode: -1, amt: 0, tgt: 0, dir: 1, n: 1, seed: .3, until: -1, why: '' };
@@ -523,149 +282,26 @@ function roomPick(kind){
   const fl = (D.B || D.A || {}).flavor || FL.cur;
   const bias = { techno: { SWEEP: .5, CORNER: .4 }, psy: { ORBS: .5, SWARM: .5 }, peak: { ANAMORPH: .5, ORBS: .3 } }[fl] || {};
   const allowed = kind === 'build' ? ['SWEEP', 'ORBS', 'CORNER'] : kind === 'drop' ? ['ORBS', 'SWARM', 'ANAMORPH', 'SWEEP'] : ROOM_MODES;
-  // full-screen particle effects (SWARM / ORBS) are rare treats
-  const busy = n => (n === 'SWARM' || n === 'ORBS') ? -1.2 : 0;
-  const pk = A.SMART.pick(allowed.map(n => ROOM_MODES.indexOf(n)), i => (S.smart ? A.SMART.score(A.SMART.ROOM[ROOM_MODES[i]]) : 0) + (bias[ROOM_MODES[i]] || 0) + busy(ROOM_MODES[i]) + Math.random() * .2 - (i === RS.mode ? .3 : 0), .15, 4);
+  const pk = A.SMART.pick(allowed.map(n => ROOM_MODES.indexOf(n)), i => (S.smart ? A.SMART.score(A.SMART.ROOM[ROOM_MODES[i]]) : 0) + (bias[ROOM_MODES[i]] || 0) + Math.random() * .2 - (i === RS.mode ? .3 : 0), .15, 4);
   return pk.i;
 }
 function roomStart(kind, beats){
-  MOM.pendingRoom = true;
-  const nm = roomPick(kind);
-  if(RS.amt > .05 && nm !== RS.mode && kind !== 'drop'){ RS.next = { kind, beats }; RS.tgt = 0; return; }
-  RS.next = null; RS.mode = nm; RS.seed = Math.random(); RS.why = kind;
-  MOM.t['room_' + ROOM_MODES[nm].toLowerCase()] = performance.now() / 1000;
+  RS.mode = roomPick(kind); RS.seed = Math.random(); RS.why = kind;
   RS.n = kind === 'drop' ? 3 + (Math.random() < .5 ? 1 : 0) : 1;
   RS.tgt = kind === 'drop' ? 1 : kind === 'build' ? .5 : .8;
   RS.until = audio.lastBeatInt + (beats || 32);
 }
 function roomUpdate(dt, F){
   const b = audio.lastBeatInt;
-  if(S.show === 'gathering'){ if(RS.why === 'gathering' || RS.why === ''){ RS.tgt = 0; } }   // no particle layer while people gather
+  if(S.show === 'gathering'){ if(RS.mode !== 1 || RS.why !== 'gathering'){ RS.mode = 1; RS.n = 1; RS.why = 'gathering'; } RS.tgt = .45; RS.until = b + 999; }
   else {
     if(RS.why === 'gathering'){ RS.tgt = 0; RS.why = ''; }
-    if(F.build > .3 && RS.why !== 'build' && RS.why !== 'drop' && !RS.buildSkip){ RS.buildSkip = Math.random() > .25; if(!RS.buildSkip) roomStart('build', 64); if(S.auto && F.breakdown && performance.now() / 1000 - audio.breakdownAt > 20) maybeWorld('breakdown into build'); }
-    if(F.build < .05) RS.buildSkip = false;                // next build gets a fresh 25% chance
+    if(F.build > .3 && RS.why !== 'build' && RS.why !== 'drop'){ roomStart('build', 64); }
     if(RS.why === 'build') RS.tgt = .35 + .65 * F.build;
     if(b >= RS.until && RS.why !== 'build') RS.tgt = 0;
     if(RS.why === 'build' && F.build < .05 && !F.breakdown) RS.tgt = 0;
   }
-  if(RS.nextMode && RS.amt < .02){ const n = RS.nextMode; RS.nextMode = null; roomStartMode(n.m, n.beats); }
-  if(RS.next && RS.amt < .02){ const n = RS.next; RS.next = null; RS.amt = 0; roomStart(n.kind, n.beats); }
-  RS.amt += (RS.tgt - RS.amt) * (1 - Math.exp(-dt / (RS.tgt > RS.amt ? (RS.why === 'drop' ? .08 : 1.5) : 1.5)));
-}
-const SONG = { idx: -1, active: false, members: {}, cols: {}, acc: [], accP: null, live: null, target: null, section: 'main', dropUntil: -1, snap: false };
-const hexRgb = h => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h)); return m ? [0, 2, 4].map(k => parseInt(m[1].slice(k, k + 2), 16) / 255) : null; };
-// fit colours into the cosine palette form: exact for 3 colours, least squares (first harmonic) for more
-function fitPal(cols){
-  const n = cols.length, a = [], b = [], d = [];
-  for(let ch = 0; ch < 3; ch++){
-    let mean = 0, re = 0, im = 0;
-    cols.forEach((c, k) => { const tt = k / n; mean += c[ch] / n; re += c[ch] * Math.cos(6.2831853 * tt) * 2 / n; im += c[ch] * Math.sin(6.2831853 * tt) * 2 / n; });
-    a.push(mean); b.push(Math.hypot(re, im)); d.push(Math.atan2(-im, re) / 6.2831853);
-  }
-  return [a, b, [1, 1, 1], d];
-}
-function hueRot(c, ang){                    // rotate a colour around the grey axis (keeps saturation)
-  const k = .57735, ca = Math.cos(ang), sa = Math.sin(ang), dt = k * (c[0] + c[1] + c[2]);
-  const cr = [k * (c[2] - c[1]), k * (c[0] - c[2]), k * (c[1] - c[0])];
-  return c.map((v, i) => clamp(v * ca + cr[i] * sa + k * dt * (1 - ca), 0, 1));
-}
-function songSet(hexes, fam){
-  const base = (hexes || []).map(hexRgb).filter(Boolean);
-  const sec = n => { const c = fam && Array.isArray(fam[n]) ? fam[n].map(hexRgb).filter(Boolean) : []; return c.length >= 2 ? c : null; };
-  const main = sec('main') || (base.length >= 2 ? base.slice(0, 3) : null);
-  if(!main){ SONG.active = false; return -1; }
-  SONG.cols = { main, build: sec('build') || main, drop: sec('drop') || main, breakdown: sec('breakdown') || main };
-  SONG.acc = (fam && Array.isArray(fam.accents) ? fam.accents.map(hexRgb).filter(Boolean) : []).slice(0, 3);
-  if(!SONG.acc.length) SONG.acc = base.slice(3, 4).length ? base.slice(3, 4) : [main[0]];
-  SONG.accP = fitPal(SONG.acc.length >= 2 ? SONG.acc.concat([main[0]]) : [SONG.acc[0], main[0], main[1]]);
-  // static members (for cues naming a specific section palette)
-  for(const n of ['main', 'build', 'drop', 'breakdown']){
-    const name = 'SONG_' + n.toUpperCase(), pal = { name, song: true, p: fitPal(SONG.cols[n]) };
-    const i = PALETTES.findIndex(p => p.name === name);
-    if(i < 0){ PALETTES.push(pal); SONG.members[n] = PALETTES.length - 1; } else { PALETTES[i] = pal; SONG.members[n] = i; }
-  }
-  const live = { name: 'SONG', song: true, p: fitPal(SONG.cols.main) };
-  if(SONG.idx < 0){ PALETTES.push(live); SONG.idx = PALETTES.length - 1; } else PALETTES[SONG.idx].p = live.p;
-  SONG.live = PALETTES[SONG.idx].p.map(r => r.slice()); SONG.active = true; SONG.section = 'main';
-  const cur = D.B || D.A;
-  if(cur){ cur.pal = SONG.idx; setPalette(SONG.idx, false); }     // glide the running scene into the new song
-  return SONG.idx;
-}
-// per frame: section member + per-phrase variation -> smooth glide of the live 'SONG' palette
-function songVariant(sec, ph){
-  let cols = SONG.cols[sec].slice(0, 3);
-  while(cols.length < 3) cols.push(cols[cols.length - 1]);
-  const r = ((ph % 3) + 3) % 3; cols = cols.slice(r).concat(cols.slice(0, r));          // rotate colour roles
-  if(ph % 2 === 1 && SONG.acc.length) cols[2] = SONG.acc[(ph >> 1) % SONG.acc.length];  // accent as the third colour
-  const drift = .05 * Math.sin(ph * 1.7);                                                 // small hue drift
-  return cols.map(c => hueRot(c, drift));
-}
-function songUpdate(dt, F){
-  if(!SONG.active || SONG.idx < 0) return;
-  const b = audio.lastBeatInt, ph = Math.floor(b / S.phrase);
-  const ps = planSec(), pl = ps ? ({ chorus: 'drop', drop: 'drop', build: 'build', prechorus: 'build', breakdown: 'breakdown', bridge: 'breakdown', outro: 'breakdown' })[ps.label] : null;
-  let sec = b < SONG.dropUntil ? 'drop' : pl ? pl : (F.breakdown || calm > .5) ? 'breakdown' : 'main';
-  let cols = songVariant(sec, ph);
-  if(sec === 'main' && F.build > .3){                                  // glide towards the build colours as the build rises
-    const w = clamp((F.build - .3) / .5, 0, 1), bc = songVariant('build', ph);
-    cols = cols.map((c, i) => c.map((v, k) => v + (bc[i][k] - v) * w));
-    if(w > .5) sec = 'build';
-  }
-  SONG.section = sec;
-  const tgt = fitPal(cols), L = SONG.live, k = SONG.snap ? 1 : 1 - Math.exp(-dt / 1.6);
-  SONG.snap = false;
-  for(let r = 0; r < 4; r++) for(let c = 0; c < 3; c++) L[r][c] += (tgt[r][c] - L[r][c]) * k;
-  PALETTES[SONG.idx].p = L;
-}
-// ------------------------------------------------------------------ MOMENTS (special room moments, cueable by the Claude conductor)
-const MOM = { t: {}, pendingRoom: false };
-const MOM_SPACING = { monster_face: 360, journey: 300, room_swarm: 180, room_orbs: 180 };      // minimum seconds between uses
-function roomStartMode(m, beats){
-  if(RS.amt > .05 && RS.mode !== m){ RS.nextMode = { m, beats }; RS.tgt = 0; return; }
-  RS.next = null; RS.mode = m; RS.seed = Math.random(); RS.why = 'claude'; RS.n = ROOM_MODES[m] === 'ORBS' ? 3 : 1;
-  RS.tgt = .85; RS.until = audio.lastBeatInt + (beats || 32);
-  MOM.t['room_' + ROOM_MODES[m].toLowerCase()] = performance.now() / 1000;
-}
-function momentsAvailable(){
-  const out = [], SF = A.SHAPEFX;
-  const hasShapes = A.mapping && A.mapping.data && A.mapping.data.outputs && A.mapping.data.outputs.some(o => o.shapes && o.shapes.length);
-  if(SF && SF.monsterToggle && SF.SD && SF.SD.lastSt && hasShapes) out.push('monster_face');
-  if(SF && SF.startStream && SF.SD && SF.SD.lastSt) out.push('shape_stream');
-  if(S.roomFx) out.push('room_sweep', 'room_corner', 'room_orbs', 'room_swarm');   // room overlays only when Room FX is on
-  if(worldGens().length && (S.journeys || 'rare') !== 'off') out.push('journey');
-  return out;
-}
-function momentsLast(){
-  const now = performance.now() / 1000, o = {};
-  const SF = A.SHAPEFX; if(SF && SF.SD && SF.SD.lastMonsterT !== undefined) MOM.t.monster_face = Math.max(MOM.t.monster_face || -1e9, SF.SD.lastMonsterT);
-  for(const k in MOM.t) if(MOM.t[k] > -1e8) o[k] = Math.round(now - MOM.t[k]);
-  return o;
-}
-// a Claude-cued moment may bypass the random-chance gates but never the minimum spacing or the user's settings
-function triggerMoment(name, bars){
-  const now = performance.now() / 1000;
-  if(momentsAvailable().indexOf(name) < 0) return { ok: false, reason: name + ' not available now' };
-  if(S.show !== 'party' && (name === 'journey' || name === 'monster_face')) return { ok: false, reason: 'not in gathering mode' };
-  momentsLast();
-  const gap = MOM_SPACING[name], last = MOM.t[name];
-  if(gap && last !== undefined && now - last < gap) return { ok: false, reason: name + ' used ' + Math.round(now - last) + ' s ago (min ' + gap + ' s)' };
-  const beats = Math.max(4, Math.min(256, (+bars || 8) * 4));
-  if(name === 'monster_face'){
-    const SF = A.SHAPEFX; if(SF.SD.monster) return { ok: false, reason: 'monster face already on' };
-    const on = SF.monsterToggle(); if(!on) return { ok: false, reason: 'monster face did not start' };
-    MOM.t.monster_face = now; toast('MONSTER FACE (Claude)'); return { ok: true, reason: 'monster face on' };
-  }
-  if(name === 'shape_stream'){ const s = A.SHAPEFX.startStream(undefined, undefined, beats); MOM.t.shape_stream = now; return { ok: !!s, reason: s ? 'stream for ' + beats + ' beats' : 'stream did not start' }; }
-  if(name.startsWith('room_')){
-    const m = ROOM_MODES.indexOf(name.slice(5).toUpperCase()); if(m < 0) return { ok: false, reason: 'unknown room moment' };
-    roomStartMode(m, beats); return { ok: true, reason: ROOM_MODES[m] + ' for ' + beats + ' beats' };
-  }
-  if(name === 'journey'){
-    if(W.active) return { ok: false, reason: 'journey already running' };
-    const ok = maybeWorld('claude cue', true); return { ok, reason: ok ? 'journey started' : 'journey did not start' };
-  }
-  return { ok: false, reason: 'unknown moment' };
+  RS.amt += (RS.tgt - RS.amt) * (1 - Math.exp(-dt / (RS.tgt > RS.amt ? .25 : 1.2)));
 }
 // ------------------------------------------------------------------ SHOW MODE (gathering intro <-> party)
 // Gathering: atmospheric, slower, AEIOU typography allowed. Party: full director, NEVER any text.
@@ -686,7 +322,7 @@ function startParty(why){
   D.back = D.back.filter(c => !c.L.some(L => L && G[L.g].text));
   triggerDrop(why !== 'drop');
   if(A.AI){ A.AI.phase('party'); }
-  if(why === 'drop') { D.peakPick = true; const c = D.make('hard', undefined, chooseFlavor(true)); D.cut(c); }
+  if(why === 'drop') { const c = D.make('hard', undefined, chooseFlavor(true)); D.cut(c); }
   toast('PARTY!'); setShowUi();
 }
 function toGathering(){
@@ -702,196 +338,51 @@ const CH = {
 };
 function onChange(c){
   if(!c) return;
-  if(c.kind === 'lift'){ if(S.show === 'party' && S.auto && !W.active) triggerLift(); CH.lastAny = audio.lastBeatInt; return; }
-  if(A.CVJ && A.CVJ.holding() && !/kick_return|kick_in|track_change/.test(c.kind)){ CH.lastAny = audio.lastBeatInt; return; }   // Claude: hold back until the drop
-  if(W.active && c.kind !== 'track_change' && c.kind !== 'kick_return'){ CH.lastAny = audio.lastBeatInt; return; }   // let the journey play
-  if(c.kind === 'track_change' && S.auto && ((D.B || D.A || {}).flavor === 'psy') && maybeWorld('track change')){ CH.lastAny = audio.lastBeatInt; return; }
   if(S.show === 'gathering' && !/track_change|timbre|bass/.test(c.kind)){ CH.lastAny = audio.lastBeatInt; return; }
   const b = audio.lastBeatInt, F = audio.F;
   CH.lastAny = b;
   const label = c.kind + ' ' + c.mag.toFixed(1) + (c.src === 'reactor' ? ' (reactor)' : '');
   if(!S.auto || b < D.hold){ CH.note('change: ' + label + ' (manual hold)'); return; }
-  // every musical change adds pressure in proportion to its size; the pressure model decides what (if anything) happens
-  const size = clamp((c.mag - 1) / 4, 0, .6);
-  if(c.kind === 'kick_out'){ if(!CH.kickAway){ CH.kickAway = true; CH.kickAwayT = performance.now() / 1000; } cpAdd(size * .5, label); }
-  else if(c.kind === 'kick_return' || c.kind === 'kick_in'){
-    const away = CH.kickAway ? performance.now() / 1000 - (CH.kickAwayT || 0) : 0; CH.kickAway = false;
-    cpAdd(size * .5 + clamp(away / 12, 0, .45), label);                       // the longer it was gone, the bigger its return
+  const medOk = b - CH.lastMedium >= 12, smallOk = b - CH.lastSmall >= 4;
+  const mk = (mood, fl) => D.make(mood, undefined, fl || (D.B || D.A).flavor || FL.cur);
+  switch(c.kind){
+    case 'kick_return': case 'kick_in':
+      if(performance.now() / 1000 - audio.lastDrop > 4){ triggerDrop(true); }
+      CH.lastMedium = b; break;
+    case 'kick_out':
+      if(!F.breakdown || b - CH.lastMedium > 8){ const fl = (D.B || D.A).flavor; D.fade(mk('calm', fl), beatSec() * (fl === 'psy' ? 16 : 8), 1); CH.lastMedium = b; }
+      break;
+    case 'track_change': {
+      const fl = chooseFlavor(false), c2 = mk(F.energy > .55 ? 'hard' : 'mid', fl);
+      if(fl === 'psy') D.fade(c2, beatSec() * 8); else D.cut(c2);
+      CH.lastMedium = b; break;
+    }
+    case 'bass_change': case 'timbre_change': case 'change':
+      if(c.mag >= 2.2 && medOk){
+        const fl = (D.B || D.A).flavor || FL.cur, mood = F.breakdown ? 'calm' : (F.energy > .55 ? 'hard' : 'mid'), c2 = mk(mood, fl);
+        if(fl === 'techno' && mood !== 'calm') D.cut(c2); else D.fade(c2, beatSec() * (fl === 'psy' ? 8 : 4));
+        CH.lastMedium = b;
+      } else if(smallOk){ D.vary(); CH.lastSmall = b; }
+      break;
+    default:   // layer_in / layer_out / hats_* : small
+      if(smallOk){ D.vary(); CH.lastSmall = b; }
   }
-  else if(c.kind === 'track_change') cpAdd(.9, label);
-  else cpAdd(size * .5, label);
   if(A.mapping && A.mapping.onChange) A.mapping.onChange(c);
   RS.dir = -RS.dir;
-  if(/timbre|bass|track/.test(c.kind) && c.mag >= 2.2 && RS.amt < .1 && Math.random() < .08) roomStart('change', 32);
+  if(/timbre|bass|track/.test(c.kind) && c.mag >= 2.2 && RS.amt < .1 && Math.random() < .35) roomStart('change', 32);
   CH.note('change: ' + label);
 }
 
-// ------------------------------------------------------------------ SONG SCORE
-// Claude's per-song plan (sections from the lyrics/timing + per-section intent). The DIRECTOR executes it on the music's
-// real grid: a section boundary becomes a musical-change event (strength = how much the music shifts), landing on a real
-// downbeat (snapped to the phrase); pattern/palette choice is biased toward the section's intent and the chorus motif.
-const PLAN = { id: null, secs: null, pos0: 0, t0: 0, playing: false, cur: -1, pend: -1, fireBeat: -1, motif: {} };
-const planPos = () => PLAN.pos0 + (PLAN.playing ? performance.now() / 1000 - PLAN.t0 : 0);
-const planSec = () => PLAN.secs && PLAN.cur >= 0 ? PLAN.secs[PLAN.cur] : null;
-function planTick(){
-  if(!PLAN.secs || !PLAN.playing || S.show !== 'party') return;
-  const pos = planPos(), b = audio.lastBeatInt, bs = beatSec();
-  const find = () => PLAN.secs.findIndex(x => pos >= x.start && pos < x.end);
-  if(PLAN.cur < 0 || pos < PLAN.secs[PLAN.cur].start - 25 || pos > PLAN.secs[PLAN.cur].end + 25){ PLAN.cur = find(); PLAN.pend = -1; return; }   // (re)sync only on a real skip/seek - never undo what the music confirmed
-  let ni = PLAN.cur + 1;
-  // an unconfirmed instrumental section never blocks the next VOCAL section (lyric timing is reliable): skip over it
-  while(PLAN.secs[ni + 1] && /^(drop|build|breakdown)$/.test(PLAN.secs[ni].label) && pos >= PLAN.secs[ni + 1].start - bs * 6) ni++;
-  const nx = PLAN.secs[ni];
-  if(!nx) return;
-  // build-ups by the MUSIC: a real build starting near a planned build moves the plan there
-  if(F_build_prev < .35 && audio.F.build >= .35){ planConfirm('build'); CH.buildSince = performance.now() / 1000; }
-  F_build_prev = audio.F.build;
-  // drops / builds / breakdowns have no lyrics, so their planned times are guesses: they happen when the reactor hears them
-  // (planConfirm), the planned time is only a window - fallback if nothing was heard 20 s after it
-  const INSTR = /^(drop|build|breakdown)$/;
-  if(INSTR.test(nx.label) && pos < nx.start + 20) return;
-  if(PLAN.pend !== ni && pos >= nx.start - bs * 6){
-    // the section lands on the NEAREST real downbeat to its (lyric-accurate) time - never moved by more than half a bar
-    let tb = b + Math.round(Math.max(0, nx.start - pos) / bs); const dn = toDownbeat(tb); tb += dn <= 2 ? dn : dn - 4;
-    if(tb <= b) tb = b + 1;
-    PLAN.pend = ni; PLAN.fireBeat = tb;
-  }
-  if(PLAN.pend === ni && b >= PLAN.fireBeat){ const prev = PLAN.secs[PLAN.cur]; PLAN.cur = ni; PLAN.pend = -1; onSection(prev, nx); }
-  // musical moments inside the song (vocals in/out, singer change, breaks, beat in/out, the big line), each on its beat
-  const ms = PLAN.moms || [];
-  while(PLAN.mi < ms.length && ms[PLAN.mi].t < pos - 2) PLAN.mi++;                    // skipped / already past
-  const m = ms[PLAN.mi];
-  if(m && m.fire === undefined && pos >= m.t - bs * 2){
-    let tb = b + Math.round(Math.max(0, m.t - pos) / bs);
-    if(/big_line|beat_in/.test(m.kind)) tb += toDownbeat(tb);
-    m.fire = Math.max(b + 1, tb);
-  }
-  if(m && m.fire !== undefined && b >= m.fire){ PLAN.mi++; onMoment(m); }
-}
-let brkUntil = 0, brkArm = 0;
-function onMoment(m){
-  planReport('moment', m.kind);
-  CH.note('moment: ' + m.kind);
-  switch(m.kind){
-    case 'beat_in': case 'beat_out': break;      // the reactor hears the kick come and go (kick_return / kick_out) - the music decides
-    case 'break': break;                                             // the music itself (silence / return) handles real stops
-    case 'big_line': flash = Math.max(flash, .12 + .2 * S.flashAmt); audio.kick = 1; cpAdd(.2, 'big line'); break;
-    case 'singer_change': {                                                                       // new voice = new colour role, same scene
-      const c = D.B || D.A; if(!c) break;
-      const opts = SONG.active ? Object.values(SONG.members).concat([SONG.idx]).filter(i => i !== c.pal) : [...PALETTES.keys()].filter(i => i !== c.pal && FLAVOR_PALS[c.flavor || FL.cur].indexOf(i) >= 0);
-      if(opts.length){ c.pal = pick(opts); setPalette(c.pal, false); }
-      break;
-    }
-    case 'vocal_in': case 'vocal_out': case 'solo': cpAdd(.25, m.kind); break;
-  }
-}
-const planReport = (ev, what) => { try { if(A.CVJ && A.CVJ.send) A.CVJ.send({ type: 'plan_event', ev, what, pos: +planPos().toFixed(1), beat: audio.lastBeatInt }); } catch(e){} };
-let F_build_prev = 0;
-// the music confirmed a drop / build / breakdown: jump the plan to that section if one is planned within ~25 s
-function planConfirm(kind){
-  if(!PLAN.secs || PLAN.cur < 0) return;
-  const pos = planPos();
-  for(let k = PLAN.cur + 1; k < Math.min(PLAN.secs.length, PLAN.cur + 4); k++){
-    const x = PLAN.secs[k];
-    if(x.label === kind && Math.abs(x.start - pos) < 18){
-      planReport('confirmed', kind + ' heard at ' + pos.toFixed(0) + 's (planned ' + x.start.toFixed(0) + 's)');
-      PLAN.cur = k; PLAN.pend = -1; return true;
-    }
-  }
-  return false;
-}
-function onSection(prev, sec){
-  planReport('section', prev.label + ' -> ' + sec.label);
-  CH.note('section: ' + prev.label + ' -> ' + sec.label);
-  cpAdd(secStrength(prev, sec), 'section ' + prev.label + '->' + sec.label);
-}
-
-// ================================================================== CHANGE PRESSURE
-// One natural model instead of special rules (how a VJ thinks): every musical event adds pressure in proportion to how big
-// it is (tension during a build makes changes weigh more); unanswered pressure fades; a scene slowly goes stale; a FRESH
-// scene needs a big reason to be replaced (the bar relaxes over the following bars). When pressure clears the bar, the
-// response matches its size - evolve the pattern / a new scene (bigger = shorter glide) / a hit - on the next downbeat
-// (a hit lands on the beat). A bigger planned moment arriving within the bar (lyric-timed chorus) is waited for.
-const CP = { p: 0, t0: 0, lastB: -1, urgent: false, why: '' };
-function cpAdd(m, why){
-  if(!(m > 0)) return;
-  const tension = clamp(((audio.F.build || 0) - .3) / .5, 0, 1);              // only a real build-up raises the stakes
-  m *= 1 + .6 * tension;
-  CP.p = 1 - (1 - CP.p) * (1 - Math.min(m, .99));                          // a burst of events is ONE moment: combine, don't pile up
-  if(m >= .8) CP.urgent = true;                                               // only a single BIG moment can become a hit
-  CP.why = why;
-}
-function secStrength(prev, sec){
-  if(isFinite(sec.strength)) return sec.strength;                         // Claude's own judgement of this boundary
-  const dE = (sec.energy || .5) - (prev.energy || .5);
-  const peakArrive = clamp(((sec.energy || .5) - .75) / .25, 0, 1);          // arriving at full energy makes a moment big
-  return sec.label !== prev.label ? .45 + 1.0 * Math.max(dE, 0) + .35 * Math.max(-dE, 0) + .35 * peakArrive * (dE > 0 ? 1 : 0) : .2 + .8 * Math.abs(dE);
-}
-function planAhead(){
-  const nx = PLAN.secs && PLAN.secs[PLAN.cur + 1]; if(!nx || !PLAN.playing || PLAN.cur < 0) return 0;
-  const dt = nx.start - planPos();
-  return dt > 0 && dt <= beatSec() * 4 ? secStrength(PLAN.secs[PLAN.cur], nx) : 0;
-}
-function cpTick(dt){
-  // the next drop is armed by ~2 bars of the music really pulling back (build, breakdown, silence) - blips inside a drop don't count
-  if((audio.F.build || 0) > .35 || audio.F.breakdown || audio.F.silent || (audio.F.quiet || 0) > 0) DR.pull += dt;
-  if(DR.pull >= 8 * beatSec()) DR.armed = true;
-  if(!S.auto || S.show !== 'party' || !D.A || W.active || audio.lastBeatInt < D.hold){ CP.p = Math.min(CP.p, .2); CP.urgent = false; return; }
-  const bs = beatSec(), now = performance.now() / 1000, age = now - CP.t0;
-  CP.p *= Math.exp(-dt / (8 * bs));                                        // an unanswered moment passes (~2 bars)
-  CP.p = Math.min(.99, CP.p + dt / (96 * bs) * .45);                       // a scene slowly goes stale (~+.45 over 24 bars)
-  const thr = .45 + .55 * Math.exp(-age / (32 * bs));                      // a fresh scene needs a big reason; relaxes over ~8 bars
-  const b = audio.lastBeatInt, newBeat = b !== CP.lastB; CP.lastB = b;
-  const hitBar = .8 + .6 * Math.exp(-(now - (CH.lastDropT || -99)) / (32 * bs));   // after a hit, another needs much more (relaxes ~8 bars)
-  if(!(newBeat && toDownbeat(b) === 0)) return;                           // everything lands on the bar's "1"
-  const building = (audio.F.build || 0) > .35 && !audio.F.silent;
-  const hitNow = CP.urgent && CP.p >= Math.max(hitBar, thr) && !building;   // a build is waiting for its drop (onsetHit)
-  if(!hitNow && (CP.p < thr || building)) return;                          // a build holds the scene and intensifies it
-  if(!hitNow && planAhead() >= CP.p) return;                              // a bigger planned moment lands within the bar: wait for it
-  const p = CP.p; CP.p = 0; CP.urgent = false; CP.t0 = now; D.cq = null;
-  if(p >= .8 && hitNow) doHit(false, p); else if(p >= .6) newScene(Math.min(p, .79)); else D.vary();
-}
-function newScene(p){
-  const F = audio.F, mood = (F.breakdown || calm > .5) ? 'calm' : F.energy > .55 ? 'hard' : 'mid';
-  const c = D.make(mood, undefined, (D.B || D.A).flavor || FL.cur), bars = clamp(Math.round(4 - 3 * (p - .5) / .3), 1, 4);
-  D.fade(c, bars * 4 * beatSec(), mood === 'calm' ? 5 : undefined, { force: true, exact: true });
-  CH.note('scene (pressure ' + p.toFixed(2) + ': ' + CP.why + ')');
-}
-const onBeatNow = () => { const ph = audio.F ? audio.F.beat : 0; return ph < .18 || ph > .95; };
-function doHit(manual, p){
-  const tnow = performance.now() / 1000;
-  flash = Math.max(flash, .2 + (.1 + .6 * S.flashAmt) * clamp(p || 1, .8, 1.3)); flashCol = [1, 1, 1];
-  if(A.CVJ) A.CVJ.clearHold();
-  if(!manual && Math.random() < .15 && maybeWorld('drop')) return;
-  if(W.active) W.active = false;
-  if(SONG.active){ SONG.dropUntil = audio.lastBeatInt + 16; SONG.snap = true; }
-  const cue = A.CVJ && A.CVJ.take('next_drop', 'hard');
-  D.peakPick = !cue; const c = cue || D.make('hard', undefined, chooseFlavor(true)); D.peakPick = false;
-  const bloom = !cue && D.A && !D.B && !D.cq && D.A.L.some(L => L && (L.neon || L.twinOf !== undefined)) && Math.random() < .75;
-  let cd = c;
-  if(bloom && D.startBloom()) cd = D.q ? D.q.c : D.A; else D.cut(c, true);
-  CH.dropsTonight = (CH.dropsTonight || 0) + 1; CH.lastDropT = tnow; CH.tension = false;
+function triggerDrop(auto){
+  flash = Math.max(flash, 0.3 + 0.6 * S.flashAmt);
+  flashCol = [1, 1, 1];
+  if(!auto) audio.drop = 1;
+  const c = D.make('hard', undefined, chooseFlavor(true));
+  if(S.auto || !auto){ D.cut(c); if(Math.random() < .7) roomStart('drop', 16); }
   if(A.AI && S.show === 'party') A.AI.onBigDrop(S.aiEvery);
-  if((cd.fx && cd.fx.invertOnDrop) || manual) invertPulse = 1;
-  toast('HIT ' + (manual ? '(manual) ' : '(' + CP.why + ') ') + D.describe(cd));
+  if(c.fx.invertOnDrop || !auto) invertPulse = 1;
+  toast('DROP! ' + D.describe(c));
 }
-// the reactor's drop / lift detections are just big events; the Enter key is an immediate manual hit
-// The reactor's drop arrives WITH the drop's first kick (~10 ms): that moment is the hit and it is the bar's "1".
-// (Waiting for our beat clock was 0.1-0.4 s late after a kick-less build - the hit landed on beat 2.)
-// A drop only exists after the music pulled back (a build, a breakdown, the kick going away, a pause): that pull-back
-// ARMS the next hit; a hit disarms. Re-detections inside the same drop section can't fire again.
-const DR = { armed: true, pull: 99 };
-function onsetHit(why, pause){
-  if(audio.anchorBar) audio.anchorBar();
-  if(!pause && !DR.armed) return;
-  if(!S.auto || S.show !== 'party' || !D.A || audio.lastBeatInt < D.hold) return;
-  const now = performance.now() / 1000;
-  if(now - (CH.lastOnsetT || -99) < 8 * beatSec()) return;                 // the same moment (drop + music back) is hit once
-  CH.lastOnsetT = now; CP.p = 0; CP.urgent = false; CP.t0 = now; CP.why = why; D.cq = null;
-  DR.armed = false; DR.pull = 0; CH.onsetNow = true; try { doHit(false, 1); } finally { CH.onsetNow = false; }
-}
-function triggerDrop(auto){ planConfirm('drop'); if(!auto){ if(audio.anchorBar) audio.anchorBar(); audio.drop = 1; doHit(true); return; } onsetHit('drop'); }
-function triggerLift(){ cpAdd(.75, 'lift'); }
 
 function srcVal(F, name){
   switch(name){
@@ -912,9 +403,9 @@ function layerPack(L, F, I){
   const r = n => clamp(srcVal(F, L.route[n]) * I, 0, 1.5);
   const nt = performance.now() / 1000 - NIGHT0, gd = L.g * 1.7;
   return {
-    g: L.g, tex: L.tex, pool: L.pool, gene: L.seed, neon: L.neon || 0, neonAmt: L.neonAmt != null ? L.neonAmt : 1, seed: L.seed + nt / 3600 * .13, speed: L.speed * (1 - .4 * calm) * (1 + .18 * Math.sin(nt / 700 + gd)), xf: L.xf, xn: L.xn,
-    xrot: L.xrot0 + L.xrotSpd * mt * (1 + 2 * F.build) + (G[L.g].orient && (L.xf === 0 || L.xf === 2) ? 0 : .25 * Math.sin(nt / 1500 + gd)), xzoom: L.xzoom * (1 - .25 * F.build) * (1 + .1 * Math.sin(nt / 1100 + gd)),
-    punch: clamp(F.kick * I * L.punch * 1.4, 0, 1.5),
+    g: L.g, seed: L.seed + nt / 3600 * .13, speed: L.speed * (1 - .4 * calm) * (1 + .18 * Math.sin(nt / 700 + gd)), xf: L.xf, xn: L.xn,
+    xrot: L.xrot0 + L.xrotSpd * mt * (1 + 2 * F.build) + .25 * Math.sin(nt / 1500 + gd), xzoom: L.xzoom * (1 - .25 * F.build) * (1 + .1 * Math.sin(nt / 1100 + gd)),
+    punch: clamp(F.kick * I * L.punch, 0, 1.3),
     kick: r('kick'), bass: r('bass'), mid: r('mid'), high: r('high')
   };
 }
@@ -923,31 +414,15 @@ function buildState(dt){
   const F = audio.F, I = S.intensity;
   flavorUpdate(dt);
   const rxl = reactor.fresh(performance.now() / 1000) ? reactor.latest : null;
-  // VOICE reactor (optional): features, phrase-onset swell, vowel form
-  const VF = A.VOICE ? A.VOICE.frame(F.bpm) : null;
-  F.voice = VF ? { presence: VF.presence, loud: VF.loud, pitch: VF.pitch, vowel: VF.vowel, vowels: VF.vowels, phraseOnset: VF.phraseOnset } : null;
-  if(VF && VF.phraseOnset) voiceSwell = 1;
-  voiceSwell *= Math.exp(-dt / 1.4);
-  const SD = A.SMART.update(F, dt, rxl, A.VOICE && A.VOICE.connected ? A.VOICE.themes : null).v;
+  const SD = A.SMART.update(F, dt, rxl).v;
   roomUpdate(dt, F);
-  worldUpdate(dt);
   const sk = S.smart ? 1 : 0;
   calm += ((F.breakdown ? 1 : 0) - calm) * (1 - Math.exp(-dt / 1.5));
-  // pattern speed: the overall level GLIDES (~1.5 s) so builds/breakdowns never make motion jump; only a small bass push
-  // and the drop burst stay instantaneous (they are the musical punches)
-  // motion pace follows the SONG's pace: tempo (a 90 BPM song moves slower than a 140 BPM one) and the song's planned
-  // energy for this section (the reactor energy is normalised, so nearly every loud song reads ~1)
-  { const ps = planSec(), songE = ps ? ps.energy : (A.CVJ && A.CVJ.songInfo && A.CVJ.songInfo.energy ? A.CVJ.songInfo.energy : F.energy);
-    const tempoK = clamp((audio.bpm || 120) / 128, .55, 1.2);
-    void songE;
-    // motion surges with every bass hit (the groove) - yesterday's feel; only the overall scale follows the song's tempo
-    mt += dt * (0.45 + 0.9 * F.bass * I + 0.5 * F.energy + 1.4 * F.drop + 1.8 * F.build) * (1 - .45 * calm) * (1 + sk * (SD[0] - .5) * .7) * clamp(tempoK, .75, 1.1); }
-  songUpdate(dt, F);
-  if(palMix < 1) palMix = Math.min(1, palMix + dt / palDur);
-  const cA = D.A, cB = D.B, m = cB ? ease(D.mix) : 0;
-  const soloOf = c => c && c.L[0] && (G[c.L[0].g].strokes || G[c.L[0].g].showpiece || G[c.L[0].g].monster) ? 1 : 0;
-  const showSolo = cB ? lerp(soloOf(cA), soloOf(cB), m) : soloOf(cA);   // room overlays step aside for drawings/showpieces
-  const melt = cB && D.trans === 5 ? Math.sin(Math.PI * m) : 0;
+  // the bass groove pushes motion on every hit (instant); the energy / build level glides, so speed never jumps on its own
+  mtLvl += ((0.5 * F.energy + 1.8 * F.build) * (1 - .45 * calm) - mtLvl) * (1 - Math.exp(-dt / 2.5));
+  mt += dt * ((0.45 + 0.9 * F.bass * I + 1.4 * F.drop) * (1 - .45 * calm) + mtLvl) * (1 + sk * (SD[0] - .5) * .7);
+  if(palMix < 1) palMix = Math.min(1, palMix + dt / 2.5);
+  const cA = D.A, cB = D.B, m = cB ? D.mix : 0;
   const ref = cB && m > .5 ? cB : cA;
   let strobe = 0;
   if(strobeOn && !F.silent && F.beat < 0.07) strobe = 0.9;
@@ -956,17 +431,10 @@ function buildState(dt){
   // master follows the music: outros dim with loudness, silence fades to black (gathering stays softly visible)
   let mTgt = blackout ? 0 : 1;
   if(!blackout){
-    // full brightness for any normal music; only a real outro (sustained quiet) dims, and only a real stop (> .8 s) goes black
-    const ld = F.loud === undefined ? 1 : clamp((F.loud - .08) / .3, 0, 1);
-    mTgt = (F.quiet || 0) > 0.8 ? 0 : performance.now() / 1000 < brkUntil ? .18 : 1;   // no loudness dimming; a planned break = ember, a real stop = out
-    if(S.show === 'gathering') mTgt = Math.max(mTgt, .12);   // gathering: clearly dims, keeps only a faint glow
+    mTgt = (F.quiet || 0) > 0.4 ? 0 : (F.loud === undefined ? 1 : .1 + .9 * F.loud);
+    if(S.show === 'gathering') mTgt = Math.max(mTgt, .35);
   }
-  // a planned break happens only when the audio confirms it: while armed, a real level drop freezes + embers the room
-  if(performance.now() / 1000 < brkArm && (F.level || 0) < .18 && !F.silent) brkUntil = performance.now() / 1000 + .15;
-  const inBrk = performance.now() / 1000 < brkUntil;
-  if(onMoment.wasBrk && !inBrk){ master = 1; flash = Math.max(flash, .2 + .3 * S.flashAmt); }   // the music returns: slam back
-  onMoment.wasBrk = inBrk;
-  const mTau = mTgt < master ? ((F.quiet || 0) > 0.8 ? 0.3 : inBrk ? .08 : 2.5) : 0.4;   // 'return' after a real stop still punches back instantly
+  const mTau = mTgt < master ? ((F.quiet || 0) > 0.4 ? 0.15 : 0.6) : 0.06;
   master += (mTgt - master) * (1 - Math.exp(-dt / (blackout ? 0.25 : mTau)));
   const fb = lerp(cA.fb, cB ? cB.fb : cA.fb, m);
   const fx = ref.fx;
@@ -976,12 +444,12 @@ function buildState(dt){
     kick: clamp(F.kick * I, 0, 1.5), snare: clamp(F.snare * I, 0, 1.5), hat: clamp(F.hat * I, 0, 1.5), level: clamp(F.level * I, 0, 1.5),
     energy: F.energy, drop: F.drop, build: F.build, calm, bpm: F.bpm,
     pal: smartPal(currentPalette(), SD, sk),
-    L: symMorph([layerPack(cA.L[0], F, I), layerPack(cA.L[1], F, I), cB ? layerPack(cB.L[0], F, I) : null, cB ? layerPack(cB.L[1], F, I) : null], cB && D.trans === 7 ? m : -1),
+    L: [layerPack(cA.L[0], F, I), layerPack(cA.L[1], F, I), cB ? layerPack(cB.L[0], F, I) : null, cB ? layerPack(cB.L[1], F, I) : null],
     blendA: cA.blend, amtA: cA.amt2 * midiAmt2, blendB: cB ? cB.blend : 0, amtB: cB ? cB.amt2 * midiAmt2 : 0,
     mix: m, trans: D.trans,
-    fb: melt > 0 ? Math.max(.88 * melt, clamp(fb * midiFb * (0.85 + 0.15 * F.energy), 0, .93)) : clamp(fb * midiFb * (0.85 + 0.15 * F.energy + .1 * calm) * (1 + sk * ((SD[7] + 1 - SD[4]) / 2 - .5) * .5), 0, .93),
-    fbZoom: lerp(cA.fbZoom, cB ? cB.fbZoom : cA.fbZoom, m) + .022 * melt + F.kick * I * 0.012 + F.drop * 0.02 + F.build * 0.025,
-    fbRot: lerp(cA.fbRot, cB ? cB.fbRot : cA.fbRot, m) * (1 + 2 * F.build) + .01 * melt,
+    fb: clamp(fb * midiFb * (0.85 + 0.15 * F.energy + .1 * calm) * (1 + sk * ((SD[7] + 1 - SD[4]) / 2 - .5) * .5), 0, .93),
+    fbZoom: lerp(cA.fbZoom, cB ? cB.fbZoom : cA.fbZoom, m) + F.kick * I * 0.012 + F.drop * 0.02 + F.build * 0.025,
+    fbRot: lerp(cA.fbRot, cB ? cB.fbRot : cA.fbRot, m) * (1 + 2 * F.build),
     fbHue: lerp(cA.fbHue, cB ? cB.fbHue : cA.fbHue, m) + midiHue,
     fx: {
       glitch: clamp(F.snare * I * fx.glitch * midiGlitch * (1 - .8 * calm) * (1 + sk * (SD[2] * .8 + SD[6] * .4 - .6)) + F.drop * .3, 0, 1.2),
@@ -993,34 +461,13 @@ function buildState(dt){
     ca: 0.003 + 0.016 * F.kick * I + 0.02 * F.drop + 0.015 * F.build,
     bloom: (0.8 + 0.6 * F.bass * I + 0.5 * F.drop + 0.4 * F.build) * (1 - .2 * calm),
     flash: Math.min(flash, 0.9), flashCol, strobe, master: (master < 0.002 ? 0 : master) * midiMaster,
-    exposure: (1.0 + 0.32 * F.kick * I + 0.3 * F.build - 0.15 * calm) * S.bright, vib: S.vib,   // every pattern thumps with the kick
+    exposure: (1.0 + 0.15 * F.kick * I + 0.3 * F.build - 0.15 * calm) * S.bright, vib: S.vib,
     // average-luminance cap (GPU side): mostly dark outside drops / peaks
     lumCap: 50,
     ember: S.ember && !blackout ? (1 - master) * .14 * (.55 + .45 * Math.sin(performance.now() / 1000 * 1.1)) : 0,
-    fft: F.fft.slice(), wave: F.wave ? F.wave.slice() : null, waveSeq: F.waveSeq || 0, trails: S.trails, flavor: (cB || cA).flavor || FL.cur, strobeOk: strobeOn, show: S.show, aiOn: !!S.ai,
-    room: { mode: RS.mode, amt: S.roomFx ? RS.amt * (master < 0.002 ? 0 : master) * (1 - showSolo) : 0, dir: RS.dir, n: RS.n, seed: RS.seed }
+    fft: F.fft.slice(), trails: S.trails, flavor: (cB || cA).flavor || FL.cur, strobeOk: strobeOn, show: S.show, aiOn: !!S.ai,
+    room: { mode: RS.mode, amt: RS.amt * (master < 0.002 ? 0 : master), dir: RS.dir, n: RS.n, seed: RS.seed }
   };
-  if(F.voice){
-    const vo = F.voice, vw = vo.vowels;
-    st.voice = { p: vo.presence * vo.loud, v: vo.vowel, mix: [vw[0], vw[1], vw[2], vw[3]], u: vw[4] };
-    // vowel shapes (rx, ry): A wide open ellipse, E flat, I thin vertical, O round ring, U small pursed ring
-    const SH = [[.34, .19], [.40, .055], [.05, .30], [.21, .21], [.10, .10]];
-    let rx = 0, ry = 0; vw.forEach((p, k) => { rx += SH[k][0] * p; ry += SH[k][1] * p; });
-    const breathe = 1 + .14 * vo.loud;
-    const kk = 1 - Math.exp(-dt / .09);
-    vfR[0] += (rx * breathe - vfR[0]) * kk; vfR[1] += (ry * breathe - vfR[1]) * kk;
-    vfTilt += (((vo.pitch === null || vo.pitch === undefined ? .5 : vo.pitch) - .5) * .7 - vfTilt) * kk;      // pitch tilts the form
-  }
-  const vfT = S.voiceForm && F.voice ? clamp(F.voice.presence, 0, 1) * (.35 + .4 * F.voice.loud) : 0;     // subtle: never dominates
-  vfAmt += (vfT - vfAmt) * (1 - Math.exp(-dt / (vfT > vfAmt ? .12 : .6)));
-  if(vfAmt > .002) st.vf = { amt: vfAmt * (1 + .5 * voiceSwell), rx: vfR[0], ry: vfR[1], tilt: vfTilt, inner: .62 + .2 * (F.voice ? F.voice.loud : 0),
-    col: (SONG.active && SONG.acc.length ? SONG.acc[0] : currentPalette()[1].map((v, k) => clamp(currentPalette()[0][k] + v * .8, 0, 1))) };
-  if(voiceSwell > .01){ st.bloom += .35 * voiceSwell; st.exposure *= 1 + .05 * voiceSwell; }      // phrase onset: soft swell, not a flash
-  if(SONG.active && SONG.accP){
-    if(st.L[1] && cA.pal === SONG.idx) st.L[1].pal = SONG.accP;
-    if(st.L[3] && cB && cB.pal === SONG.idx) st.L[3].pal = SONG.accP;
-    st.fx.sparkCol = SONG.acc[0];
-  }
   return st;
 }
 
@@ -1097,8 +544,6 @@ async function placeOnScreens(){
 
 // ------------------------------------------------------------------ UI
 function toast(msg){
-  (A.toastLog = A.toastLog || []).push([+(performance.now() / 1000).toFixed(2), audio.lastBeatInt, +(audio.F ? audio.F.beat : 0).toFixed(2), msg]);
-  if(A.toastLog.length > 80) A.toastLog.shift();
   const el = $('toast'); if(!el) return;
   el.textContent = msg; el.classList.add('on');
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 1800);
@@ -1138,10 +583,8 @@ function setupControllerUI(){
   bind('flashAmt', 'flashAmt', v => (+v).toFixed(2));
   bind('scale', 'scale', v => Math.round(v * 100) + '%', () => { Qa.cap = S.scale; });
   bind('visLat', 'visLat', v => v + ' ms', () => { audio.visualLatency = S.visLat / 1000; });
-  bind('autoQ', 'autoQ'); bind('trails', 'trails'); bind('roomFx', 'roomFx'); bind('autoPal', 'autoPal'); bind('auto', 'auto');
+  bind('autoQ', 'autoQ'); bind('trails', 'trails'); bind('autoPal', 'autoPal'); bind('auto', 'auto');
   bind('phrase', 'phrase'); bind('flavor', 'flavor'); bind('ember', 'ember'); bind('smart', 'smart');
-  bind('journeys', 'journeys'); bind('voiceForm', 'voiceForm');
-  bind('cvj', 'cvj', null, () => { if(A.CVJ){ A.CVJ.enabled = S.cvj; A.CVJ.ui(); } });
   bind('vib', 'vib', v => (+v).toFixed(2)); bind('bright', 'bright', v => (+v).toFixed(2));
   bind('ai', 'ai', null, () => A.AI.enable(S.ai)); bind('aiEvery', 'aiEvery'); bind('layout', 'layout'); bind('view', 'view'); bind('echoBeats', 'echoBeats');
   bind('reactor', 'reactor', null, () => { reactor.enable(S.reactor); });
@@ -1205,7 +648,7 @@ function toggleFs(){
 function forceGen(g, cut){
   if(G[g].text && S.show === 'party'){ toast('No text during the party (gathering mode only)'); return; }
   const c = D.make(D.A ? D.A.mood : 'mid', g);
-  if(cut) D.cut(c); else D.fade(c, 1.0, undefined, { manual: true });
+  if(cut) D.cut(c); else D.fade(c, 1.0);
   D.hold = audio.lastBeatInt + S.phrase * 2;     // manual override: director waits 2 phrases
 }
 
@@ -1238,14 +681,12 @@ function onKey(e, remoteKey){
   const ni = nums.indexOf(code);
   if(ni >= 0 && ni < NG){ forceGen(ni, shift); return true; }
   switch(code){
-    case 'ArrowRight': { const c = D.make(D.A.mood); shift ? D.cut(c) : D.fade(c, 1, undefined, { manual: true }); D.hold = audio.lastBeatInt + S.phrase; return true; }
-    case 'ArrowLeft': { if(S.show === 'party') D.back = D.back.filter(x => !x.L.some(L => L && G[L.g].text)); const c = D.back.pop(); if(c){ D.back.pop; shift ? D.cut(c) : D.fade(c, 1, undefined, { manual: true }); D.back.pop(); D.hold = audio.lastBeatInt + S.phrase; } return true; }
+    case 'ArrowRight': { const c = D.make(D.A.mood); shift ? D.cut(c) : D.fade(c, 1); D.hold = audio.lastBeatInt + S.phrase; return true; }
+    case 'ArrowLeft': { if(S.show === 'party') D.back = D.back.filter(x => !x.L.some(L => L && G[L.g].text)); const c = D.back.pop(); if(c){ D.back.pop; shift ? D.cut(c) : D.fade(c, 1); D.back.pop(); D.hold = audio.lastBeatInt + S.phrase; } return true; }
     case 'KeyN': D.vary(); return true;
-    case 'KeyC': if(!maybeWorld('manual', true)) toast(worldGens().length ? 'journey already running' : 'no journey worlds loaded (js/worlds.js)'); return true;
     case 'KeyJ': toast(A.AI && A.AI.burst(8) ? 'AI burst (8 bars)' : 'AI layer not connected'); return true;
     case 'KeyR': roomStart(RS.amt > .1 ? 'change' : 'drop', 32); toast('Room effect: ' + ROOM_MODES[RS.mode]); return true;
-    case 'KeyK': if(shift){ if(A.CVJ) A.CVJ.request('manual (Shift+K)'); return true; }
-      S.smart = !S.smart; setUi('smart', S.smart); save(); toast(S.smart ? 'SMART: choices follow the music' : 'smart off (classic weighting)'); return true;
+    case 'KeyK': S.smart = !S.smart; setUi('smart', S.smart); save(); toast(S.smart ? 'SMART: choices follow the music' : 'smart off (classic weighting)'); return true;
     case 'ArrowUp': S.intensity = clamp(S.intensity + .1, .2, 2); save(); setUi('intensity', S.intensity); toast('Intensity ' + S.intensity.toFixed(1)); return true;
     case 'ArrowDown': S.intensity = clamp(S.intensity - .1, .2, 2); save(); setUi('intensity', S.intensity); toast('Intensity ' + S.intensity.toFixed(1)); return true;
     case 'KeyA': S.auto = !S.auto; D.hold = 0; setUi('auto', S.auto); save(); toast(S.auto ? 'DIRECTOR ON' : 'director off (manual)'); return true;
@@ -1282,15 +723,13 @@ window.addEventListener('keydown', e => {
 
 // ------------------------------------------------------------------ Web MIDI
 // ===== MIDI MAP (adjust to your controller) =====
-// Notes 36..59 -> force generators 0..23, notes 72.. -> generators 24.. (director holds for 2 phrases)
+// Notes 36..(36+generators-1) -> force generator (director holds for 2 phrases)
 // Note 60 drop, 61 tap, 62 blackout, 63 next palette, 64 director on/off, 65 strobe, 66 new combo, 67 flash, 68 vary, 69 gathering/party
 // CC1 intensity, CC2 trails, CC3 primary transform, CC4 layer-2 opacity, CC5 glitch, CC6 outline, CC7 master, CC10 hue drift
 const MIDI = {
   note(n, vel){
     if(n >= 36 && n < 36 + NG && n < 60){ forceGen(n - 36, vel > 100); return; }
-    if(n >= 72 && n - 72 + 24 < NG){ forceGen(n - 72 + 24, vel > 100); return; }   // generators 24+ on notes 72..
-    if(n === 71){ if(A.CVJ) A.CVJ.request('midi'); return; }
-    const k = { 60: 'Enter', 61: 'KeyT', 62: 'KeyB', 63: 'KeyP', 64: 'KeyA', 65: 'KeyS', 66: 'ArrowRight', 67: 'KeyZ', 68: 'KeyN', 69: 'KeyG', 70: 'KeyC' }[n];
+    const k = { 60: 'Enter', 61: 'KeyT', 62: 'KeyB', 63: 'KeyP', 64: 'KeyA', 65: 'KeyS', 66: 'ArrowRight', 67: 'KeyZ', 68: 'KeyN', 69: 'KeyG' }[n];
     if(k) onKey({ code: k, shiftKey: false }, false);
   },
   cc(c, v){
@@ -1362,8 +801,6 @@ function drawDebug(){
     `flavor ${(D.B || D.A || {}).flavor || '-'} (lock ${S.flavor}) score ${FL.score.toFixed(2)} offbass ${(F.offbass || 0).toFixed(2)} acid ${(F.acid || 0).toFixed(2)}${F.flavorHint ? ' hint ' + F.flavorHint : ''}\n` +
     (IS_OUTPUT ? '' : `combo ${D.describe(D.A)}${D.B ? '  ->  ' + D.describe(D.B) : ''}\n`) +
     `changes: ${audio.changeLog.slice(-3).map(c => c.kind + ' ' + c.mag + (c.src === 'reactor' ? 'R' : '')).join('  ') || '-'}  novelty z ${(audio.novelty || 0).toFixed(2)}\n` +
-    `journey ${W.active ? 'ON (' + W.reason + ') until beat ' + W.until : 'off'} share ${(W.worldSec / Math.max(1, performance.now() / 1000 - W.t0) * 100).toFixed(1)}% worlds ${worldGens().length}  textures ${A.TEX ? A.TEX.count(S.show) + '/' + A.TEX.items.length : '-'}\n` +
-    `transition ${D.B ? TRANS_NAMES[D.trans] + ' ' + Math.round(D.mix * 100) + '% of ' + D.dur.toFixed(1) + 's' : '-'}${D.q ? ' (starts on beat ' + D.q.startBeat + ')' : ''}${D.pending ? ' +1 queued' : ''}\n` +
     (midiLast ? `midi ${midiLast}\n` : '') + (A.mapping ? A.mapping.debug() : '');
 }
 
@@ -1430,16 +867,7 @@ let last = performance.now() / 1000, started = false;
 function frame(){
   requestAnimationFrame(frame);
   const tnow = performance.now() / 1000;
-  const rawDt = tnow - last;
-  const dt = clamp(rawDt, 0, 0.1); last = tnow;
-  // STUTTER RECORDER: every frame slower than 50 ms is logged with what was on screen (sent to the Claude VJ log)
-  if(rawDt > .05 && rawDt < 5 && document.visibilityState === 'visible' && tnow > 15){
-    const nm = c => c ? c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') : '';
-    const e = { t: +tnow.toFixed(1), ms: Math.round(rawDt * 1000), scene: nm(D.A), next: nm(D.B), mix: +(D.mix || 0).toFixed(2),
-                trans: D.B ? TRANS_NAMES[D.trans] : '', room: RS.amt > .05 ? ROOM_MODES[RS.mode] : '', src: audio.F ? audio.F.source : '', res: R.canvas ? R.canvas.width + 'x' + R.canvas.height : '' };
-    (A.lagLog = A.lagLog || []).push(e); if(A.lagLog.length > 300) A.lagLog.shift();
-    (A.lagNew = A.lagNew || []).push(e); if(A.lagNew.length > 60) A.lagNew.shift();
-  }
+  const dt = clamp(tnow - last, 0, 0.1); last = tnow;
   let st;
   if(IS_OUTPUT && remote && tnow - remoteAt < 2){
     st = extrapolate(remote);
@@ -1447,7 +875,7 @@ function frame(){
   } else {
     audio.update(dt);
     handleEvents();
-    D.update(dt); CB.tick(dt); planTick(); cpTick(dt);
+    D.update(dt);
     if(S.show === 'party' && D.A && [D.A, D.B].some(c => c && c.L.some(L => L && G[L.g].text))){ D.cut(D.make('hard', undefined, FL.cur)); }
     st = buildState(dt);
     if(!IS_OUTPUT && A.mapping) A.mapping.direct(st, audio.F, D);
@@ -1455,7 +883,6 @@ function frame(){
     pushHistory(st);
   }
   lastState = st;
-  if(A.STROKES && A.STROKES.tick) A.STROKES.tick(st);          // drawing rig animation clock
   const frames = makeFrames(st);
   if(A.mapping && A.mapping.active()) A.mapping.render(R, frames, st);
   else { R.render(frames); if(A.AI) A.AI.draw(null, frames.map(f => f.rect)); }
@@ -1467,7 +894,6 @@ function frame(){
   if(!IS_OUTPUT) drawMeter();
   if((seq & 7) === 0 || IS_OUTPUT){
     drawDebug();
-    { const ve = $('voiceSt'); if(ve && A.VOICE) ve.textContent = A.VOICE.statusText(); }
     const stEl = $('status'); if(stEl) stEl.textContent = (audio.F.source === 'reactor' ? 'REACTOR + ' : '') + audio.label;
     const sn = $('sceneName');
     if(sn && D.A) sn.textContent = D.describe(D.B || D.A) + (S.auto ? '' : '  [MANUAL]') + (strobeOn ? '  [STROBE]' : '') + (blackout ? '  [BLACKOUT]' : '');
@@ -1488,15 +914,11 @@ function start(){
     if(Q.has('gen')){ S.auto = false; const a = $('auto'); if(a) a.checked = false; }
     if(Q.has('pal')) D.A.pal = clamp(+Q.get('pal') | 0, 0, PALETTES.length - 1);
     setPalette(D.A.pal, true);
-    if(A.TEX) A.TEX.init(R.gl, Q.get('texmanifest') || undefined);
-    if(A.STROKES) A.STROKES.init(R.gl);
     try { R.warm(buildState(0)); } catch(e){ console.error(e); }
     if(R.errors.length){ $('err').textContent = R.errors.join('\n\n'); $('err').style.display = 'block'; }
     $('loading').remove();
     if(A.mapping) A.mapping.init({ IS_OUTPUT, toast, S, save, bc, renderer: R, gens: G, canvas });
     if(A.AI){ A.AI.init(R.gl, R, IS_OUTPUT); if(S.ai && !IS_OUTPUT) A.AI.enable(true); }
-    if(A.CVJ && !IS_OUTPUT){ A.CVJ.enabled = S.cvj !== false; A.CVJ.init(); }
-    if(A.VOICE && !IS_OUTPUT) A.VOICE.init();
     started = true;
     requestAnimationFrame(frame);
   }, 30);
@@ -1506,62 +928,8 @@ window.__aeiou = {
   get errors(){ return R.errors.slice(); }, renderer: R, audio, D, S, PALETTES, reactor,
   state: () => lastState, key: code => onKey({ code, shiftKey: false }, false), started: () => started,
   force: (g, g2, xf, xn) => { const c = D.make('mid', g); if(g2 !== undefined){ c.L[1] = g2 >= 0 ? D.makeLayer(g2, false, 'mid') : null; c.amt2 = g2 >= 0 ? .9 : 0; } if(xf !== undefined){ c.L[0].xf = xf; c.L[0].xn = xn || 6; } D.cut(c); },
-  perf, Qa, setPalette, FL, chooseFlavor, onChange, CH, RS, roomStart, ROOM_MODES, TRANS_NAMES, ease, W, maybeWorld
+  perf, Qa, setPalette, FL, chooseFlavor, onChange, CH, RS, roomStart, ROOM_MODES
 };
-A.ctl = { audio, D, S, toast, currentPalette, get state(){ return lastState; }, R, toDownbeat, barOf, FL, PALETTES, maybeWorld,
-  nightMinutes: () => (performance.now() / 1000 - NIGHT0) / 60,
-  // hot-add a validated generator (program P already compiled + linked)
-  addGen(g, P){
-    R.gens.push(P); A.GENS.push(g); NG = G.length;
-    if(A.SMART) A.SMART.GEN[g.name] = g.aff;
-    const sel = $('sceneSel'); if(sel){ const o = document.createElement('option'); o.value = NG - 1; o.textContent = '   ' + g.name + ' (Claude)'; sel.appendChild(o); }
-    if(A.CVJ) A.CVJ.sendCatalog();
-    return NG - 1;
-  },
-  XF_NAMES, TRANS_NAMES, BLEND_NAMES, G, momentsAvailable, momentsLast, triggerMoment,
-  // per-song palette FAMILY: main / build / drop / breakdown (+ accents); 'SONG' is the live member for the current section
-  setSongPalette(hexes, fam){ return songSet(hexes, fam); },
-  clearSong(){ SONG.active = false; },
-  setPlan(m){ if(m.id !== PLAN.id){ PLAN.motif = {}; } PLAN.id = m.id; PLAN.moms = (m.moments || []).filter(x => isFinite(x.t)).map(x => ({ t: +x.t, kind: String(x.kind), note: x.note })).sort((a, b) => a.t - b.t); PLAN.mi = 0; PLAN.secs = (m.sections || []).filter(x => isFinite(x.start) && isFinite(x.end)).sort((a, b) => a.start - b.start); PLAN.cur = -1; PLAN.pend = -1; toast('song plan: ' + PLAN.secs.length + ' sections'); planReport('plan_received', PLAN.secs.length + ' sections, ' + PLAN.moms.length + ' moments'); },
-  setSongPos(pos, playing){ PLAN.pos0 = +pos || 0; PLAN.t0 = performance.now() / 1000; PLAN.playing = !!playing; },
-  clearPlan(){ PLAN.secs = null; PLAN.id = null; },
-  planInfo(){ const x = planSec(); return x ? x.label + ' @' + planPos().toFixed(0) + 's' : ''; },
-  songSection(){ return SONG.active ? SONG.section : ''; },
-  get dropsTonight(){ return CH.dropsTonight || 0; }, get lastDropT(){ return CH.lastDropT || 0; },
-  blocked(){ return !!D.cq || audio.lastBeatInt < (D.lockUntil || 0) || audio.lastBeatInt < D.hold; },
-  // build a combo from a Claude cue scene; unknown / disallowed fields are ignored (the director fills them in)
-  buildCue(scene, mood){
-    scene = scene || {};
-    const fl = (D.B || D.A || {}).flavor || FL.cur, used = [], ignored = [];
-    const okGen = name => {
-      const i = G.findIndex(g => g.name === String(name || '').toUpperCase());
-      if(i < 0){ if(name) ignored.push('gen ' + name); return -1; }
-      const g = G[i];
-      if(g.text && S.show === 'party'){ ignored.push(g.name + ' (text in party)'); return -1; }
-      if(g.world && (S.journeys || 'rare') === 'off'){ ignored.push(g.name + ' (journeys off)'); return -1; }
-      if(g.tex && !(A.TEX && A.TEX.count(S.show) > 0)){ ignored.push(g.name + ' (no textures)'); return -1; }
-      if(g.strokes && !(A.STROKES && A.STROKES.ready())){ ignored.push(g.name + ' (drawings not loaded)'); return -1; }
-      if(!R.genOk(i)){ ignored.push(g.name + ' (shader failed)'); return -1; }
-      used.push(g.name); return i;
-    };
-    const gens = Array.isArray(scene.gens) ? scene.gens : [];
-    const g1 = okGen(gens[0]), g2 = gens[1] ? okGen(gens[1]) : -1;   // no gens = the director picks (variety + music fit)
-    const c = D.make(mood || 'mid', g1 >= 0 ? g1 : undefined, fl);
-    if(g2 >= 0 && !(G[g1 >= 0 ? g1 : c.L[0].g].world)){ c.L[1] = D.makeLayer(g2, false, mood || 'mid', fl); c.amt2 = .85; }
-    if(scene.blend !== undefined){ const bi = BLEND_NAMES.indexOf(String(scene.blend)); if(bi >= 0 && c.L[1]){ c.blend = bi; used.push('blend ' + scene.blend); } else ignored.push('blend ' + scene.blend); }
-    if(scene.xf !== undefined){ const xi = XF_NAMES.indexOf(String(scene.xf)); if(xi >= 0){ c.L[0].xf = xi; if(xi === 1 && !(c.L[0].xn >= 3)) c.L[0].xn = 6; used.push('xf ' + scene.xf); } else ignored.push('xf ' + scene.xf); }
-    if(scene.palette !== undefined){ const pi = PALETTES.findIndex(p => p.name === String(scene.palette).toUpperCase()); if(pi >= 0){ c.pal = pi; used.push('palette ' + scene.palette); } else ignored.push('palette ' + scene.palette); }
-    if(scene.trans !== undefined){ const ti = TRANS_NAMES.indexOf(String(scene.trans)); if(ti >= 0){ c._cueTrans = ti; used.push('trans ' + scene.trans); } else ignored.push('trans ' + scene.trans); }
-    c._cueInfo = { used, ignored };
-    return c;
-  },
-  // showcase a fresh live generator with a smooth musical transition (next phrase boundary)
-  showcaseNow(){
-    if(!S.auto || audio.lastBeatInt < D.hold || W.active) return;
-    const fl = (D.B || D.A || {}).flavor || FL.cur, mood = audio.F.breakdown ? 'calm' : (audio.F.energy > .55 ? 'hard' : 'mid');
-    D.fade(D.make(mood, undefined, fl), beatSec() * 8);
-    CH.lastNew = audio.lastBeatInt;
-  }
-};
+A.ctl = { audio, D, S, toast, currentPalette, get state(){ return lastState; } };
 start();
 })();
