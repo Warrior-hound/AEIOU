@@ -92,6 +92,10 @@ reactor.onStatus = s => { const el = $('reactorSt'); if(el) el.textContent = s; 
 
 // ------------------------------------------------------------------ DIRECTOR
 // mood: 'calm' | 'mid' | 'hard'
+// the original library the user loves (kaleidoscope fractals, starfield warp, neon cube field...): weighted up
+const FAVS = new Set(['TUNNEL', 'FRACTAL', 'GRID', 'FLUID', 'WARP', 'CELLS', 'PLASMA', 'CUBEFIELD', 'LASERS', 'SPECTRUM', 'RIDGES', 'HEX', 'STRIPES',
+  'SQUARES', 'RINGS', 'TILES', 'MANDALA', 'METATRON', 'YANTRA', 'DMT', 'FLOWER', 'ZOOMFRACTAL', 'POLYHEDRA', 'RINGMANDALA', 'LINETUNNEL', 'LASERFAN',
+  'SCANLINES', 'BARGRID', 'RADAR', 'CONSQUARES', 'TERRAIN', 'VORTEX', 'TORUS', 'SHARDS', 'PILLARS', 'RIBBONS']);
 const MOOD_E = { calm: .25, mid: .6, hard: .95 };
 const D = {
   A: null, B: null, mix: 0, dur: 1, trans: 0,
@@ -137,11 +141,11 @@ const D = {
       const psyP = i => Math.max(.02, (G[i].flv || {})[flavor] === undefined ? .5 : G[i].flv[flavor]);
       const gatherG = () => Math.random() < .45 && gi('AEIOU') >= 0 ? gi('AEIOU') : wpick(GATHER.map(gi).filter(i => i >= 0 && ok(i)), i => recent(i) + .2);
       const SM = A.SMART, cands = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3));
-      const smartScore = i => SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .35 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - .3 * Math.log1p((this.played || {})[i] || 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
+      const smartScore = i => SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - .6 * Math.log1p((this.played || {})[i] || 0) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
       let g1;
       if(forceGen !== undefined) g1 = forceGen;
       else if(S.show === 'gathering') g1 = gatherG();
-      else if(S.smart){ const pk = SM.pick(cands, smartScore, .25, 14); g1 = pk.i; this.played = this.played || {}; this.played[g1] = (this.played[g1] || 0) + 1; this.lastScore = SM.score(SM.GEN[G[g1].name] || []); }
+      else if(S.smart){ const pk = SM.pick(cands, smartScore, .45, cands.length); g1 = pk.i; this.played = this.played || {}; this.played[g1] = (this.played[g1] || 0) + 1; this.lastScore = SM.score(SM.GEN[G[g1].name] || []); }   /* every pattern can be chosen; fit only weights it */
       else g1 = wpick(cands, i => G[i].prim * fit(G[i]) * recent(i) * psyP(i));
       const pSec = { calm: .35, mid: .6, hard: .75 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);
       let g2 = -1;
