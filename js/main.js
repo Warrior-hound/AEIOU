@@ -291,7 +291,7 @@ function handleEvents(){
       flashCol = currentPalette()[0].slice();
     } else if(ev === 'drop'){
       if(S.show === 'gathering'){ if(SHOW.armDrop){ startParty('drop'); } else if(S.auto){ D.fade(D.make('mid'), beatSec() * 4); } }
-      else triggerDrop(true);
+      else triggerDrop(true, 'reactor drop');
     } else if(ev === 'breakdown'){
       if(S.auto && audio.lastBeatInt >= D.hold) D.fade(D.make('calm', undefined, FL.cur === 'peak' ? chooseFlavor(false) : FL.cur), beatSec() * (FL.cur === 'psy' ? 16 : 8), 1);
       toast('BREAKDOWN');
@@ -300,7 +300,7 @@ function handleEvents(){
       const qd = F.lastQuietDur || 0;
       if(S.show === 'gathering'){ if(S.auto && qd > 2.5) D.cut(D.make('mid')); }
       else if(qd > 2.5) onChange({ kind: 'track_change', mag: 3, src: 'local', t: performance.now() / 1000 });
-      else if(S.auto) triggerDrop(true);                // pre-drop stop-time -> explode out of the dark
+      else if(S.auto) triggerDrop(true, 'music back after ' + qd.toFixed(1) + ' s stop');   // pre-drop stop-time -> explode out of the dark
     } else if(ev === 'change'){
       onChange(audio.lastChange);
     } else if(ev === 'reactor-on'){ toast('External reactor: LIVE'); }
@@ -381,7 +381,7 @@ function onChange(c){
   const mk = (mood, fl) => D.make(mood, undefined, fl || (D.B || D.A).flavor || FL.cur);
   switch(c.kind){
     case 'kick_return': case 'kick_in':
-      if(performance.now() / 1000 - audio.lastDrop > 4 && CH.kickAwayB !== undefined && b - CH.kickAwayB >= 8 && b - D.lastNewBeat >= 16){ triggerDrop(true); }   // the kick was really gone (2+ bars)
+      if(performance.now() / 1000 - audio.lastDrop > 4 && CH.kickAwayB !== undefined && b - CH.kickAwayB >= 8 && b - D.lastNewBeat >= 16){ triggerDrop(true, 'kick return'); }   // the kick was really gone (2+ bars)
       CH.kickAwayB = undefined;
       CH.lastMedium = b; break;
     case 'kick_out':
@@ -418,7 +418,10 @@ function showpieceScene(){
   CH.showLast = gi; CH.showT = performance.now() / 1000;
   const c = D.make('hard', gi, chooseFlavor(true)); c.L[1] = null; c.amt2 = 0; return c;
 }
-function triggerDrop(auto){
+function triggerDrop(auto, src){
+  const bNow = audio.lastBeatInt;
+  if(auto && bNow - (CH.lastDropB !== undefined ? CH.lastDropB : -999) < 32){ return; }   /* a real drop never follows another within 8 bars */
+  CH.lastDropB = bNow; CH.note('drop (' + (src || (auto ? 'auto' : 'manual')) + ')');
   CH.hypeT = performance.now() / 1000;
   flash = Math.max(flash, 0.3 + 0.6 * S.flashAmt);
   flashCol = [1, 1, 1];
@@ -493,7 +496,7 @@ function layersChanged(ins, outs){
   const c = D.B || D.A; if(!c) return;
   const kIn = ins.find(x => x[0] === 'kick');
   if(kIn && kIn[1] >= 4 && performance.now() / 1000 - audio.lastDrop > 16){                 // the beat was really gone (4+ bars)
-    audio.lastDrop = performance.now() / 1000; triggerDrop(true); CH.note('layers: kick back after ' + kIn[1] + ' bars = DROP'); return;
+    audio.lastDrop = performance.now() / 1000; triggerDrop(true, 'kick back after ' + kIn[1] + ' bars'); return;
   }
   const L0 = c.L[0], did = [], amt = () => (c.amt2T !== undefined ? c.amt2T : c.amt2);
   for(const [k, away] of ins){
