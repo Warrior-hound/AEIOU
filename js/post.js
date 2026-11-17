@@ -258,6 +258,7 @@ uniform float u_strobe;
 uniform float u_master;
 uniform float u_time;
 uniform float u_exposure;
+uniform float u_hueKeep;   // 1 = bright areas keep their colour (neon cores stay magenta / orange), 0 = classic tonemap (highlights go white)
 uniform sampler2D u_lum;
 uniform float u_lumCap;
 uniform float u_vib;
@@ -279,7 +280,9 @@ void main(){
   col *= 1. - .45 * dot(d, d);
   float avg = dot(textureLod(u_lum, vec2(.5), 8.).rgb, vec3(.3, .6, .1)) + 1e-4;
   col *= mix(1., min(1., u_lumCap / avg), .8);
-  col = pow(aces(col * u_exposure), vec3(.92));
+  { vec3 x = col * u_exposure; float m = max(max(x.r, x.g), x.b);
+    vec3 hp = m > 1e-4 ? x * (aces(vec3(m)).r / m) : vec3(0.);        // hue-preserving: tonemap the peak channel, keep the colour
+    col = pow(mix(aces(x), hp, clamp(u_hueKeep, 0., 1.)), vec3(.92)); }
   { float l = dot(col, vec3(.299, .587, .114)); col = clamp(mix(vec3(l), col, u_vib), 0., 1.); }
   col += u_flashCol * u_flash;
   col = mix(col, vec3(1.), clamp(u_strobe, 0., 1.));

@@ -604,6 +604,7 @@ function buildState(dt){
     flash: Math.min(flash, 0.9), flashCol, strobe, master: (master < 0.002 ? 0 : master) * midiMaster,
     exposure: (1.0 + (0.15 + 0.2 * hype) * F.kick * I + 0.08 * hype * F.snare * I + 0.3 * F.build - 0.15 * calm) * S.bright, vib: S.vib,   // K thumps the whole picture, S adds an accent
     // average-luminance cap (GPU side): mostly dark outside drops / peaks
+    hueKeep: window.AE_HUEKEEP !== undefined ? window.AE_HUEKEEP : .9 - .5 * hype,   /* neon stays coloured; drops may go white */
     lumCap: window.AE_LUMCAP !== undefined ? window.AE_LUMCAP : .2 + .9 * hype,              /* dark theme: a frame's AVERAGE brightness is capped in the groove (washes), lifted at drops; dark neon frames are far below it */
     ember: S.ember && !blackout ? (1 - master) * .14 * (.55 + .45 * Math.sin(performance.now() / 1000 * 1.1)) : 0,
     fft: F.fft.slice(), trails: S.trails, flavor: (cB || cA).flavor || FL.cur, strobeOk: strobeOn, show: S.show, aiOn: !!S.ai,

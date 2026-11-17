@@ -318,7 +318,7 @@ class Renderer {
     this._f(P, 'u_ca', st.ca); this._f(P, 'u_bloom', st.bloom);
     this._f(P, 'u_flash', st.flash); this._v3(P, 'u_flashCol', st.flashCol);
     this._f(P, 'u_strobe', st.strobe); this._f(P, 'u_master', st.master);
-    this._f(P, 'u_time', st.t); this._f(P, 'u_exposure', st.exposure);
+    this._f(P, 'u_time', st.t); this._f(P, 'u_exposure', st.exposure); this._f(P, 'u_hueKeep', st.hueKeep === undefined ? 0 : st.hueKeep);
     this._draw(fr.target || null, fr.rect);
   }
 }
