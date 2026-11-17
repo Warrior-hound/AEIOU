@@ -80,7 +80,9 @@ float fftAt(float x){ return texture(u_fft, vec2(clamp(x, 0., 1.), .5)).r; }
 vec4 waveAt(float x, float k){ return texture(u_wave, vec2(clamp(x, 0., 1.) * (1023. / 1024.) + .5 / 1024., (mod(u_waveRow - k, 64.) + .5) / 64.)); }
 float bpulse(float k){ return exp(-u_beat * k); }
 
+float g_fog = 1.;            // 3D camera modes: depth fog / outside-the-object = black (applied in main)
 vec2 xformN(vec2 p, float NK){
+  g_fog = 1.;
   p *= u_xzoom * (1. - .16 * u_punch);
   p = rot(u_xrot) * p;
   if(u_xf == 1){            // kaleidoscope N-fold
@@ -100,6 +102,33 @@ vec2 xformN(vec2 p, float NK){
   } else if(u_xf == 6){     // fisheye bulge
     float r = length(p);
     p *= .55 + .9 * r * r * u_xn * .25;
+  } else if(u_xf == 7){     // 3D: neon floor + ceiling, the camera flies forward (music-driven), fog into the black
+    vec3 d = normalize(vec3(p.x, p.y, 1.1));
+    float ay = max(abs(d.y), 1e-3), t = (.55 + .2 * sin(u_mtime * .05)) / ay;
+    p = vec2(d.x * t, d.z * t + u_mtime * .55) * .55;
+    g_fog = exp(-t * .16) * smoothstep(.0, .06, ay);
+  } else if(u_xf == 8){     // 3D: the pattern wraps a slowly turning globe floating in black space
+    float R = .42, r = length(p);
+    if(r >= R){ g_fog = 0.; p = vec2(9.); }
+    else {
+      vec3 s = vec3(p, sqrt(R * R - r * r)) / R;
+      float a = u_mtime * .12, b = .35 * sin(u_mtime * .05);
+      s.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * s.xz; s.yz = mat2(cos(b), -sin(b), sin(b), cos(b)) * s.yz;
+      p = vec2(atan(s.x, s.z) / PI, asin(clamp(s.y, -1., 1.)) / PI * 2.) * 1.2;
+      g_fog = .25 + .75 * pow(1. - r / R, .35);                  // limb darkening: reads as a solid 3D object
+    }
+  } else if(u_xf == 9){     // 3D: the pattern on a card that tilts and turns in front of the camera
+    float a = .9 * sin(u_mtime * .07), b = .45 * sin(u_mtime * .043 + 1.3);
+    vec3 ro = vec3(0., 0., -1.6), rd = normalize(vec3(p, 1.3));
+    vec3 n = vec3(sin(a) * cos(b), sin(b), -cos(a) * cos(b));
+    float den = dot(rd, n);
+    float t = abs(den) > 1e-3 ? dot(-ro, n) / den : -1.;
+    if(t <= 0.){ g_fog = 0.; p = vec2(9.); }
+    else {
+      vec3 h = ro + rd * t, ux = normalize(cross(vec3(0., 1., 0.), n)), uy = cross(n, ux);
+      p = vec2(dot(h, ux), dot(h, uy)) * 1.1;
+      g_fog = exp(-max(t - 1.6, 0.) * .5) * (1. - smoothstep(1.05, 1.25, max(abs(p.x), abs(p.y))));   // the card has edges
+    }
   }
   return p;
 }
@@ -134,7 +163,7 @@ void main(){
     float f = fract(u_xn);
     vec3 c0 = gen(xformN(q, floor(u_xn))), c1 = gen(xformN(q, floor(u_xn) + 1.));
     c = mix(c0, c1, f * f * (3. - 2. * f));
-  } else c = gen(xform(q));
+  } else { vec2 xq = xform(q); float fg = g_fog; c = fg > 0. ? gen(xq) * fg : vec3(0.); }
   fragColor = vec4(aeNeon(c), 1.);
 }
 `;

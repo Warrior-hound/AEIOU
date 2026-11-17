@@ -60,7 +60,10 @@ function chooseFlavor(isDrop){
   return FL.cur;
 }
 const CALM_PALS = [4, 6, 1, 8], HARD_PALS = [0, 2, 3, 9, 1, 7];
-const XF_NAMES = ['plain', 'kaleido', 'mirror', 'polar', 'tile', 'swirl', 'fisheye'];
+const XF3D = { floor: new Set(['HEX', 'CELLS', 'PENROSE', 'PULSEDOTS', 'STRIPES', 'TURING']),
+  globe: new Set(['CELLS', 'FLUID', 'HEX', 'PENROSE', 'PLASMA', 'INKWATER', 'TURING']),
+  card: new Set(['MANDALA', 'YANTRA', 'METATRON', 'DMT', 'IRIS', 'HYPERBOLIC', 'RINGMANDALA', 'SPIROGRAPH', 'PLASMAORB', 'SONAR', 'RINGS', 'FLOWER']) };   // curated + render-checked
+const XF_NAMES = ['plain', 'kaleido', 'mirror', 'polar', 'tile', 'swirl', 'fisheye', 'floor3d', 'globe3d', 'card3d'];
 const BLEND_NAMES = ['add', 'screen', 'lighten', 'difference', 'fill-dark', 'modulate'];
 const OVERLAY = { WARP: 1, LASERS: 1, SPECTRUM: 1, AEIOU: 1, RIDGES: 1 };
 const G = A.GENS, NG = G.length;
@@ -111,7 +114,13 @@ const D = {
     if(!primary){ xfw[3] *= .3; xfw[4] *= .5; }
     if(mood === 'calm'){ xfw[1] *= 1.5; xfw[5] *= 1.5; }
     const sm = S.smart && A.SMART ? i => Math.exp(A.SMART.score(A.SMART.XF[i]) * 2.5) : () => 1;
-    const xf = wpick([0, 1, 2, 3, 4, 5, 6], i => (xfw[i] || 0) * sm(i));
+    // 3D camera modes (floor / globe / card): for flat abstract patterns, mostly on the main layer
+    // only CURATED patterns get a 3D mode (most look best flat): even tilings -> floor, dense fills -> globe, centred shapes -> card
+    const base = xfw.slice(0, 7).reduce((a, b) => a + (b || 0), 0), k3 = primary ? .35 : 0;
+    if(XF3D.floor.has(gen.name)) xfw[7] = base * k3;
+    if(XF3D.globe.has(gen.name)) xfw[8] = base * k3 * .7;
+    if(XF3D.card.has(gen.name)) xfw[9] = base * k3;
+    const xf = wpick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], i => (xfw[i] || 0) * (i < 7 ? sm(i) : 1));
     const dn = S.smart && A.SMART ? A.SMART.D.v[3] : .5;
     const xn = xf === 1 ? (dn > .65 ? pick([8, 10, 12, 16]) : dn < .35 ? pick([3, 4, 5, 6]) : pick([5, 6, 6, 8, 8])) : xf === 2 ? rnd(0, 1) : xf === 3 ? pick([1, 2, 2, 3]) :
                xf === 4 ? pick([2, 2, 3, 4]) : xf === 5 ? rnd(1, 4) : xf === 6 ? rnd(1, 3) : 1;
