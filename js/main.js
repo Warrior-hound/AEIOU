@@ -549,9 +549,10 @@ function buildState(dt){
   // the bass groove pushes motion on every hit (instant); the energy / build level glides, so speed never jumps on its own
   // motion pushes on every KICK (on the beat - the raw bass level is too jittery and made motion lurch at random);
   // the energy / build level glides, so the pace only changes with the music's real sections
-  mtLvl += ((0.25 * F.energy + 0.7 * F.build) * (1 - .45 * calm) - mtLvl) * (1 - Math.exp(-dt / 2.5));
-  const tempoK = clamp((audio.bpm || 120) / 128, .65, 1.1);                  // the song's tempo sets the pace
-  mt += dt * ((0.4 + 0.6 * F.kick * I + 0.8 * F.drop) * (1 - .45 * calm) + mtLvl) * tempoK * (1 + sk * (SD[0] - .5) * .4);
+  // YESTERDAY'S GROOVE: motion pumps with the bass on every hit (0.9 x bass, instant). Energy / build now read the music
+  // correctly (they were stuck high before), so the same formula runs calmer; a mild tempo factor slows slow songs.
+  const tempoK = clamp((audio.bpm || 120) / 128, .75, 1.1);
+  mt += dt * (0.45 + 0.9 * F.bass * I + 0.5 * F.energy + 1.4 * F.drop + 1.8 * F.build) * (1 - .45 * calm) * (1 + sk * (SD[0] - .5) * .7) * tempoK;
   if(!isFinite(mtLvl)) mtLvl = .3; if(!isFinite(mt)) mt = 0;           // one bad input must never freeze every pattern black
   if(palMix < 1) palMix = Math.min(1, palMix + dt / 2.5);
   const cA = D.A, cB = D.B, m = cB ? D.mix * D.mix * (3 - 2 * D.mix) : 0;
@@ -596,7 +597,7 @@ function buildState(dt){
     ca: 0.003 + 0.016 * F.kick * I * (.3 + .7 * hype) + 0.02 * F.drop + 0.015 * F.build,
     bloom: (0.8 + 0.6 * F.bass * I + 0.5 * F.drop + 0.4 * F.build) * (1 - .2 * calm),
     flash: Math.min(flash, 0.9), flashCol, strobe, master: (master < 0.002 ? 0 : master) * midiMaster,
-    exposure: (1.0 + (0.1 + 0.25 * hype) * F.kick * I + 0.08 * hype * F.snare * I + 0.3 * F.build - 0.15 * calm) * S.bright, vib: S.vib,   // K thumps the whole picture, S adds an accent
+    exposure: (1.0 + (0.15 + 0.2 * hype) * F.kick * I + 0.08 * hype * F.snare * I + 0.3 * F.build - 0.15 * calm) * S.bright, vib: S.vib,   // K thumps the whole picture, S adds an accent
     // average-luminance cap (GPU side): mostly dark outside drops / peaks
     lumCap: 50,
     ember: S.ember && !blackout ? (1 - master) * .14 * (.55 + .45 * Math.sin(performance.now() / 1000 * 1.1)) : 0,
