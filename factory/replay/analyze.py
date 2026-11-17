@@ -47,8 +47,8 @@ print("palettes used:", collections.Counter(s["pal"] for s in tl).most_common(8)
 # plan / drops / lifts
 toasts = [(rel(s), x) for s in tl for x in s["toasts"]]
 for t, x in toasts:
-    if any(k in x for k in ("DROP", "LIFT", "plan", "BREAKDOWN", "song plan", "bloom")): print(f"  toast {t:6.1f}s {x[:90]}")
+    if any(k in x for k in ("HIT", "DROP", "LIFT", "BREAKDOWN", "bloom")): print(f"  toast {t:6.1f}s {x[:90]}")
 for e in ev:
-    if e["kind"] == "plan_event": print(f"  plan  {e['rel']:6.1f}s {e.get('ev')}: {e.get('what')} (song pos {e.get('pos')})")
+    if e["kind"] == "plan_event" and e.get("rel") is not None: print(f"  plan  {e['rel']:6.1f}s {e.get('ev')}: {e.get('what')} (song pos {e.get('pos')})")
 lag = [f for e in ev if e["kind"] == "lag" for f in e["lag"]]
 print(f"stutters >50ms: {len(lag)}", collections.Counter(f["scene"] for f in lag).most_common(5))

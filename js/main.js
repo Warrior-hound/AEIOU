@@ -286,9 +286,9 @@ const D = {
   // drops / kick returns / party slam: HARD CUT on the beat (the only thing allowed to interrupt a transition)
   // Beat-quantised: if we're just past a beat (detection lag) cut now, otherwise wait for the next beat.
   cut(c, now){
-    const ph = audio.F ? audio.F.beat : 0;
-    if(now || ph < .12 || ph > .97){ this._cutNow(c); return; }
-    this.cq = { c, beat: audio.lastBeatInt + 1 };
+    const ph = audio.F ? audio.F.beat : 0, b = audio.lastBeatInt, dn = toDownbeat(b);
+    if(now || (dn === 0 && ph < .12) || (dn === 1 && ph > .97)){ this._cutNow(c); return; }
+    this.cq = { c, beat: b + (dn || 4) };                 // on the next bar "1"
   },
   _cutNow(c){
     this.cq = null; this.q = null;
@@ -400,7 +400,7 @@ let lastState = null;
 const beatSec = () => 60 / audio.bpm;
 // the music's REAL bar grid (reactor downbeat tracking); falls back to the beat counter without it
 const mod = (a, n) => ((a % n) + n) % n;
-const gridOk = () => audio.F && audio.F.downAnchor !== undefined && (audio.F.dbConf || 0) > .3;
+const gridOk = () => audio.F && audio.F.downAnchor !== undefined;   // the held grid (audio.js) - never an arbitrary count
 const toDownbeat = b => gridOk() ? mod(audio.F.downAnchor - b, 4) : mod(-b, 4);            // 0 = b is a downbeat
 const barOf = b => Math.floor(mod(b - (gridOk() && audio.F.phraseAnchor !== undefined ? audio.F.phraseAnchor : 0), 32) / 4);
 
@@ -414,7 +414,7 @@ function handleEvents(){
         if(left <= 0) startParty('countdown'); else if(left <= 4) toast('PARTY IN ' + left);
       }
       // CONDUCTOR cues (Claude plans, we execute on the beat): next_phrase / after_bars:N on a downbeat
-      if(S.auto && b >= D.hold && b % 4 === 0 && A.CVJ){
+      if(S.auto && b >= D.hold && toDownbeat(b) === 0 && A.CVJ){
         const cc = A.CVJ.dueCue(b, S.phrase);
         if(cc){ D.fade(cc, beatSec() * 8, cc._cueTrans, { exact: false }); CH.lastNew = b; CH.lastVaryFallback = b; CH.lastAny = b; }
       }
@@ -440,7 +440,8 @@ function handleEvents(){
     } else if(ev === 'breakdown'){
       planConfirm('breakdown');
       CH.kickAway = true; CH.tension = true;
-      if(S.auto && audio.lastBeatInt >= D.hold){
+      const riser = audio.reactor && audio.reactor.latest && audio.reactor.latest.state === 'build';
+      if(S.auto && audio.lastBeatInt >= D.hold && !riser){
         const cb = A.CVJ && A.CVJ.take('next_breakdown', 'calm');
         D.fade(cb || D.make('calm', undefined, FL.cur === 'peak' ? chooseFlavor(false) : FL.cur), beatSec() * (FL.cur === 'psy' ? 16 : 8), cb && cb._cueTrans !== undefined ? cb._cueTrans : 1);
       }
@@ -453,7 +454,7 @@ function handleEvents(){
       else if(qd > 2.5 && S.auto){
         // music back after a real pause = ONE beat-locked slam into a new scene; it holds 4 bars,
         // and the drop / kick-return / track-change detections that follow for the same moment are absorbed
-        cpAdd(1.0, 'music back after a pause');            // one big event for the pressure model (it lands on the beat)
+        onsetHit('music back after a pause');               // the music's first hit IS the moment: slam now, it becomes bar 1
         CH.tension = false; CH.kickAway = false;          // this slam consumed the pause's tension
         CH.lastMedium = audio.lastBeatInt; CH.lastKickRet = audio.lastBeatInt; CH.lastAny = audio.lastBeatInt;
         CH.note('music back: new scene');
@@ -723,7 +724,7 @@ function onChange(c){
     cpAdd(size * .5 + clamp(away / 12, 0, .45), label);                       // the longer it was gone, the bigger its return
   }
   else if(c.kind === 'track_change') cpAdd(.9, label);
-  else cpAdd(size, label);
+  else cpAdd(size * .5, label);
   if(A.mapping && A.mapping.onChange) A.mapping.onChange(c);
   RS.dir = -RS.dir;
   if(/timbre|bass|track/.test(c.kind) && c.mag >= 2.2 && RS.amt < .1 && Math.random() < .08) roomStart('change', 32);
@@ -844,8 +845,10 @@ function cpTick(dt){
   const thr = .45 + .55 * Math.exp(-age / (32 * bs));                      // a fresh scene needs a big reason; relaxes over ~8 bars
   const b = audio.lastBeatInt, newBeat = b !== CP.lastB; CP.lastB = b;
   const hitBar = .8 + .6 * Math.exp(-(now - (CH.lastDropT || -99)) / (32 * bs));   // after a hit, another needs much more (relaxes ~8 bars)
-  const hitNow = CP.urgent && CP.p >= Math.max(hitBar, thr) && onBeatNow();
-  if(!hitNow && !(newBeat && toDownbeat(b) === 0 && CP.p >= thr)) return;
+  if(!(newBeat && toDownbeat(b) === 0)) return;                           // everything lands on the bar's "1"
+  const building = (audio.F.build || 0) > .35 && !audio.F.silent;
+  const hitNow = CP.urgent && CP.p >= Math.max(hitBar, thr) && !building;   // a build is waiting for its drop (onsetHit)
+  if(!hitNow && (CP.p < thr || building)) return;                          // a build holds the scene and intensifies it
   if(!hitNow && planAhead() >= CP.p) return;                              // a bigger planned moment lands within the bar: wait for it
   const p = CP.p; CP.p = 0; CP.urgent = false; CP.t0 = now; D.cq = null;
   if(p >= .8 && hitNow) doHit(false, p); else if(p >= .6) newScene(Math.min(p, .79)); else D.vary();
@@ -875,7 +878,17 @@ function doHit(manual, p){
   toast('HIT ' + (manual ? '(manual) ' : '(' + CP.why + ') ') + D.describe(cd));
 }
 // the reactor's drop / lift detections are just big events; the Enter key is an immediate manual hit
-function triggerDrop(auto){ planConfirm('drop'); if(!auto){ audio.drop = 1; doHit(true); return; } cpAdd(1.0, 'drop'); }
+// The reactor's drop arrives WITH the drop's first kick (~10 ms): that moment is the hit and it is the bar's "1".
+// (Waiting for our beat clock was 0.1-0.4 s late after a kick-less build - the hit landed on beat 2.)
+function onsetHit(why){
+  if(audio.anchorBar) audio.anchorBar();
+  if(!S.auto || S.show !== 'party' || !D.A || audio.lastBeatInt < D.hold) return;
+  const now = performance.now() / 1000;
+  if(now - (CH.lastOnsetT || -99) < 8 * beatSec()) return;                 // the same moment (drop + music back) is hit once
+  CH.lastOnsetT = now; CP.p = 0; CP.urgent = false; CP.t0 = now; CP.why = why; D.cq = null;
+  doHit(false, 1);
+}
+function triggerDrop(auto){ planConfirm('drop'); if(!auto){ if(audio.anchorBar) audio.anchorBar(); audio.drop = 1; doHit(true); return; } onsetHit('drop'); }
 function triggerLift(){ cpAdd(.75, 'lift'); }
 
 function srcVal(F, name){

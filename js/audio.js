@@ -465,6 +465,14 @@ class AudioEngine {
     this.waveSeq++;
   }
 
+  // the music just hit a bar "1" (the drop's first kick, the music coming back): anchor the bar + phrase grid on the nearest beat
+  anchorBar(){
+    const disp = this.beatPos + this.visualLatency * this.bpm / 60, ph = disp - Math.floor(disp);
+    const b = ph < .5 ? this.lastBeatInt : this.lastBeatInt + 1;
+    this.downAnchor = b; this.phraseAnchor = b; this.gridConf = .95; this.dbConf = .95;
+    this.F.downAnchor = b; this.F.phraseAnchor = b; this.F.dbConf = .95;
+  }
+
   _drop(now){
     this.lastDrop = now; this.drop = 1; this.kick = 1; this.events.push('kick'); this.breakdown = false; this.lowTime = 0; this.build = 0;
     if(this.eShortP) this.eLongP = Math.max(this.eLongP, this.eShortP * 0.8);
@@ -481,10 +489,16 @@ class AudioEngine {
     if(L.build !== undefined) this.build = clamp(L.build, 0, 1);
     if(L.bpm !== undefined && L.bpm > 40 && L.bpm < 220 && !this.tapLock){ this.bpm = L.bpm; this.bpmConf = 1; }
     // real bar grid from the reactor: anchor beat indices of a downbeat and of a phrase start
+    // The grid we act on is HELD: the reactor's estimate replaces it only when the reactor is at least as sure as what we
+    // hold. A drop / the music coming back is near-certain evidence of a bar "1" (anchorBar) and its certainty fades slowly.
+    this.gridConf = (this.gridConf || 0) * Math.exp(-dt / 40);
     if(L.barBeat !== undefined && L.beatCount !== undefined){
-      this.downAnchor = L.beatCount + (this.beatOff || 0) - L.barBeat;
-      if(L.barInPhrase !== undefined) this.phraseAnchor = this.downAnchor - 4 * L.barInPhrase;
-      this.dbConf = L.dbConf !== undefined ? L.dbConf : .5;
+      const da = L.beatCount + (this.beatOff || 0) - L.barBeat, conf = L.dbConf !== undefined ? L.dbConf : .5;
+      if(this.downAnchor === undefined || conf >= this.gridConf){
+        this.downAnchor = da; if(L.barInPhrase !== undefined) this.phraseAnchor = da - 4 * L.barInPhrase;
+        this.gridConf = Math.max(this.gridConf, conf);
+      }
+      this.dbConf = this.gridConf;
     }
     if(Array.isArray(L.fft)){
       const a = L.fft, m = a.length;
