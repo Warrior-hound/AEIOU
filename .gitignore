@@ -50,3 +50,5 @@ textures/bench/
 textures/out/
 **/contact_sheet*.png
 *.npz
+*.webm
+refs/
