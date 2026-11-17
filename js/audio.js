@@ -485,7 +485,15 @@ class AudioEngine {
     const tgt = {};
     for(const b of ['bass', 'lowmid', 'mid', 'high', 'level']) if(L[b] !== undefined) tgt[b] = clamp(L[b], 0, 1.5);
     this._env(tgt, dt);
-    if(L.energy !== undefined) this.energy = clamp(L.energy, 0, 1);
+    // the reactor's energy is normalised per song (~0.96 nearly always): derive a RELATIVE energy from the level instead -
+    // the music now vs the last ~20 s (breakdowns read low, drops high, a steady groove sits in the middle)
+    if(L.level !== undefined && !L.silence){
+      const lv = clamp(L.level, 0, 1.5);
+      if(this.lvSlow === undefined){ this.lvSlow = lv; this.lvFast = lv; }
+      this.lvFast += (lv - this.lvFast) * (1 - Math.exp(-dt / 1.2));
+      this.lvSlow += (lv - this.lvSlow) * (1 - Math.exp(-dt / 20));
+      this.energy = clamp(.55 + 2.2 * (this.lvFast - this.lvSlow) + .25 * (this.env.bass - .6), 0, 1);
+    }
     if(L.build !== undefined) this.build = clamp(L.build, 0, 1);
     if(L.bpm !== undefined && L.bpm > 40 && L.bpm < 220 && !this.tapLock){ this.bpm = L.bpm; this.bpmConf = 1; }
     // real bar grid from the reactor: anchor beat indices of a downbeat and of a phrase start
@@ -527,7 +535,7 @@ class AudioEngine {
       if(Math.floor(this.beatPos + this.visualLatency * this.bpm / 60) < this.lastBeatInt - 1) this.lastBeatInt = Math.floor(this.beatPos);
     }
     if(L.state){
-      const bd = L.state === 'breakdown' || L.state === 'build';
+      const bd = L.state === 'breakdown';                     // a build is NOT a breakdown (the reactor reports 'build' ~half the time)
       if(bd && !this.breakdown){ this.breakdown = true; this.breakdownAt = now; this.events.push('breakdown'); }
       else if(!bd && this.breakdown && L.state !== 'silence') this.breakdown = false;
     }
