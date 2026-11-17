@@ -1,0 +1,41 @@
+export default [
+  { name: 'owl', tags: ['creature', 'organic'], build: owl, rig: { parts: [
+    { name: 'face', pivot: [0, 0.1], anim: [A('sway', .07, '2bar', 'time')] },
+    { name: 'eyeR', parent: 'face', pivot: [0.23, 0.36], anim: [A('blink', 1, 'bar', 'snare')] }, { name: 'eyeL', parent: 'face', pivot: [-0.23, 0.36], anim: [A('blink', 1, 'bar', 'snare')] },
+    { name: 'irisR', parent: 'eyeR', pivot: [0.23, 0.36], anim: [A('pulse', .3, 'beat', 'kick')] }, { name: 'irisL', parent: 'eyeL', pivot: [-0.23, 0.36], anim: [A('pulse', .3, 'beat', 'kick')] },
+    { name: 'wingR', pivot: [0.6, 0.3], anim: [A('flap', .06, 'half', 'hat')] }, { name: 'wingL', mirror: 'wingR', pivot: [-0.6, 0.3] },
+    { name: 'chest', pivot: [0, -0.1], anim: [A('wave', .015, 'bar', 'mid', 0, [1, 0], { k: 2 })] },
+    { name: 'body', pivot: [0, -0.8], anim: [A('pulse', .02, 'beat', 'kick', 0, [1, 0])] },
+    { name: 'twig', pivot: [0.68, -0.83], anim: [A('sway', .15, 'bar', 'time')] } ] } },
+  { name: 'howling-wolf', tags: ['creature', 'cosmic'], build: wolf, rig: { parts: [
+    { name: 'head', pivot: [0.2, 0.58], anim: [A('sway', .1, 'bar', 'build'), A('pulse', .03, 'beat', 'kick')] },
+    { name: 'jaw', parent: 'head', pivot: [0.42, 0.62], anim: [A('flap', -.2, 'half', 'drop')] },
+    { name: 'ear', parent: 'head', pivot: [0.12, 0.64], anim: [A('sway', .14, 'half', 'hat')] },
+    { name: 'fur', pivot: [0.3, 0.42], anim: [A('wave', .02, 'beat', 'mid', 0, [1, 0], { k: 2 })] },
+    { name: 'tail', pivot: [-0.44, -0.72], anim: [A('sway', .12, 'bar', 'time'), A('wave', .03, 'beat', 'hat')] },
+    { name: 'moon', pivot: [-0.5, 0.58], anim: [A('pulse', .04, 'beat', 'kick')] },
+    { name: 'stars', pivot: [0.6, 0.4], anim: [A('flicker', 1, 'half', 'hat')] } ] } },
+  { name: 'phoenix', tags: ['creature', 'psy', 'symbol'], build: phoenix, rig: { parts: [
+    { name: 'wingR', pivot: [0.1, 0.28], anim: [A('flap', .22, 'beat', 'time'), A('pulse', -.15, 'beat', 'time', .75, [1, 0])] }, { name: 'wingL', mirror: 'wingR', pivot: [-0.1, 0.28] },
+    { name: 'body', pivot: [0, 0.1], anim: [A('emit', .45, 'bar', 'hat', 0, [0, -1])] },
+    { name: 'head', pivot: [0.0, 0.46], anim: [A('bob', .025, 'beat', 'kick', 0, [0, 1])] },
+    { name: 'crest', parent: 'head', pivot: [-0.04, 0.64], anim: [A('wave', .03, 'half', 'hat', 0, null, { k: 1.2 })] },
+    ...[['tailC', [0, -0.3], 0], ['t2R', [0.03, -0.3], .2], ['t2L', [-0.03, -0.3], .7], ['t1R', [0.05, -0.26], .4], ['t1L', [-0.05, -0.26], .9]]
+      .map(([n, p, ph]) => ({ name: n, pivot: p, anim: [A('wave', .06, 'bar', 'mid', ph, null, { k: 1 })] })) ] } },
+  { name: 'dragon', tags: ['creature', 'psy'], build: dragon, rig: () => ({ parts: [
+    { name: 'body', pivot: PIV.dragon.h0, anim: [A('wave', .05, 'bar', 'time', 0, null, { k: 1.3 })] },
+    { name: 'leg1', parent: 'body', pivot: PIV.dragon.leg1, anim: [A('sway', .25, 'beat', 'kick')] },
+    { name: 'leg2', parent: 'body', pivot: PIV.dragon.leg2, anim: [A('sway', .25, 'beat', 'kick', .5)] },
+    { name: 'head', pivot: PIV.dragon.h0, anim: [A('sway', .08, 'bar', 'mid', .25)] },
+    { name: 'whiskerU', parent: 'head', pivot: PIV.dragon.nose, anim: [A('wave', .05, 'beat', 'hat', 0, null, { k: 1.2 })] },
+    { name: 'whiskerD', parent: 'head', pivot: PIV.dragon.nose, anim: [A('wave', .05, 'beat', 'hat', .5, null, { k: 1.2 })] },
+    { name: 'mane', parent: 'head', pivot: PIV.dragon.h0, anim: [A('wave', .03, 'half', 'hat', 0)] },
+    { name: 'pearl', pivot: [-0.62, 0.62], anim: [A('pulse', .2, 'beat', 'kick')] },
+    { name: 'pearlRays', pivot: [-0.62, 0.62], anim: [A('spin', 6.28, 'bar')] } ] }) },
+  { name: 'ouroboros', tags: ['symbol', 'creature', 'psy'], build: ouroboros, rig: () => ({ parts: [
+    { name: 'snake', pivot: [0, 0], anim: [A('spin', -6.28, 16)] },
+    { name: 'eye', parent: 'snake', pivot: PIV.ouro.eye, anim: [A('blink', 1, 'bar', 'snare')] },
+    { name: 'ring', pivot: [0, 0], anim: [A('pulse', .05, 'beat', 'kick')] },
+    { name: 'star', pivot: [0, 0], anim: [A('spin', 6.28, 'bar'), A('pulse', .3, 'beat', 'kick')] },
+    { name: 'dots', pivot: [0, 0], anim: [A('spin', 6.28, 8), A('flicker', 1, 'half', 'hat')] } ] }) },
+];

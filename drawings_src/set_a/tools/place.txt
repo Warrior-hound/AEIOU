@@ -1,0 +1,7 @@
+// place a wing: tiered pieces + its polygon (what it hides); `front` = shapes in front of it; farOnly = just the silhouette peeking out
+function placeWing(W, sc, dx, dy, r, front, farOnly){
+  const X = pl => xf(pl, sc, dx, dy, r), poly = X(W.poly);
+  if(farOnly) return { t0: [], t1: clip(X(W.outline), front), t2: [], polys: [poly] };
+  return { t0: clip(X(W.outline), front), t1: clip(X(W.covRow), front), t2: [...clip(X(W.covRow2), front), ...W.seps.flatMap(p => clip(X(p), front))], polys: [poly] };
+}
+

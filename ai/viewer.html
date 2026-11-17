@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aeiou AI viewer</title>
+<style>
+  :root { --fg: #e8e8f0; --dim: #8a8aa0; --bg: #000; --panel: rgba(10,10,20,.72); --accent: #ff3cc8; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #hud { position: fixed; left: 12px; top: 12px; background: var(--panel); padding: 10px 12px;
+    border-radius: 8px; max-width: min(420px, calc(100vw - 48px)); backdrop-filter: blur(6px); }
+  #hud.hidden { display: none; }
+  #hud .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  button, input, select { background: #22223a; color: var(--fg); border: 1px solid #3a3a5a;
+    border-radius: 5px; padding: 5px 8px; font: inherit; }
+  button:hover { border-color: var(--accent); }
+  input[type=text] { flex: 1; min-width: 120px; }
+  .bar { height: 5px; background: #333; border-radius: 3px; overflow: hidden; margin-top: 3px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .08s; }
+  #msg { position: fixed; inset: 0; display: grid; place-items: center; color: var(--dim);
+    pointer-events: none; font-size: 18px; text-align: center; padding: 16px; }
+  small { color: var(--dim); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="msg">connecting to the AI engine...</div>
+<div id="hud">
+  <div><b>aeiou AI</b> <span id="conn">offline</span> &middot; <span id="fps">-</span> fps</div>
+  <div id="style">-</div>
+  <div class="bar"><i id="bass"></i></div><div class="bar"><i id="mid"></i></div><div class="bar"><i id="high"></i></div>
+  <div class="row">
+    <button data-cmd="prev">&#9664; prev</button><button data-cmd="next">next &#9654;</button>
+    <button data-cmd="random">random</button><button data-cmd="toggle_freeze">freeze</button>
+    <button data-cmd="toggle_ai">AI on/off</button>
+    <button data-cmd="dominance_down">dom -</button><button data-cmd="dominance_up">dom +</button>
+    <button data-cmd="toggle_audio">audio-react</button>
+    <button data-cmd="burst">burst 8 bars</button><button data-cmd="layer">layer: always/triggered</button>
+    <button id="phase">phase: party</button>
+  </div>
+  <div class="row"><select id="styles"></select></div>
+  <div class="row"><input id="prompt" type="text" placeholder="custom prompt + Enter"></div>
+  <div class="row"><small>H hide panel &middot; F / double-click fullscreen &middot; N/P style &middot; space freeze &middot; B burst &middot; T layer mode &middot; ?ws=ws://host:9765 &middot; ?blend=0.4</small></div>
+</div>
+<script>
+(() => {
+  const qs = new URLSearchParams(location.search);
+  const url = qs.get('ws') || `ws://${location.hostname || 'localhost'}:9765`;
+  const blend = Math.min(0.95, Math.max(0, parseFloat(qs.get('blend') ?? '0.35')));
+  if (qs.has('hud') && qs.get('hud') === '0') document.getElementById('hud').classList.add('hidden');
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const $ = id => document.getElementById(id);
+  let ws, latest = null, shown = null, opacity = 1, opacityTarget = 1, phase = 'party';
+  function fillStyles(list) {
+    const sel = $('styles'); sel.innerHTML = '';
+    list.forEach(s => { const o = document.createElement('option'); o.value = s.index; o.disabled = s.allowed === false;
+      o.textContent = `${s.index}: ${s.name}${s.kind !== 'main' ? ' (' + s.kind + ')' : ''}${s.phase === 'gathering' ? ' [gathering]' : ''}`;
+      sel.appendChild(o); });
+  }
+
+  function resize() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+  addEventListener('resize', resize); resize();
+
+  function draw() {
+    requestAnimationFrame(draw);
+    if (!latest) return;
+    // cover-fit the square AI frame to the screen
+    const iw = latest.width, ih = latest.height, s = Math.max(cv.width / iw, cv.height / ih);
+    const w = iw * s, h = ih * s, x = (cv.width - w) / 2, y = (cv.height - h) / 2;
+    // temporal blending: paint new frame with partial alpha each display frame
+    // (repainting at alpha 1-blend every display frame = exponential approach to the newest frame)
+    ctx.globalAlpha = shown ? 1 - blend : 1;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(latest, x, y, w, h);
+    shown = latest;
+    // layer opacity (triggered/burst mode): fade towards black
+    opacity += (opacityTarget - opacity) * 0.3;
+    if (opacity < 0.999) { ctx.globalAlpha = 1 - opacity; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height); }
+    ctx.globalAlpha = 1;
+  }
+  requestAnimationFrame(draw);
+
+  function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+  const control = (cmd, extra = {}) => send({ type: 'control', cmd, ...extra });
+
+  function connect() {
+    ws = new WebSocket(url);
+    ws.binaryType = 'blob';
+    ws.onopen = () => { $('conn').textContent = 'live'; $('msg').textContent = 'waiting for frames...'; };
+    ws.onclose = () => { $('conn').textContent = 'offline'; $('msg').style.display = '';
+      $('msg').textContent = `AI engine not reachable at ${url} - retrying...`; setTimeout(connect, 1500); };
+    ws.onmessage = async ev => {
+      if (typeof ev.data !== 'string') {
+        try {
+          const bmp = await createImageBitmap(ev.data);
+          if (latest) latest.close?.();
+          latest = bmp; $('msg').style.display = 'none';
+        } catch (e) {}
+        return;
+      }
+      const m = JSON.parse(ev.data);
+      if (m.type === 'hello') {
+        fillStyles(m.styles); phase = m.phase || 'party'; $('phase').textContent = 'phase: ' + phase;
+      } else if (m.type === 'event' && m.event === 'phase') {
+        fillStyles(m.styles); phase = m.phase; $('phase').textContent = 'phase: ' + phase;
+      } else if (m.type === 'layer') {
+        opacityTarget = m.opacity;
+      } else if (m.type === 'status') {
+        opacityTarget = m.opacity;
+        $('fps').textContent = m.fps.toFixed(1);
+        $('style').textContent = `${m.style}  ·  dom ${m.dominance.toFixed(2)} (str ${m.strength.toFixed(2)})  ·  layer ${m.layer_mode} ${m.opacity.toFixed(2)}${m.frozen ? '  ·  FROZEN' : ''}${m.ai ? '' : '  ·  AI OFF'}  ·  ${m.source}`;
+        $('bass').style.width = (m.audio.bass * 100) + '%';
+        $('mid').style.width = (m.audio.mid * 100) + '%';
+        $('high').style.width = (m.audio.high * 100) + '%';
+        if (m.style_index >= 0) $('styles').value = m.style_index;
+      }
+    };
+  }
+  connect();
+
+  document.querySelectorAll('button[data-cmd]').forEach(b => b.onclick = () => control(b.dataset.cmd));
+  $('phase').onclick = () => control('phase', { value: phase === 'party' ? 'gathering' : 'party' });
+  $('styles').onchange = e => control('style', { index: +e.target.value });
+  $('prompt').onkeydown = e => { if (e.key === 'Enter' && e.target.value.trim()) control('prompt', { prompt: e.target.value.trim() }); };
+  const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  cv.ondblclick = fs;
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    const k = e.key.toLowerCase();
+    if (k === 'h') $('hud').classList.toggle('hidden');
+    else if (k === 'f') fs();
+    else if (k === 'n') control('next');
+    else if (k === 'p') control('prev');
+    else if (k === ' ') { e.preventDefault(); control('toggle_freeze'); }
+    else if (k === 'a') control('toggle_ai');
+    else if (k === '+' || k === '=') control('dominance_up');
+    else if (k === '-') control('dominance_down');
+    else if (k === 'b') control('burst');
+    else if (k === 't') control('layer');
+  });
+})();
+</script>
+</body>
+</html>

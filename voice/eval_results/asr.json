@@ -1,0 +1,211 @@
+{
+ "tts": [
+  {
+   "vbr": 6,
+   "style": "psy",
+   "wer": 0.04,
+   "theme_recall": 1.0,
+   "theme_lines": 6,
+   "neutral_false_rate": 0.0,
+   "neutral_lines": 3,
+   "lat_p50": 1694.881549976999,
+   "lat_p90": 2143.2964500179514,
+   "words": 76,
+   "infer_ms_p50": 232.19150002114475
+  },
+  {
+   "vbr": 6,
+   "style": "techno",
+   "wer": 0.04411764705882353,
+   "theme_recall": 1.0,
+   "theme_lines": 5,
+   "neutral_false_rate": 0.0,
+   "neutral_lines": 3,
+   "lat_p50": 1588.1458999891765,
+   "lat_p90": 2029.1905000270344,
+   "words": 71,
+   "infer_ms_p50": 220.04119999473915
+  },
+  {
+   "vbr": 0,
+   "style": "psy",
+   "wer": 0.025,
+   "theme_recall": 1.0,
+   "theme_lines": 4,
+   "neutral_false_rate": 0.0,
+   "neutral_lines": 5,
+   "lat_p50": 1631.607649975922,
+   "lat_p90": 2015.621710001957,
+   "words": 80,
+   "infer_ms_p50": 208.42655000160448
+  },
+  {
+   "vbr": 0,
+   "style": "techno",
+   "wer": 0.07692307692307693,
+   "theme_recall": 1.0,
+   "theme_lines": 8,
+   "neutral_false_rate": 0.0,
+   "neutral_lines": 0,
+   "lat_p50": 1619.90080001764,
+   "lat_p90": 2150.8570000180043,
+   "words": 66,
+   "infer_ms_p50": 204.49670002562925
+  },
+  {
+   "vbr": -6,
+   "style": "psy",
+   "wer": 0.05333333333333334,
+   "theme_recall": 1.0,
+   "theme_lines": 6,
+   "neutral_false_rate": 0.0,
+   "neutral_lines": 3,
+   "lat_p50": 1558.7856000103056,
+   "lat_p90": 1966.6367600024682,
+   "words": 75,
+   "infer_ms_p50": 200.6711999711115
+  },
+  {
+   "vbr": -6,
+   "style": "techno",
+   "wer": 0.012987012987012988,
+   "theme_recall": 1.0,
+   "theme_lines": 6,
+   "neutral_false_rate": 0.0,
+   "neutral_lines": 3,
+   "lat_p50": 1653.7797499995213,
+   "lat_p90": 2023.1533000199124,
+   "words": 76,
+   "infer_ms_p50": 195.40244998643175
+  }
+ ],
+ "row": [
+  {
+   "file": "FULL__female1__excerpts__straight__f1_row_straight.wav",
+   "wer": 0.05555555555555555,
+   "hyp_words": 19,
+   "lat_p50": 1571.4010999700986
+  },
+  {
+   "file": "FULL__female2__excerpts__straight__f2_row_straight.wav",
+   "wer": 0.16666666666666666,
+   "hyp_words": 19,
+   "lat_p50": 1600.8245000126772
+  },
+  {
+   "file": "FULL__female3__excerpts__straight__f3_row_straight.wav",
+   "wer": 0.1111111111111111,
+   "hyp_words": 18,
+   "lat_p50": 1737.728050018195
+  },
+  {
+   "file": "FULL__female4__excerpts__straight__f4_row_straight.wav",
+   "wer": 0.16666666666666666,
+   "hyp_words": 18,
+   "lat_p50": 1569.7684500261676
+  },
+  {
+   "file": "FULL__female5__excerpts__straight__f5_row_straight.wav",
+   "wer": 0.2222222222222222,
+   "hyp_words": 19,
+   "lat_p50": 1647.5897999829613
+  },
+  {
+   "file": "FULL__female6__excerpts__straight__f6_row_straight.wav",
+   "wer": 0.3333333333333333,
+   "hyp_words": 19,
+   "lat_p50": 1367.5316000264138
+  }
+ ],
+ "jamendo": [
+  {
+   "song": "Lower_Loveday_-_Is_It_Right_",
+   "wer": 0.29411764705882354,
+   "ref_words": 85,
+   "hyp_words": 72,
+   "lat_p50": 1618.3745999948587,
+   "themes": [
+    "dance",
+    "love",
+    "mind",
+    "night"
+   ]
+  },
+  {
+   "song": "Quentin_Hannappe_-_Keep_On",
+   "wer": 0.15517241379310345,
+   "ref_words": 58,
+   "hyp_words": 54,
+   "lat_p50": 1644.660050002858,
+   "themes": [
+    "mind",
+    "spirit"
+   ]
+  },
+  {
+   "song": "Songwriterz_-_Back_In_Time",
+   "wer": 0.22826086956521738,
+   "ref_words": 92,
+   "hyp_words": 91,
+   "lat_p50": 1617.2426000074483,
+   "themes": [
+    "love",
+    "machine",
+    "mind",
+    "night"
+   ]
+  },
+  {
+   "song": "The.madpix.project_-_One_Way_Street",
+   "wer": 0.45454545454545453,
+   "ref_words": 77,
+   "hyp_words": 58,
+   "lat_p50": 1972.6152500126045,
+   "themes": [
+    "mind",
+    "night",
+    "water"
+   ]
+  },
+  {
+   "song": "Wordsmith_-_The_Statement",
+   "wer": 0.6093023255813953,
+   "ref_words": 215,
+   "hyp_words": 132,
+   "lat_p50": 2116.9131000037305,
+   "themes": [
+    "dance",
+    "gold",
+    "mind",
+    "night",
+    "spirit",
+    "storm"
+   ]
+  }
+ ],
+ "neg": [
+  {
+   "kind": "instrumental_psy60",
+   "words": 0,
+   "theme_hits": 0,
+   "asr_runs": 680
+  },
+  {
+   "kind": "instrumental_techno61",
+   "words": 0,
+   "theme_hits": 0,
+   "asr_runs": 692
+  },
+  {
+   "kind": "instrumental_psy62",
+   "words": 0,
+   "theme_hits": 0,
+   "asr_runs": 692
+  },
+  {
+   "kind": "silence",
+   "words": 0,
+   "theme_hits": 0
+  }
+ ]
+}

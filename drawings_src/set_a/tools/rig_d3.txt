@@ -1,0 +1,41 @@
+export default [
+  { name: 'snail', tags: ['creature', 'organic', 'psy'], build: snail, rig: { parts: [
+    { name: 'foot', pivot: [-0.92, -0.5], anim: [A('wave', .015, 'beat', 'time', 0, [0, 1], { k: 1.5 })] },
+    { name: 'shell', parent: 'foot', pivot: [-0.12, -0.36], anim: [A('pulse', .04, 'beat', 'kick', 0, [0, 1])] },
+    { name: 'spiral', parent: 'shell', pivot: [-0.12, 0.2], anim: [A('spin', -6.28, '2bar')] },
+    { name: 'stalkR', parent: 'foot', pivot: [0.8, 0.0], anim: [A('sway', .18, 'bar', 'snare', 0), A('wave', .02, 'beat', 'hat', 0)] },
+    { name: 'stalkL', parent: 'foot', pivot: [0.73, 0.0], anim: [A('sway', .16, 'bar', 'mid', .35)] },
+    { name: 'feeler', parent: 'foot', pivot: [0.93, -0.12], anim: [A('sway', .3, 'half', 'hat')] },
+    { name: 'trail', pivot: [-0.5, -0.75], anim: [A('draw', 1, '2bar')] } ] } },
+  { name: 'third-eye', tags: ['psy', 'symbol', 'cosmic'], build: thirdEye, rig: { parts: [
+    { name: 'lids', pivot: [0, 0.03], anim: [A('blink', 1, 'bar', 'snare')] },
+    { name: 'iris', parent: 'lids', pivot: [0, 0.03], anim: [A('orbit', .05, '2bar', 'time')] },
+    { name: 'pupil', parent: 'iris', pivot: [0, 0.03], anim: [A('pulse', .35, 'beat', 'kick')] },
+    { name: 'raysLong', pivot: [0, 0], anim: [A('pulse', .1, 'beat', 'kick')] },
+    { name: 'tips', parent: 'raysLong', pivot: [0, 0], anim: [A('flicker', 1, 'half', 'hat')] },
+    { name: 'raysShort', pivot: [0, 0], anim: [A('sway', .08, 'bar', 'mid'), A('pulse', .08, 'beat', 'snare')] } ] } },
+  { name: 'alien-head', tags: ['cosmic', 'creature'], build: alien, rig: { parts: [
+    { name: 'head', pivot: [0, -0.7], anim: [A('sway', .05, '2bar', 'time')] },
+    { name: 'eyeR', parent: 'head', pivot: [0.33, 0.2], anim: [A('blink', 1, 'bar', 'snare')] }, { name: 'eyeL', parent: 'head', pivot: [-0.33, 0.2], anim: [A('blink', 1, 'bar', 'snare')] },
+    { name: 'glintR', parent: 'eyeR', pivot: [0.42, 0.3], anim: [A('flicker', 1, 'half', 'hat')] }, { name: 'glintL', parent: 'eyeL', pivot: [-0.42, 0.3], anim: [A('flicker', 1, 'half', 'hat', .5)] },
+    { name: 'mouth', parent: 'head', pivot: [0, -0.46], anim: [A('pulse', .4, 'beat', 'bass', 0, [1, 0])] },
+    { name: 'brow', parent: 'head', pivot: [0, 0.68], anim: [A('bob', .03, 'beat', 'kick', 0, [0, 1])] },
+    { name: 'halo', pivot: [0, 0.3], anim: [A('draw', 1, '2bar'), A('pulse', .04, 'beat', 'kick')] } ] } },
+  { name: 'machine-elf', tags: ['psy', 'creature'], build: machineElf, rig: { parts: [
+    { name: 'face', pivot: [0, -0.6], anim: [A('pulse', .04, 'beat', 'kick', 0, [0, 1])] },
+    { name: 'hornR', parent: 'face', pivot: [0.45, 0.3], anim: [A('wave', .06, 'bar', 'mid', 0, null, { k: .8 })] },
+    { name: 'hornL', parent: 'face', pivot: [-0.45, 0.3], anim: [A('wave', .06, 'bar', 'mid', .5, null, { k: .8 })] },
+    { name: 'spike', parent: 'face', pivot: [0, 0.4], anim: [A('sway', .1, 'beat', 'hat')] },
+    { name: 'eyeR', parent: 'face', pivot: [0.18, 0.02], anim: [A('pulse', .15, 'beat', 'snare')] }, { name: 'eyeL', parent: 'face', pivot: [-0.18, 0.02], anim: [A('pulse', .15, 'beat', 'snare')] },
+    { name: 'spiralR', parent: 'eyeR', pivot: [0.18, 0.02], anim: [A('spin', -6.28, 'bar')] }, { name: 'spiralL', parent: 'eyeL', pivot: [-0.18, 0.02], anim: [A('spin', 6.28, 'bar')] },
+    { name: 'grin', parent: 'face', pivot: [0, -0.3], anim: [A('pulse', .15, 'beat', 'kick', 0, [1, 0])] },
+    { name: 'ruff', pivot: [0, -0.62], anim: [A('wave', .025, 'half', 'hat', 0, [0, 1], { k: 3 })] },
+    { name: 'aura', pivot: [0, 0], anim: [A('spin', 6.28, 16), A('flicker', 1, 'half', 'hat')] } ] } },
+  { name: 'cosmic-cat', tags: ['cosmic', 'creature', 'psy'], build: cosmicCat, rig: { parts: [
+    { name: 'tail', pivot: [0.44, -0.82], anim: [A('wave', .07, 'bar', 'mid', 0, null, { k: .7 })] },
+    { name: 'eyeR', pivot: [0.15, 0.4], anim: [A('blink', 1, 'bar', 'snare')] }, { name: 'eyeL', pivot: [-0.15, 0.4], anim: [A('blink', 1, 'bar', 'snare')] },
+    { name: 'whiskR', pivot: [0.12, 0.27], anim: [A('sway', .1, 'half', 'hat')] }, { name: 'whiskL', mirror: 'whiskR', pivot: [-0.12, 0.27] },
+    { name: 'mouth', pivot: [0, 0.28], anim: [A('pulse', .15, 'beat', 'bass')] },
+    { name: 'moon', pivot: [0.22, -0.37], anim: [A('sway', .25, '2bar', 'time')] },
+    { name: 'stars', pivot: [-0.1, -0.4], anim: [A('pulse', .08, 'beat', 'kick'), A('flicker', 1, 'half', 'hat')] } ] } },
+];

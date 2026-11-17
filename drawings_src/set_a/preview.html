@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}</style></head><body>
+<canvas id="c"></canvas>
+<script>window.AEIOU = { GENS: [] };</script>
+<script src="/js/strokes.js"></script>
+<script>
+// renders drawings from a JSON file with the real neon stroke renderer; tiers drawn at 3 line weights
+const W8 = [[3.4, 6.5], [2.3, 4.6], [1.5, 3.2]];
+let LIB = null;
+window.loadLib = async (url) => { LIB = (await (await fetch(url + '?v=' + Date.now())).json()).drawings; return LIB.length; };
+window.render = (names, cols, cell, mono) => {
+  const ST = AEIOU.STROKES, c = document.getElementById('c');
+  const ds = names === '*' ? LIB : names.split(',').map(n => LIB.find(d => d.name === n)).filter(Boolean);
+  const rows = Math.ceil(ds.length / cols);
+  c.width = cols * cell; c.height = rows * cell;
+  const gl = window.__gl || (window.__gl = c.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false }));
+  if(!ST.P) ST.init(gl);
+  ST.lib = []; ST.byTag = {}; ST.cache = new Map();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, c.width, c.height); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  const cols3 = [[0, 1, 1], [1, .25, .85], [1, .8, .25], [.4, 1, .4], [.6, .5, 1]];
+  ds.forEach((d, k) => {
+    const cx = k % cols, cy = Math.floor(k / cols);
+    const col = names === '*' && LIB.length && LIB[0].name === 'f0' ? cols3[0] : cols3[k % cols3.length];
+    [0, 1, 2].forEach(t => {
+      const strokes = d.strokes.filter((_, i) => (d.tiers ? d.tiers[i] : 0) === t);
+      if(!strokes.length) return;
+      const idx = ST.lib.length; ST._add({ name: 'x' + idx + 'x', tags: [], strokes });
+      if(ST.lib.length === idx) return;
+      ST.begin(null, cell, cell, [0, 0, 1, 1], 1, false);
+      gl.viewport(cx * cell, (rows - 1 - cy) * cell, cell, cell);
+      const w = mono ? W8[0] : W8[t];
+      ST.draw(idx, { x: 0, y: 0, s: .47, col, core: w[0], glow: w[1] });
+      ST.end(null);
+    });
+  });
+  gl.finish();
+  return { img: c.toDataURL('image/png'), n: ds.length };
+};
+
+// ---------------- rig preview (my local interpretation of the rig spec; the real runtime lives in js/strokes.js)
+const BPM = 128, BEAT = 60 / BPM;
+const PER = r => typeof r === 'number' ? r : ({ beat: 1, half: .5, bar: 4, '2bar': 8 }[r] || 1) * BEAT;
+const env = (drv, t) => { const b = t / BEAT, f = b - Math.floor(b), bi = Math.floor(b);
+  return ({ kick: Math.exp(-f * 5), snare: bi % 2 ? Math.exp(-f * 4) : 0, hat: Math.exp(-((b * 2) % 1) * 6), bass: .5 + .5 * Math.exp(-f * 3), mid: .6 + .4 * Math.sin(t * 1.3),
+    build: (t % 8) / 8, drop: 1, calm: .4, time: 1 })[drv || 'time'] ?? 1; };
+function animate(d, t){
+  const S = d.strokes.map(s => { const o = []; for(let k = 0; k < s.length; k += 3) o.push([s[k], s[k + 1], s[k + 2]]); return o; });
+  const alpha = d.strokes.map(() => 1), cut = d.strokes.map(() => 1), extra = [];
+  const byName = {}; (d.parts || []).forEach(p => byName[p.name] = p);
+  // wave reach per part = farthest point of the part (and its descendants) from its pivot, measured on the rest pose
+  const RMAX = {}; (d.parts || []).forEach(p => { let m = 1e-6; (d.parts || []).forEach(c => { let q = c, g = 0; while(q && g++ < 8){ if(q.name === p.name){ c.strokes.forEach(i => { const s = d.strokes[i]; for(let k = 0; k < s.length; k += 3) m = Math.max(m, Math.hypot(s[k] - p.pivot[0], s[k + 1] - p.pivot[1])); }); break; } q = q.parent ? byName[q.parent] : null; } }); RMAX[p.name] = m; });
+  const apply = (idx, pivot, anims, mx, owner) => anims.forEach(a => {
+    const ph = ((t / PER(a.rate) + (a.phase || 0)) % 1 + 1) % 1, osc = Math.sin(ph * 2 * Math.PI), e = env(a.drive, t), lvl = a.drive && a.drive !== 'time' ? .35 + .65 * e : 1;
+    const ax = a.axis ? [a.axis[0] * mx, a.axis[1]] : null;
+    const rotP = ang => idx.forEach(i => S[i].forEach(p => { const x = p[0] - pivot[0], y = p[1] - pivot[1], c = Math.cos(ang), s = Math.sin(ang); p[0] = pivot[0] + x * c - y * s; p[1] = pivot[1] + x * s + y * c; }));
+    const scl = (sx, sy) => idx.forEach(i => S[i].forEach(p => { p[0] = pivot[0] + (p[0] - pivot[0]) * sx; p[1] = pivot[1] + (p[1] - pivot[1]) * sy; }));
+    const mov = (dx, dy) => idx.forEach(i => S[i].forEach(p => { p[0] += dx; p[1] += dy; }));
+    switch(a.type){
+      case 'flap': case 'sway': rotP(a.amp * osc * lvl * mx); break;
+      case 'spin': rotP(a.amp * (t / PER(a.rate)) * mx); break;
+      case 'pulse': { const k = a.drive && a.drive !== 'time' ? 1 + a.amp * e : 1 + a.amp * (.5 + .5 * osc); if(ax) scl(1 + (k - 1) * Math.abs(ax[0]), 1 + (k - 1) * Math.abs(ax[1])); else scl(k, k); break; }
+      case 'blink': { const c = a.drive && a.drive !== 'time' ? Math.max(0, (e - .7) / .3) : (ph < .08 ? Math.sin(ph / .08 * Math.PI) : 0); scl(1, 1 - .9 * c); break; }
+      case 'bob': { const v = ax || [0, 1]; mov(v[0] * a.amp * osc * lvl, v[1] * a.amp * osc * lvl); break; }
+      case 'orbit': mov(Math.cos(ph * 2 * Math.PI) * a.amp * mx, Math.sin(ph * 2 * Math.PI) * a.amp); break;
+      case 'wave': { const rmax = a.reach || RMAX[owner] || 1;
+        idx.forEach(i => S[i].forEach(p => { const dx = p[0] - pivot[0], dy = p[1] - pivot[1], r = Math.hypot(dx, dy), w = r / rmax; let n = ax ? ax : [-dy / (r || 1), dx / (r || 1)];
+          const dd = a.amp * lvl * w * Math.sin(2 * Math.PI * (ph - w * (a.k || 1))); p[0] += n[0] * dd; p[1] += n[1] * dd; })); break; }
+      case 'flicker': { const on = Math.sin(t * 53.7 + idx[0]) > -.3 || ph > .5; idx.forEach(i => alpha[i] = on ? 1 : .2); break; }
+      case 'draw': idx.forEach(i => cut[i] = ph); break;
+      case 'emit': { const v = ax || [0, 1]; for(let q = 0; q < 5; q++){ const age = ((ph + q / 5) % 1), j = Math.sin(q * 12.9) * .4; extra.push([pivot[0] + (v[0] + j * v[1]) * a.amp * age * 2, pivot[1] + (v[1] - j * v[0]) * a.amp * age * 2, .012 * (1 - age)]); } break; }
+    }
+  });
+  const all = d.strokes.map((_, i) => i);
+  // forward kinematics: a part's own anims first, then each ancestor's anims (about the ancestor's pivot)
+  (d.parts || []).forEach(p => { let q = p, guard = 0; while(q && guard++ < 8){ const src = q.mirror && byName[q.mirror] ? byName[q.mirror] : q; apply(p.strokes, q.pivot, src.anim || [], q.mirror ? -1 : 1, q.name); q = q.parent ? byName[q.parent] : null; } });
+  if(d.idle) apply(all, [0, 0], d.idle, 1);
+  const strokes = [], tiers = [];
+  S.forEach((pts, i) => { if(alpha[i] < .5) return; const n = Math.max(2, Math.round(pts.length * cut[i])); if(cut[i] < .02) return; const o = []; pts.slice(0, n).forEach(p => o.push(p[0], p[1], p[2])); strokes.push(o); tiers.push(d.tiers[i]); });
+  extra.forEach(([x, y, r]) => { const o = []; for(let k = 0; k <= 10; k++){ const a = k / 10 * 2 * Math.PI; o.push(x + Math.cos(a) * r, y + Math.sin(a) * r, 0); } strokes.push(o); tiers.push(2); });
+  return { name: d.name, strokes, tiers };
+}
+window.renderAnim = (name, frames, cell, span) => {
+  const d0 = LIB.find(d => d.name === name); if(!d0) return { err: 'no ' + name };
+  const save = LIB; LIB = []; for(let k = 0; k < frames; k++) LIB.push(Object.assign(animate(d0, k / frames * span), { name: 'f' + k }));
+  try { return window.render('*', frames, cell, 0); } finally { LIB = save; }
+};
+window.ready = true;
+</script></body></html>

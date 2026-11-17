@@ -1,0 +1,52 @@
+# local version history for the visualizer: code, patterns, drawings, settings only
+
+# python / node environments, caches
+.venv*/
+**/.venv*/
+node_modules/
+__pycache__/
+*.pyc
+
+# big AI models, datasets, generated media
+textures/models/
+ai/models/
+**/models/
+reactor/eval/datasets/
+reactor/testdata/
+*.safetensors
+*.ckpt
+*.bin
+*.tar.gz
+*.wav
+*.mp3
+*.mp4
+
+# test renders and shots (re-creatable)
+factory/checks/
+factory/coverage/c*/
+factory/coverage/n*/
+factory/coverage/all_*.js
+factory/coverage/neon*.js
+factory/live/
+factory/rejected/
+factory/opus/*.png
+**/shots/
+**/checks/
+
+# runtime state, logs, recordings
+.party_pids
+*.log
+factory/live_log.jsonl
+factory/factory_log.jsonl
+factory/spend.json
+factory/replay/*.jsonl
+factory/replay/*.timeline.json
+# cached lyrics are third-party text: keep them out of history
+factory/songs.json
+voice/testdata/
+reactor/eval/music/
+reactor/eval/results/
+textures/bench/
+textures/out/
+**/contact_sheet*.png
+*.npz

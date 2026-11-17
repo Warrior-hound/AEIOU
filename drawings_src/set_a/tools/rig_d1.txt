@@ -1,0 +1,38 @@
+export default [
+  { name: 'amanita', tags: ['organic', 'psy'], build: amanita, rig: { parts: [
+    { name: 'cap', pivot: [0, -0.02], anim: [A('pulse', .05, 'beat', 'kick', 0, [0, 1]), A('sway', .03, '2bar', 'time')] },
+    { name: 'gills', parent: 'cap', pivot: [0, -0.08], anim: [A('emit', .35, 'bar', 'hat', 0, [0, -1])] },
+    { name: 'spots', parent: 'cap', pivot: [0, 0.4], anim: [A('flicker', 1, 'half', 'hat')] },
+    { name: 'skirt', pivot: [0, -0.23], anim: [A('wave', .03, 'bar', 'mid', 0, [1, 0], { k: 1.5 })] },
+    { name: 'grassR', pivot: [0.34, -0.95], anim: [A('sway', .3, '2bar', 'time', 0)] },
+    { name: 'grassL', pivot: [-0.34, -0.95], anim: [A('sway', .3, '2bar', 'time', .4)] } ] } },
+  { name: 'psilocybe-cluster', tags: ['organic', 'psy'], build: psilocybe, rig: { parts: [
+    { name: 'shroomA', pivot: [0.02, -0.82], anim: [A('wave', .07, '2bar', 'time', 0, [1, 0], { k: .4 })] },
+    { name: 'capA', parent: 'shroomA', pivot: [-0.04, 0.42], anim: [A('pulse', .06, 'beat', 'kick')] },
+    { name: 'shroomB', pivot: [-0.12, -0.82], anim: [A('wave', .08, '2bar', 'mid', .3, [1, 0], { k: .4 })] },
+    { name: 'shroomC', pivot: [0.14, -0.84], anim: [A('wave', .08, '2bar', 'bass', .6, [1, 0], { k: .4 })] },
+    { name: 'swirlR', pivot: [0.62, 0.55], anim: [A('spin', -6.28, '2bar')] },
+    { name: 'swirlL', pivot: [-0.66, 0.6], anim: [A('spin', 6.28, '2bar')] } ] } },
+  { name: 'lotus', tags: ['organic', 'symbol', 'psy'], build: lotus, rig: { parts: [
+    { name: 'centre', pivot: [0, -0.3], anim: [A('pulse', .06, 'beat', 'kick', 0, [0, 1])] },
+    { name: 'p1R', pivot: [0.04, -0.34], anim: [A('flap', -.06, 'bar', 'time', .1)] }, { name: 'p1L', mirror: 'p1R', pivot: [-0.04, -0.34] },
+    { name: 'p2R', pivot: [0.06, -0.36], anim: [A('flap', -.07, 'bar', 'time', .2)] }, { name: 'p2L', mirror: 'p2R', pivot: [-0.06, -0.36] },
+    { name: 'p3R', pivot: [0.06, -0.38], anim: [A('flap', -.05, 'bar', 'time', .3)] }, { name: 'p3L', mirror: 'p3R', pivot: [-0.06, -0.38] },
+    { name: 'water', pivot: [-0.95, -0.5], anim: [A('wave', .02, 'bar', 'mid', 0, [0, 1], { k: 2 })] },
+    { name: 'ripples', pivot: [0, -0.75], anim: [A('draw', 1, '2bar')] },
+    { name: 'dots', pivot: [0, 1.0], anim: [A('emit', .3, 'bar', 'snare', 0, [0, 1]), A('flicker', 1, 'half', 'hat')] } ] } },
+  { name: 'fern-unrolling', tags: ['organic', 'psy'], build: fern, rig: { parts: [
+    { name: 'frond', pivot: [0.12, -0.98], anim: [A('wave', .05, '2bar', 'time', 0, null, { k: .5 })] },
+    { name: 'leavesR', parent: 'frond', pivot: [-0.2, -0.2], anim: [A('wave', .025, 'beat', 'hat', 0, null, { k: 2 })] },
+    { name: 'leavesL', parent: 'frond', pivot: [-0.2, -0.2], anim: [A('wave', .025, 'beat', 'hat', .5, null, { k: 2 })] },
+    { name: 'knobs', parent: 'frond', pivot: [0.24, 0.47], anim: [A('pulse', .1, 'beat', 'kick')] },
+    { name: 'sprout', pivot: [0.14, -0.98], anim: [A('wave', .06, 'bar', 'mid', .5, null, { k: .6 })] } ] } },
+  { name: 'blooming-cactus', tags: ['organic'], build: cactus, rig: { parts: [
+    { name: 'body', pivot: [0, -0.86], anim: [A('wave', .025, '2bar', 'time', 0, [1, 0], { k: .3 })] },
+    { name: 'bloom1', parent: 'body', pivot: [0, 0.66], anim: [A('pulse', .18, 'beat', 'kick')] },
+    { name: 'bloom2', parent: 'body', pivot: [0.49, 0.38], anim: [A('pulse', .2, 'beat', 'snare')] },
+    { name: 'bloom3', parent: 'body', pivot: [-0.52, 0.04], anim: [A('pulse', .2, 'half', 'hat')] },
+    { name: 'stamen1', parent: 'bloom1', pivot: [0, 0.74], anim: [A('emit', .3, 'bar', 'hat', 0, [0, 1])] },
+    { name: 'stamen2', parent: 'bloom2', pivot: [0.49, 0.44], anim: [A('emit', .25, 'bar', 'hat', .5, [.4, 1])] },
+    { name: 'spines', parent: 'body', pivot: [0, 0], anim: [A('flicker', 1, 'half', 'hat')] } ] } },
+];

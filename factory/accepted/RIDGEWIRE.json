@@ -1,0 +1,35 @@
+{
+ "name": "RIDGEWIRE",
+ "concept": "A wireframe spectrum ribbon of isolines recedes in 3D toward a vanishing point, with bass lifting the front rows, kick swelling the wave amplitude, drop adding rows and height, and build speeding the travel toward the viewer.",
+ "style": "psy",
+ "flavor": {
+  "psy": 1.0,
+  "techno": 1.0,
+  "peak": 0.6
+ },
+ "energy": 0.6,
+ "cost": 2,
+ "orient": true,
+ "aff": [
+  0.6,
+  0.7,
+  0.2,
+  0.6,
+  0.5,
+  0.2,
+  0.3,
+  0.1
+ ],
+ "xf": [
+  1.0,
+  0.0,
+  0.2,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "fb": 0.2,
+ "zoom": 1.0,
+ "src": "vec3 gen(vec2 p){ float hy=.18; float camH=.5; float fr=fract(u_mtime*(.10+.30*u_build)); float dr=clamp(u_drop,0.,1.); float N=mix(14.,22.,dr); float amp=.14*(1.+.9*u_kick)+.12*dr; float fw=fwidth(p.y); float xs=clamp(abs(p.x)/2.2,0.,1.); float sp=fftAt(.02+xs*.45); vec3 col=vec3(0.); for(int i=0;i<24;i++){ float fi=float(i); if(fi>=N) break; float t=fract((fi+fr)/N); float yb=hy-.58*pow(t,.8); float H=sp*amp*(.4+.6*t)+u_bass*.04*t; float fade=smoothstep(0.,.12,t)*(1.-smoothstep(.9,1.,t)); float dd=abs(p.y-(yb+H)); float a=1.-smoothstep(.0015,.0015+fw*1.5,dd); float g=exp(-dd*140.); col+=pal(t*.5+u_mid*.1)*(a*1.1+g*.3)*fade; } float zw=camH/max(hy-p.y,.001); float vm=step(p.y,hy-.01)*step(-.46,p.y); float Xw=p.x*zw; float cell=.22; float vd=abs(fract(Xw/cell+.5)-.5)*cell/zw; float vfw=fwidth(p.x)*1.5; float vl=(1.-smoothstep(.0012,.0012+vfw,vd))*vm; col+=pal(.5+u_hat*.1)*vl*.22*exp(-zw*.08)*(.6+.8*u_hat); col*=1.+u_kick*.3; return col; }"
+}

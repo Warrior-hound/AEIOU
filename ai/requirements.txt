@@ -1,0 +1,13 @@
+# torch/torchvision are installed separately from the CUDA 12.8 index (see setup.bat)
+diffusers>=0.30
+transformers>=4.40
+accelerate
+safetensors
+huggingface_hub
+opencv-python
+sounddevice
+websockets>=12
+mss
+pyyaml
+numpy
+triton-windows; sys_platform == 'win32'   # for torch.compile (optional; falls back to eager)

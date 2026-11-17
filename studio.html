@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aeiou Room Studio</title>
+<style>
+:root{ --bg:#07070b; --panel:#101018; --panel2:#171724; --line:#2a2a3c; --text:#f2f2f7; --dim:#9a9ab0; --acc:#3dffb1; --acc2:#ff3d9a; --warn:#ffd23d; }
+*{ box-sizing:border-box; }
+html,body{ margin:0; height:100%; background:var(--bg); color:var(--text); font:15px/1.3 system-ui,Segoe UI,Roboto,sans-serif; overflow:hidden; user-select:none; }
+#app{ display:grid; grid-template-columns:76px minmax(0,1fr) 340px; grid-template-rows:auto 1fr 30px; height:100%; }
+#top{ grid-column:1/4; grid-row:1; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:6px 12px; background:var(--panel); border-bottom:1px solid var(--line); }
+#top .brand{ font-weight:800; letter-spacing:.12em; color:var(--acc); margin-right:8px; white-space:nowrap; }
+.seg{ display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; flex:none; }
+.seg button{ border:0; border-radius:0; }
+button, select, input{ font:inherit; color:var(--text); background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:8px 12px; min-height:40px; }
+button{ cursor:pointer; white-space:nowrap; }
+button:hover{ border-color:#555; }
+button.on{ background:var(--acc); color:#000; font-weight:700; }
+button.warn{ background:var(--acc2); color:#fff; font-weight:700; }
+.lbl{ color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.08em; white-space:nowrap; }
+#tools{ grid-row:2/3; grid-column:1; background:var(--panel); border-right:1px solid var(--line); display:flex; flex-direction:column; gap:6px; padding:8px 6px; overflow-y:auto; }
+#tools button{ width:62px; height:58px; padding:4px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; gap:2px; }
+#tools button svg{ width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:2; }
+#tools .key{ opacity:.6; font-size:10px; }
+#stagewrap{ grid-row:2/3; grid-column:2; min-width:0; min-height:0; position:relative; overflow:hidden; background:#000; }
+#stage{ position:absolute; left:0; top:0; transform-origin:0 0; }
+#stage iframe{ border:0; width:100%; height:100%; display:block; background:#000; }
+#ov{ position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; touch-action:none; }
+#side{ grid-row:2/3; grid-column:3; background:var(--panel); border-left:1px solid var(--line); overflow-y:auto; padding:10px 12px; }
+#side h3{ margin:14px 0 8px; font-size:12px; letter-spacing:.1em; color:var(--dim); text-transform:uppercase; }
+.cards{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.card{ height:auto; min-height:64px; padding:8px; text-align:left; display:flex; flex-direction:column; gap:3px; white-space:normal; min-width:0; }
+.card b{ font-size:14px; } .card span{ font-size:11px; color:var(--dim); }
+.card.on span{ color:#033; }
+.row{ display:flex; gap:6px; align-items:center; margin:6px 0; flex-wrap:wrap; }
+.row > select, .row > input{ flex:1; min-width:0; }
+.list .it{ display:flex; gap:4px; align-items:center; padding:4px; border-radius:8px; border:1px solid transparent; }
+.list .it.sel{ border-color:var(--acc); background:#0f2a22; }
+.list .it input{ flex:1; min-width:0; min-height:34px; padding:4px 8px; }
+.list .it input[data-group]{ flex:.6; }
+.list .it button{ min-height:34px; padding:2px 8px; }
+.list .it .ct{ font-size:10px; color:var(--dim); width:44px; text-align:center; }
+#status{ grid-column:1/4; grid-row:3; display:flex; gap:18px; align-items:center; padding:0 12px; font-size:12px; color:var(--dim); background:var(--panel); border-top:1px solid var(--line); white-space:nowrap; overflow:hidden; }
+#status b{ color:var(--text); }
+#toast{ position:absolute; left:50%; top:16px; transform:translateX(-50%); background:#000c; border:1px solid var(--acc); padding:8px 14px; border-radius:10px; display:none; pointer-events:none; font-weight:600; }
+.num{ width:64px; flex:none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <span class="brand">ROOM STUDIO</span>
+    <div class="seg" id="modeSeg"><button data-mode="sim">Simulator</button><button data-mode="live">Live show</button></div>
+    <div class="seg" id="viewSeg"><button data-view="flat">Outputs</button><button data-view="3d">3D room</button></div>
+    <span class="lbl">Projectors</span>
+    <div class="seg" id="projSeg"><button data-proj="live" title="the real show">Live</button><button data-proj="align" title="black + shape outlines, mirrored cursor (V toggles)">Align</button><button data-proj="grid" title="test card for keystone / corner-pin">Grid</button></div>
+    <button id="toScreens" title="open the two output windows on the projectors">Project to screens</button>
+    <span class="lbl">Outside shapes</span>
+    <div class="seg" id="wallSeg"><button data-wall="black">Black</button><button data-wall="dim">Dim</button><button data-wall="full">Patterns</button></div>
+    <span class="lbl">Window source</span>
+    <div class="seg" id="srcSeg"><button data-src="mixed" title="Own pattern per window, snapping to the shared world on drops">Mixed</button><button data-src="own" title="Every window has its own generator">Own</button><button data-src="shared" title="One shared pattern world seen through all windows">Shared</button></div>
+    <span class="lbl">Stream</span>
+    <div class="seg" id="streamSeg"><button data-stream="auto">Auto</button><button data-stream="on">On</button><button data-stream="off">Off</button></div>
+    <select id="streamVar" title="stream path"><option value="ring">Ring (eye height)</option><option value="spiral">Spiral rising</option><option value="window">Window to window</option><option value="river">River (drawn path)</option></select>
+    <select id="streamKind" title="stream shapes"><option value="geo">Neon primitives</option><option value="user">My shapes</option><option value="drawings">Neon drawings</option></select>
+    <span class="lbl">Monster face</span>
+    <div class="seg" id="monSeg"><button data-mon="auto" title="rare room moment on big drops / long builds">Auto</button><button data-mon="on" title="force the room into a monster face (director key L toggles it too)">Face!</button><button data-mon="off">Off</button></div>
+    <span class="lbl">Layout</span>
+    <input id="layName" placeholder="layout name" style="width:130px">
+    <button id="laySave">Save</button>
+    <select id="layLoad"><option value="">Load...</option></select>
+    <button id="layDown">JSON</button><button id="layUp">Open JSON</button><input type="file" id="layFile" accept=".json" style="display:none">
+    <button id="export" class="warn" title="Send this layout to the main show (index.html + output windows)">Export to show</button>
+    <button id="ctrl" title="Show the show's own controls (audio input etc.) inside the canvas">Show controls</button>
+  </div>
+  <div id="tools"></div>
+  <div id="stagewrap"><div id="stage"><iframe id="show" allow="display-capture; microphone; autoplay; fullscreen"></iframe></div><canvas id="ov"></canvas><div id="toast"></div></div>
+  <div id="side"></div>
+  <div id="status"></div>
+</div>
+<script src="js/studio.js"></script>
+</body>
+</html>

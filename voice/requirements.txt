@@ -1,0 +1,14 @@
+numpy>=1.26
+scipy>=1.11
+soxr>=0.5
+soundfile>=0.12
+PyAudioWPatch>=0.2.12
+websockets>=13
+pyyaml>=6
+psutil>=5.9
+nvidia-ml-py>=12
+faster-whisper>=1.1
+sentence-transformers>=3
+scikit-learn>=1.4
+jiwer>=3
+openunmix>=1.3

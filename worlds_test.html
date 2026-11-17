@@ -1,0 +1,109 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>worlds test</title>
+<style>html,body{margin:0;background:#000;color:#ccc;font:12px monospace}canvas{width:1920px;height:540px;display:block}</style></head>
+<body>
+<canvas id="c" width="3840" height="1080"></canvas>
+<div id="log"></div>
+<script src="js/scenes.js"></script>
+<script>{ const q = new URLSearchParams(location.search).get("dbg"); if(q) AEIOU.WORLD_DEBUG = q.split(",").map(d => "#define " + d + String.fromCharCode(10)).join(""); }</script>
+<script src="js/smart.js"></script>
+<script>window.__nBase = AEIOU.GENS.length;</script>
+<script src="js/worlds.js"></script>
+<script src="js/post.js"></script>
+<script src="js/renderer.js"></script>
+<script>
+// test harness for js/worlds.js: only the base generators + worlds are loaded (faster compile)
+const A = AEIOU;
+function duo(acc, hiMix, acc2){ const hi = acc2 || acc.map(v => v + (1 - v) * hiMix);
+  return [acc.map((v, i) => (v + hi[i]) / 2), acc.map((v, i) => (hi[i] - v) / 2), [1, 1, 1], [.5, .5, .5]]; }
+const PALS = {
+  NEON: [[.5, .5, .5], [.5, .5, .5], [1, 1, 1], [.0, .33, .67]],
+  MAGCYAN: duo([1, 0, .7], 0, [0, .85, 1]),
+  UVLIME: duo([.5, .05, 1], 0, [.55, 1, 0]),
+  UV: [[.45, .25, .7], [.4, .3, .35], [1, 1, 1], [.65, .9, .2]],
+  TRED: duo([1, .03, .02], .25),
+  TICE: duo([.55, .8, 1], .6),
+  BLACKLIGHT: [[.5, .5, .5], [.5, .5, .5], [1, 1, 1], [.75, .5, .0625]],
+  ACID: [[.5, .55, .35], [.5, .45, .45], [1, 1, .5], [.8, .9, .3]],
+  TAMBER: duo([1, .45, 0], .3)
+};
+const cv = document.getElementById('c');
+{ const q = new URLSearchParams(location.search); if(q.get('w')){ cv.width = +q.get('w'); cv.height = +q.get('h'); } }
+const R = new A.Renderer(cv);
+const gl = R.gl;
+const fft = new Uint8Array(256); for(let i = 0; i < 256; i++) fft[i] = Math.max(0, 200 - i);
+function gi(n){ return A.GENS.findIndex(g => g.name === n); }
+function mkSt(o){
+  o = o || {};
+  const t = o.t || 10, bpm = o.bpm || 145, bp = (o.bp0 || 37) + t * bpm / 60, beat = bp - Math.floor(bp);
+  const kick = o.kick !== undefined ? o.kick : Math.exp(-beat * 7);
+  const L = { g: o.g, seed: o.seed === undefined ? .37 : o.seed, speed: 1, xf: 0, xn: 1, xrot: 0, xzoom: 1, punch: kick * .6 * (o.punchAmt === undefined ? 1 : o.punchAmt),
+    kick: kick, bass: o.bass !== undefined ? o.bass : .4 + .5 * kick, mid: o.mid !== undefined ? o.mid : .4, high: .4 };
+  return { t, mt: o.mt !== undefined ? o.mt : t * 1.1, beat, beatCount: Math.floor(bp), beatPos: bp,
+    kick, snare: o.snare || 0, hat: o.hat !== undefined ? o.hat : .5, level: .6, energy: o.energy !== undefined ? o.energy : .7,
+    drop: o.drop || 0, build: o.build || 0, calm: o.calm || 0, bpm, fft,
+    pal: PALS[o.pal || 'NEON'], L: [L, null, null, null], blendA: 0, amtA: 0, blendB: 0, amtB: 0, mix: 0, trans: 0,
+    fb: A.GENS[o.g].fb, fbZoom: A.GENS[o.g].zoom, fbRot: 0, fbHue: 0,
+    fx: { glitch: 0, sort: 0, sortDir: [1, 0], edge: 0, sparkle: 0, invert: 0 },
+    ca: .003 + .016 * kick * .5 + .02 * (o.drop || 0), bloom: .8 + .3 * kick + .5 * (o.drop || 0), flash: 0, flashCol: [1, 1, 1], strobe: 0, master: 1,
+    exposure: 1 + .1 * kick, lumCap: 50, vib: 1 };
+}
+function frame(st){ R.render([{ st, rect: [0, 0, cv.width, cv.height], split: 0, flip: false, view: [0, 0, 1, 1], aspect: cv.width / cv.height, scale: 1, trails: true }]); }
+window.T = {
+  names: () => A.WORLDS,
+  compile(){
+    const t0 = performance.now();
+    const res = [];
+    for(let i = window.__nBase; i < A.GENS.length; i++){ const ok = R.genOk(i); res.push({ name: A.GENS[i].name, ok }); }
+    return { ms: performance.now() - t0, res, errors: R.errors.slice() };
+  },
+  // render a short run (feedback settles) and return a png data url
+  shot(name, o){
+    o = Object.assign({}, o || {}); o.g = gi(name);
+    const t1 = o.t || 10;
+    for(let k = 30; k >= 0; k--){
+      const oo = Object.assign({}, o, { t: t1 - k / 60 });
+      if(o.drop) oo.drop = Math.min(1, o.drop * Math.exp(-(-k / 60) * 0.0) );
+      frame(mkSt(oo));
+    }
+    return cv.toDataURL('image/png');
+  },
+  // GPU time per frame of the generator alone and of the full pipeline at the canvas size
+  bench(name, n, o){
+    o = Object.assign({}, o || {}); o.g = gi(name); n = n || 60;
+    const px = new Uint8Array(4), pf = new Float32Array(4);
+    const rdT = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, T.f); if(R.hdr) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, pf); else gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+    const T = R._target(cv.width, cv.height);
+    const L0 = mkSt(Object.assign({}, o, { t: 5 })).L[0];
+    for(let k = 0; k < (o.warm || 90); k++){ const s = mkSt(Object.assign({}, o, { t: 5 + k / 60 })); R._gen(s.L[0], s, [0, 0, 1, 1], cv.width / cv.height, T); }
+    rdT();
+    let t0 = performance.now();
+    for(let k = 0; k < n; k++){ const s = mkSt(Object.assign({}, o, { t: 6 + k / 60 })); R._gen(s.L[0], s, [0, 0, 1, 1], cv.width / cv.height, T); }
+    rdT();
+    const genMs = (performance.now() - t0) / n;
+    gl.deleteTexture(T.t); gl.deleteFramebuffer(T.f);
+    t0 = performance.now();
+    for(let k = 0; k < n; k++) frame(mkSt(Object.assign({}, o, { t: 8 + k / 60 })));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const fullMs = (performance.now() - t0) / n;
+    return { genMs, fullMs };
+  },
+  ctest(name, mod){ // compile one world with string replacements [[from,to],...] -> ms
+    const g = A.GENS[gi(name)]; let src = g.src; (mod || []).forEach(([a, b]) => { src = src.split(a).join(b); });
+    const t0 = performance.now(); const P = R._program('#version 300 es' + String.fromCharCode(10) + A.COMMON + src + A.GEN_MAIN, 'ct'); const ok = R.check(P);
+    return { ms: performance.now() - t0, ok, err: ok ? '' : R.errors[R.errors.length - 1].slice(0, 800) };
+  },
+  ptest(name, mod, n){ // compile a variant, then time it alone (ms per 3840x1080 frame)
+    const gIdx = gi(name), g = A.GENS[gIdx]; let src = g.src; (mod || []).forEach(([a, b]) => { src = src.split(a).join(b); });
+    const t0 = performance.now(); const P = R._program('#version 300 es' + String.fromCharCode(10) + A.COMMON + src + A.GEN_MAIN, 'pt'); const ok = R.check(P);
+    const cms = performance.now() - t0;
+    if(!ok) return { ok, err: R.errors[R.errors.length - 1].slice(0, 800) };
+    const keep = R.gens[gIdx]; R.gens[gIdx] = P;
+    const r = this.bench(name, n || 40, {}); R.gens[gIdx] = keep;
+    return { ok, cms, genMs: r.genMs };
+  },
+  glinfo(){ const e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'n/a'; }
+};
+window.__ready = true;
+</script>
+</body></html>

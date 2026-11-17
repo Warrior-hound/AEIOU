@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aeiou reactor monitor</title>
+<style>
+:root{--bg:#0b0c10;--panel:#14161d;--line:#262a36;--fg:#e8e9ee;--dim:#8a8fa3;--acc:#7cf2c4;--kick:#ff4d6d;--snare:#ffd166;--hat:#4cc9f0;--beat:#ffffff;--drop:#ff3df0;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.35 system-ui,Segoe UI,Roboto,sans-serif}
+header{display:flex;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:15px;margin:0;letter-spacing:.08em}
+#status{padding:2px 8px;border-radius:9px;background:#333;font-size:12px}
+#status.ok{background:#174d38;color:#9ff5d0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;padding:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+.panel h2{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin:0 0 8px}
+.big{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.meter{display:grid;grid-template-columns:72px 1fr 40px;gap:6px;align-items:center;margin:3px 0}
+.bar{height:12px;background:#0d0f14;border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--acc)}
+.lights{display:flex;gap:12px}
+.light{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;opacity:.12;transition:none}
+#lk{background:var(--kick)}#ls{background:var(--snare)}#lh{background:var(--hat)}#lb{background:var(--beat)}
+.dots{display:flex;gap:6px}.dots i{width:26px;height:26px;border-radius:5px;background:#222;display:block}
+.dots i.on{background:var(--acc)}.dots i.d.on{background:var(--drop)}
+#state{font-size:22px;font-weight:700;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:#222}
+#state.drop{background:var(--drop);color:#000}#state.build{background:#ff9f1c;color:#000}#state.breakdown{background:#3a86ff}
+#state.lift{background:#c77dff;color:#000}#state.silence{background:#444}
+button{background:#232736;color:var(--fg);border:1px solid #333a4d;border-radius:5px;padding:5px 9px;cursor:pointer;font:inherit}
+button:hover{background:#2d3246}button.on{background:#174d38}
+input[type=range]{width:220px}
+canvas{width:100%;display:block;background:#0d0f14;border-radius:4px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-variant-numeric:tabular-nums}
+.kv b{color:var(--dim);font-weight:400}
+small{color:var(--dim)}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+.wide{grid-column:1/-1}
+code{background:#0d0f14;padding:1px 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<header>
+  <h1>aeiou · REACTOR</h1>
+  <span id="status">disconnected</span>
+  <span id="dev" class="dim"></span>
+  <span style="flex:1"></span>
+  <label>WS <input id="url" size="22" value=""></label><button id="reconnect">connect</button>
+</header>
+<main>
+  <section class="panel">
+    <h2>Tempo</h2>
+    <div class="row"><div class="big" id="bpm">---</div><div><div>BPM</div><small id="conf">conf -</small></div>
+      <span style="flex:1"></span><div class="lights"><div class="light" id="lb">BEAT</div></div></div>
+    <div class="row" style="margin-top:8px"><div class="dots" id="dots"><i class="d"></i><i></i><i></i><i></i></div>
+      <small id="barinfo"></small></div>
+    <canvas id="phase" height="40" style="margin-top:8px"></canvas>
+    <div class="row" style="margin-top:8px">
+      <button id="tap" title="key T">tap tempo (T)</button><button data-n="-10">-10ms</button><button data-n="-2">-2</button>
+      <button data-n="2">+2</button><button data-n="10">+10ms</button>
+      <button id="half">/2</button><button id="dbl">x2</button><button id="dhere" title="key 1">downbeat now (1)</button>
+      <button id="resync">resync</button><button id="unlock">auto</button>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Onsets</h2>
+    <div class="lights"><div class="light" id="lk">KICK</div><div class="light" id="ls">SNARE</div><div class="light" id="lh">HAT</div></div>
+    <canvas id="tl" height="110" style="margin-top:10px"></canvas>
+    <small>timeline (last 6 s): top = reactor beats (white) / downbeats (magenta), kicks red, snares yellow, hats blue; bottom = teacher beats (delayed, if --teacher)</small>
+  </section>
+  <section class="panel">
+    <h2>Structure</h2>
+    <div class="row"><div id="state">-</div><small id="eta"></small></div>
+    <div class="meter"><span>build</span><div class="bar"><i id="m_build" style="background:#ff9f1c"></i></div><span id="v_build"></span></div>
+    <div class="meter"><span>energy</span><div class="bar"><i id="m_energy"></i></div><span id="v_energy"></span></div>
+    <div id="evlog" style="height:120px;overflow:auto;font-family:ui-monospace,monospace;font-size:11px;color:var(--dim);margin-top:6px"></div>
+  </section>
+  <section class="panel">
+    <h2>Descriptors (1 Hz)</h2>
+    <div class="kv" id="desc"></div>
+    <div style="margin-top:6px"><small>CLAP tags (--clap):</small> <span id="tags">-</span></div>
+  </section>
+  <section class="panel">
+    <h2>Bands (auto-gain)</h2>
+    <div id="meters"></div>
+  </section>
+  <section class="panel wide">
+    <h2>Spectrum (48 log bins)</h2>
+    <canvas id="spec" height="140"></canvas>
+  </section>
+  <section class="panel">
+    <h2>Latency compensation</h2>
+    <div class="row">offset <input type="range" id="off" min="-200" max="500" step="1"><b id="offv">0</b> ms
+      <button id="offsave">save</button></div>
+    <small>Positive = visuals fire earlier than the loopback beat time. Set it to (display/projector lag − audio output lag). Applies to all outputs (beats, frames, OSC) and is saved to config.json.</small>
+    <h2 style="margin-top:12px">Calibration</h2>
+    <div class="row">
+      <button id="calV">1. visual tap test</button>
+      <button id="calA">2. tap to the music</button>
+      <button id="calC">click+flash grid</button>
+    </div>
+    <div id="calinfo" style="margin-top:6px"><small>1: flashes only (no sound) - tap F on each flash for 16 flashes. 2: play music, tap F on the beat for 16 beats. Suggested offset = visual lag − audio lag (your reaction bias cancels). Click+flash grid: WebAudio click with a flash shifted by the slider; move it until they feel simultaneous.</small></div>
+    <div class="row" id="calgrid" style="display:none;margin-top:6px">flash shift <input type="range" id="gshift" min="-200" max="300" step="1" value="0"><b id="gshiftv">0</b> ms</div>
+  </section>
+  <section class="panel">
+    <h2>Live session test (optional)</h2>
+    <div class="row"><button id="sess">start session log</button><small id="sessinfo"></small></div>
+    <small>Logs only timestamps/events (never audio) to <code>reactor/eval/live_sessions/</code>. Optional keys while logging: Space = beat tap, D = drop, B = build, K = breakdown, L = lift. Score with <code>eval\score_live.py</code>.</small>
+  </section>
+  <section class="panel">
+    <h2>Service stats</h2>
+    <div class="kv" id="stats"></div>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const pnow = () => performance.now() / 1000;
+const qs = new URLSearchParams(location.search);
+$('url').value = qs.get('ws') || (location.protocol.startsWith('http') && location.host ? `ws://${location.host}` : 'ws://localhost:8766');
+
+let ws = null, offset = null, bestRtt = 1e9, samples = [], pingId = 0, last = null, hello = null;
+const toLocal = s => offset === null ? null : s - offset;   // server -> performance.now()/1000
+const toServer = l => offset === null ? null : l + offset;
+const beats = [], onsets = [], tbeats = [], tdowns = [];
+const pending = [];  // scheduled beat flashes (local time)
+let flashes = {k:0, s:0, h:0, b:0};
+
+const METERS = ['level','sub','bass','lowmid','mid','high','centroid','brightness','kick_env','snare_env','hat_env'];
+$('meters').innerHTML = METERS.map(k => `<div class="meter"><span>${k}</span><div class="bar"><i id="m_${k}"></i></div><span id="v_${k}"></span></div>`).join('');
+
+function connect(){
+  if(ws){ try{ ws.close(); }catch(e){} }
+  ws = new WebSocket($('url').value);
+  $('status').textContent = 'connecting'; $('status').className = '';
+  ws.onopen = () => { $('status').textContent = 'connected'; $('status').className = 'ok'; samples = []; bestRtt = 1e9;
+    ws.send(JSON.stringify({type:'subscribe', streams:['frame','event','teacher']}));
+    for(let i=0;i<6;i++) setTimeout(ping, 100*i); };
+  ws.onclose = () => { $('status').textContent = 'disconnected'; $('status').className = ''; setTimeout(() => { if(ws.readyState===3) connect(); }, 2000); };
+  ws.onmessage = e => { const recv = pnow(); let m; try { m = JSON.parse(e.data); } catch(err){ return; } handle(m, recv); };
+}
+function ping(){ if(ws && ws.readyState === 1) ws.send(JSON.stringify({type:'ping', id:++pingId, t0:pnow()})); }
+setInterval(ping, 2000);
+setInterval(() => { if(ws && ws.readyState===1) ws.send(JSON.stringify({type:'stats'})); }, 1000);
+
+function log(s){ const el = $('evlog'); el.insertAdjacentHTML('afterbegin', `<div>${new Date().toLocaleTimeString()} ${s}</div>`); while(el.childNodes.length > 60) el.removeChild(el.lastChild); }
+
+function handle(m, recv){
+  switch(m.type){
+    case 'pong': { const rtt = recv - m.t0; if(rtt < 0 || rtt > 1) return;
+      samples.push({rtt, off: m.server_t - (m.t0 + recv)/2}); if(samples.length > 20) samples.shift();
+      const b = samples.reduce((a, c) => c.rtt < a.rtt ? c : a); offset = b.off; bestRtt = b.rtt; return; }
+    case 'hello': hello = m; $('dev').textContent = `${m.device} @ ${m.sr} Hz`; setOffsetUI(m.offset_ms); return;
+    case 'config': setOffsetUI(m.offset_ms); return;
+    case 'frame': last = m; return;
+    case 'beat_schedule': { const at = toLocal(m.at); if(at !== null) pending.push({at, m});
+      beats.push({t: toLocal(m.t_beat), down: m.downbeat}); if(beats.length > 64) beats.shift();
+      if(calMode === 'A') calRefBeats.push(toLocal(m.t_beat)); return; }
+    case 'beat': return; // we fire from beat_schedule for precision
+    case 'kick': flashes.k = recv; onsets.push({t: recv, c: 'k'}); break;
+    case 'snare': flashes.s = recv; onsets.push({t: recv, c: 's'}); break;
+    case 'hat': flashes.h = recv; onsets.push({t: recv, c: 'h'}); break;
+    case 'teacher': for(const b of m.beats) tbeats.push(toLocal(b)); for(const b of m.downbeats) tdowns.push(toLocal(b));
+      while(tbeats.length > 200) tbeats.shift(); while(tdowns.length > 60) tdowns.shift(); return;
+    case 'stats': showStats(m); return;
+    case 'session': $('sessinfo').textContent = m.name ? `logging: ${m.name}` : 'stopped'; $('sess').classList.toggle('on', !!m.name); return;
+    case 'drop': log(`<b style="color:var(--drop)">DROP</b> (${m.how})`); flashDrop(); return;
+    case 'state': log(`state → ${m.state}`); return;
+    case 'build_start': case 'breakdown': case 'track_change': case 'silence': case 'downbeat_fix': log(m.type + (m.source ? ' ('+m.source+')' : '')); return;
+    case 'lift': log(`<b style="color:#c77dff">LIFT</b> +${m.jump_db} dB`); return;
+    case 'change': log(`change: <b>${m.kind}</b> ${m.kinds && m.kinds.length > 1 ? '['+m.kinds.join(',')+']' : ''} mag ${m.magnitude}${m.fast ? ' (fast)' : ''}`); return;
+    case 'descriptors': showDesc(m); return;
+    case 'tags': $('tags').textContent = m.top ? m.top.join(' · ') + `  (${m.ms} ms GPU)` : ''; return;
+    case 'phrase': log(`phrase boundary (${m.bars}-bar) bar ${m.bar}`); return;
+  }
+  while(onsets.length > 300) onsets.shift();
+}
+function flashDrop(){ const f = $('flash'); f.style.background = 'var(--drop)'; f.style.opacity = .5; setTimeout(() => f.style.opacity = 0, 120); }
+
+function showDesc(d){
+  if(d.silence){ $('desc').innerHTML = '<b>silence</b><span></span>'; return; }
+  const keys = ['flavor','tempo_class','energy','intensity','brightness','roughness','density','melodic','acid','mood','key','onset_rate','novelty'];
+  $('desc').innerHTML = keys.map(k => `<b>${k}</b><span>${typeof d[k] === 'number' ? d[k].toFixed(2) : d[k]}${k==='flavor' ? ' ('+d.flavor_conf+')' : k==='mood' ? ' ('+d.mood_conf+')' : ''}</span>`).join('');
+}
+function showStats(s){
+  const rows = [['clients', s.clients], ['proc / block p50·p99', `${s.proc_p50_ms} · ${s.proc_p99_ms} ms`],
+    ['queue wait p50·p99', `${s.queue_p50_ms} · ${s.queue_p99_ms} ms`],
+    ['block arrival→onset sent p50·p99', `${s.onset_out_p50_ms} · ${s.onset_out_p99_ms} ms`],
+    ['beat msg lateness p50·p99', `${s.beat_late_p50_ms} · ${s.beat_late_p99_ms} ms`],
+    ['capture max gap', `${s.capture_max_gap_ms} ms`], ['PortAudio input latency', `${s.input_latency_ms} ms`],
+    ['WS RTT (best)', `${(bestRtt*1000).toFixed(2)} ms`], ['session', s.session || '-'],
+    ['teacher', s.teacher ? (s.teacher.err || `${s.teacher.ready ? 'ready' : 'loading'} · ${s.teacher.run_ms} ms/run · ${s.teacher.results} windows`) : 'off'],
+    ['neural beat activation', s.nn ? (s.nn.err || (s.nn.ready ? 'running' : 'starting')) : 'off'],
+    ['CLAP', s.clap ? (s.clap.err || (s.clap.ready ? `${s.clap.ms} ms` : 'loading')) : 'off']];
+  $('stats').innerHTML = rows.map(([k, v]) => `<b>${k}</b><span>${v}</span>`).join('');
+}
+
+// ------------------------------------------------------------------ controls
+const send = o => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
+document.querySelectorAll('button[data-n]').forEach(b => b.onclick = () => send({type:'nudge', ms: +b.dataset.n}));
+$('tap').onclick = () => send({type:'tap', server_t: toServer(pnow())});
+$('half').onclick = () => send({type:'tempo', factor: 0.5});
+$('dbl').onclick = () => send({type:'tempo', factor: 2});
+$('dhere').onclick = () => send({type:'downbeat', server_t: toServer(pnow())});
+$('resync').onclick = () => send({type:'resync'});
+$('unlock').onclick = () => send({type:'unlock'});
+$('reconnect').onclick = connect;
+function setOffsetUI(v){ $('off').value = v; $('offv').textContent = Math.round(v); }
+$('off').oninput = () => { $('offv').textContent = $('off').value; send({type:'set', offset_ms: +$('off').value, persist:false}); };
+$('offsave').onclick = () => send({type:'set', offset_ms: +$('off').value, persist:true});
+
+let sessionOn = false;
+$('sess').onclick = () => { sessionOn = !sessionOn; send({type:'session', action: sessionOn ? 'start' : 'stop'}); };
+
+// ------------------------------------------------------------------ calibration
+let calMode = null, calTaps = [], calRefBeats = [], calVisualGrid = [], visLag = null, audLag = null, gridTimer = null, actx = null;
+function calStop(){ calMode = null; clearInterval(gridTimer); gridTimer = null; $('calgrid').style.display = 'none'; }
+$('calV').onclick = () => { calStop(); calMode = 'V'; calTaps = []; calVisualGrid = [];
+  const P = 0.6, t0 = pnow() + 1.0; for(let i=0;i<20;i++) calVisualGrid.push(t0 + i*P);
+  $('calinfo').innerHTML = 'Visual test: tap <b>F</b> exactly when the screen flashes (watch the projector if this page is on it).'; };
+$('calA').onclick = () => { calStop(); calMode = 'A'; calTaps = []; calRefBeats = beats.map(b => b.t);
+  $('calinfo').innerHTML = 'Audio test: with music playing, tap <b>F</b> on the beat (listen, don\'t watch).'; };
+$('calC').onclick = () => { calStop(); calMode = 'C'; $('calgrid').style.display = '';
+  actx = actx || new AudioContext(); const P = 0.5; let next = actx.currentTime + 0.2;
+  gridTimer = setInterval(() => { while(next < actx.currentTime + 0.3){ const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = 1500; g.gain.setValueAtTime(0.6, next); g.gain.exponentialRampToValueAtTime(0.001, next + 0.03);
+      o.connect(g).connect(actx.destination); o.start(next); o.stop(next + 0.04);
+      const outLat = (actx.outputLatency || actx.baseLatency || 0);
+      const local = pnow() + (next - actx.currentTime) + outLat + (+$('gshift').value)/1000;
+      pending.push({at: local, m: {calib: true}}); next += P; } }, 50);
+  $('calinfo').innerHTML = 'Click+flash grid: move the slider until the flash and the click feel simultaneous. (The browser\'s reported output latency is already included.)'; };
+$('gshift').oninput = () => $('gshiftv').textContent = $('gshift').value;
+function median(a){ const s = [...a].sort((x,y)=>x-y); return s.length ? s[s.length>>1] : NaN; }
+function calTap(t){
+  if(calMode === 'V'){ const ref = calVisualGrid.reduce((a,c)=>Math.abs(c-t)<Math.abs(a-t)?c:a, 1e9); if(Math.abs(ref-t) < 0.3) calTaps.push(t-ref);
+    if(calTaps.length >= 16){ visLag = median(calTaps)*1000; calMode = null; showCal(); } else $('calinfo').textContent = `visual taps ${calTaps.length}/16`; }
+  else if(calMode === 'A'){ // reference = reactor's raw (offset-free) loopback beat times
+    const refs = calRefBeats.concat(beats.map(b=>b.t)); const ref = refs.reduce((a,c)=>Math.abs(c-t)<Math.abs(a-t)?c:a, 1e9);
+    if(Math.abs(ref-t) < 0.25) calTaps.push(t-ref);
+    if(calTaps.length >= 16){ audLag = median(calTaps)*1000; calMode = null; showCal(); } else $('calinfo').textContent = `music taps ${calTaps.length}/16`; }
+}
+function showCal(){
+  let s = `visual lag: ${visLag===null?'-':visLag.toFixed(0)+' ms'} · audio lag (vs loopback beats): ${audLag===null?'-':audLag.toFixed(0)+' ms'}`;
+  if(visLag !== null && audLag !== null){ const sug = Math.round(visLag - audLag); s += ` → suggested offset <b>${sug} ms</b> <button id="applycal">apply + save</button>`; }
+  $('calinfo').innerHTML = s; const b = $('applycal'); if(b) b.onclick = () => { const v = Math.round(visLag - audLag); setOffsetUI(v); send({type:'set', offset_ms:v, persist:true}); };
+}
+
+// ------------------------------------------------------------------ keys
+document.addEventListener('keydown', e => {
+  if(e.target.tagName === 'INPUT') return;
+  const t = pnow(), k = e.key.toLowerCase();
+  if(k === 'f'){ calTap(t); return; }
+  if(k === 't'){ $('tap').onclick(); return; }
+  if(k === '1'){ $('dhere').onclick(); return; }
+  if(sessionOn){
+    const kinds = {' ':'tap', d:'drop', b:'build', k:'breakdown', l:'lift'};
+    if(kinds[k]){ e.preventDefault(); send({type:'mark', kind: kinds[k], server_t: toServer(t)}); log(`mark ${kinds[k]}`); }
+  }
+});
+
+// ------------------------------------------------------------------ render
+const sp = $('spec'), sc = sp.getContext('2d'), tl = $('tl'), tc = tl.getContext('2d'), phc = $('phase'), pc = phc.getContext('2d');
+function fit(c){ const r = c.getBoundingClientRect(); const w = Math.round(r.width * devicePixelRatio), h = Math.round(c.height_ || (c.height_ = c.height)) * devicePixelRatio; if(c.width !== w){ c.width = w; c.height = h; } }
+function light(id, t0, now){ const a = Math.max(0, 1 - (now - t0) / 0.12); $(id).style.opacity = 0.12 + 0.88 * a; }
+function frame(){
+  const now = pnow();
+  // fire scheduled beats exactly at their local time
+  for(let i = pending.length - 1; i >= 0; i--){ const p = pending[i]; if(now >= p.at){ pending.splice(i, 1);
+      if(p.m.calib){ flashScreen(); continue; } flashes.b = now; if(p.m.downbeat) flashes.d = now; } }
+  if(calMode === 'V'){ for(const g of calVisualGrid){ if(now >= g && now - g < 0.02 && !g._f){ } } visualFlashes(now); }
+  light('lk', flashes.k, now); light('ls', flashes.s, now); light('lh', flashes.h, now); light('lb', flashes.b, now);
+  const m = last;
+  if(m){
+    $('bpm').textContent = m.bpm ? m.bpm.toFixed(1) : '---';
+    $('conf').textContent = `conf ${m.tempo_conf} · downbeat conf ${m.downbeat_conf}`;
+    const dots = $('dots').children; for(let i=0;i<4;i++) dots[i].classList.toggle('on', i === m.bar_beat);
+    $('barinfo').textContent = `beat ${m.beat_count} · bar ${m.bar_count} · bar in phrase ${m.bar_in_phrase % 32 + 1}/32 (${m.bar_in_phrase % 8 + 1}/8)`;
+    const st = $('state'); st.textContent = m.state; st.className = m.state;
+    $('eta').textContent = m.drop_eta ? `drop expected in ${(toLocal(m.drop_eta) - now).toFixed(1)} s` : '';
+    $('m_build').style.width = (m.build*100)+'%'; $('v_build').textContent = m.build.toFixed(2);
+    $('m_energy').style.width = (m.energy*100)+'%'; $('v_energy').textContent = m.energy.toFixed(2);
+    for(const k of METERS){ const v = m[k] || 0; $('m_'+k).style.width = (v*100)+'%'; $('v_'+k).textContent = v.toFixed(2); }
+    // spectrum
+    fit(sp); const W = sp.width, H = sp.height; sc.clearRect(0,0,W,H);
+    if(m.spectrum){ const n = m.spectrum.length, bw = W / n; for(let i=0;i<n;i++){ const v = m.spectrum[i]; sc.fillStyle = `hsl(${200 - i*3},80%,${35+v*30}%)`; sc.fillRect(i*bw+1, H - v*H, bw-2, v*H); } }
+    // phase strip (display-time phase, already latency compensated by the server)
+    fit(phc); const pw = phc.width, ph = phc.height; pc.clearRect(0,0,pw,ph);
+    const lp = m.bar_phase + ((now - (toLocal(m.ts)||now)) * (m.bpm/60) / 4);
+    pc.fillStyle = '#20263a'; pc.fillRect(0,0,pw,ph); pc.fillStyle = '#7cf2c4'; pc.fillRect(0,0,(lp % 1)*pw, ph*0.5);
+    pc.fillStyle = '#ffffff'; pc.fillRect(0,ph*0.5,((m.beat_phase + (now - (toLocal(m.ts)||now))*m.bpm/60) % 1)*pw, ph*0.5);
+  }
+  // timeline
+  fit(tl); const W = tl.width, H = tl.height, span = 6; tc.clearRect(0,0,W,H);
+  const x = t => W - (now - t) / span * W;
+  tc.fillStyle = '#1a1d27'; tc.fillRect(0, H/2, W, 1);
+  for(const o of onsets){ if(now - o.t > span) continue; tc.fillStyle = o.c==='k'?'#ff4d6d':o.c==='s'?'#ffd166':'#4cc9f0'; const y = o.c==='k'?H*0.30:o.c==='s'?H*0.36:H*0.42; tc.fillRect(x(o.t)-1, y, 3, 6); }
+  for(const b of beats){ if(b.t===null || now - b.t > span) continue; tc.fillStyle = b.down ? '#ff3df0' : '#fff'; tc.fillRect(x(b.t)-1, 2, 2, H*0.26); }
+  for(const t of tbeats){ if(t===null || now - t > span) continue; tc.fillStyle = '#9aa'; tc.fillRect(x(t)-1, H*0.55, 2, H*0.4); }
+  for(const t of tdowns){ if(t===null || now - t > span) continue; tc.fillStyle = '#ff3df0'; tc.fillRect(x(t)-1, H*0.55, 3, H*0.4); }
+  requestAnimationFrame(frame);
+}
+let lastVis = 0;
+function visualFlashes(now){ for(const g of calVisualGrid){ if(now >= g && g > lastVis){ lastVis = g; flashScreen(); } } }
+function flashScreen(){ const f = $('flash'); f.style.background = '#fff'; f.style.opacity = 0.9; setTimeout(() => f.style.opacity = 0, 50); }
+connect();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

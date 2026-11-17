@@ -1,0 +1,7 @@
+numpy>=1.26
+scipy>=1.11
+PyAudioWPatch>=0.2.12
+websockets>=13
+soundfile>=0.12
+python-osc>=1.8
+soxr

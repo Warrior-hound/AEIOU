@@ -1,0 +1,35 @@
+{
+ "name": "ECLIPSE",
+ "concept": "A black eclipse disc ringed by a corona of thin neon filaments whose lengths follow the FFT spectrum, flaring outward on each kick and contracting during breakdowns.",
+ "style": "psy",
+ "flavor": {
+  "psy": 1.2,
+  "techno": 0.5,
+  "peak": 0.8
+ },
+ "energy": 0.6,
+ "cost": 2,
+ "orient": false,
+ "aff": [
+  0.6,
+  0.6,
+  0.2,
+  0.5,
+  0.6,
+  0.3,
+  0.5,
+  0.2
+ ],
+ "xf": [
+  0.0,
+  0.6,
+  0.4,
+  0.0,
+  0.0,
+  0.0,
+  0.3
+ ],
+ "fb": 0.2,
+ "zoom": 1.0,
+ "src": "vec3 gen(vec2 p){ float fw = fwidth(p.y) * 1.5; float cal = mix(1., .8, u_calm); float R = (.13 + .02 * u_bass + .035 * u_kick) * cal; float flare = 1. + .8 * u_kick; float r = length(p); vec3 col = vec3(0.); float rim = exp(-abs(r - R) * 160.) * .6; col += pal(.1) * rim * (.5 + u_bass); float mask = smoothstep(R - fw, R + fw, r); for(int i = 0; i < 48; i++){ float fi = float(i); float ang = fi / 48. * TAU; float amp = fftAt(fi / 48. * .5 + .02); float L = (.04 + .22 * amp) * flare * mix(1., .6, u_calm); vec2 d = vec2(cos(ang), sin(ang)); float t = clamp(dot(p, d), R, R + L); float dd = length(p - d * t); float line = 1. - smoothstep(.0012, .0012 + fw, dd); float glow = exp(-dd * 140.); float flick = 1. - u_snare * .5 * step(.75, hash11(fi + floor(u_beatCount))); col += pal(fi / 48. * .6 + u_mtime * .02) * (line * 1.2 + glow * .25) * (.4 + amp * 1.5) * flick; float tipd = length(p - d * (R + L)); col += pal(.5) * exp(-tipd * 400.) * u_hat * amp * .8; } return col * mask; }"
+}

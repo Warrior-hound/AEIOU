@@ -1,0 +1,36 @@
+{
+ "name": "DUNESWAY",
+ "concept": "Neon contour dunes sway like belly-dancing hips on every beat while a half-buried desert sun rises from the horizon and Andean pan-flute pipes hang from the sky pulsing with the spectrum, an outlined twin of the song's sun-baked, sand-and-panpipe Latin pop.",
+ "style": "graphic",
+ "flavor": {
+  "psy": 0.6,
+  "techno": 0.5,
+  "peak": 1.3
+ },
+ "energy": 0.75,
+ "cost": 1,
+ "orient": true,
+ "aff": [
+  0.75,
+  0.6,
+  0.4,
+  0.55,
+  0.7,
+  0.35,
+  0.2,
+  0.6
+ ],
+ "xf": [
+  1,
+  0.15,
+  0.5,
+  0.25,
+  0,
+  0.15,
+  0.3
+ ],
+ "fb": 0.2,
+ "zoom": 1.002,
+ "src": "float dw_h(float k){ return hash11(fract(u_gene * 7.31 + k * .1373) * 917. + k); }\nfloat dw_dune(float x, float fi, float nL, float sway){\n  float xx = x + sway * (.04 + .025 * fi) + u_mtime * .02 * (fi + 1.) + u_seed * 3.;\n  float f = 3.4 + fi * 1.1 + dw_h(10. + fi) * 1.6;\n  float s = sin(xx * f * .5 + fi * 1.7);\n  float c = 1. - sqrt(s * s + .05);\n  float s2 = sin(xx * f * 1.3 + fi * 4.1) * .25;\n  float amp = (.075 + .035 * fi / nL) * (1. + .35 * u_bass + .3 * u_drop) * (1. - .4 * u_calm);\n  float base = -.44 + fi * (.38 / nL);\n  return base + amp * (c * .9 + s2 * .4 + .3 * sin(xx * .7 + fi));\n}\nvec3 gen(vec2 p){\n  float sunMode = floor(dw_h(1.) * 3.);\n  float nL = 3. + floor(dw_h(2.) * 4.);\n  float duneMode = floor(dw_h(3.) * 3.);\n  float motif = floor(dw_h(4.) * 3.);\n  float sunX = (floor(dw_h(5.) * 3.) - 1.) * .6;\n  float fw = length(fwidth(p)) * .9;\n  float tq = floor(u_time * 15.);\n  float band = floor(p.y * 40.);\n  float gl = step(hash21(vec2(band, tq)), u_snare * .12);\n  p.x += gl * (hash11(band + tq) - .5) * .02;\n  float bp = bpulse(5.);\n  float sway = sin(u_beatPos * PI) * (.5 + u_mid) * (1. - .5 * u_calm);\n  vec3 col = vec3(0.);\n  float vis = 1.;\n  for(int i = 0; i < 6; i++){\n    float fi = float(i);\n    if(fi >= nL) break;\n    float y = dw_dune(p.x, fi, nL, sway);\n    float e = .003;\n    float sl = (dw_dune(p.x + e, fi, nL, sway) - dw_dune(p.x - e, fi, nL, sway)) / (2. * e);\n    float d = abs(p.y - y) / sqrt(1. + sl * sl);\n    vec3 c = pal(fi / nL * .7 + .1 * sin(u_mtime * .2));\n    float th = .0018 + .003 * u_kick * (1. - fi / nL) + .0015 * bp;\n    float ln;\n    if(duneMode < .5){\n      ln = (1. - smoothstep(th, th + fw, d)) * 1.2 + exp(-d * 120.) * .3;\n    } else if(duneMode < 1.5){\n      float k = 55. + fi * 10.;\n      float cx = (p.x + sway * .04) * k + u_mtime * .5 * (fi + 1.);\n      float dx = (fract(cx) - .5) / k;\n      float dd = length(vec2(dx, d));\n      float rr = .0032 + .002 * u_hat * step(.5, hash11(floor(cx) + tq)) + .0015 * u_kick;\n      ln = (1. - smoothstep(rr, rr + fw, dd)) * 1.3 + exp(-d * 150.) * .15;\n    } else {\n      ln = (1. - smoothstep(th, th + fw, d)) * 1.1 + exp(-d * 120.) * .25;\n      float below = y - p.y;\n      ln += smoothstep(0., fw, below) * exp(-below * 18.) * .22 * (.6 + .6 * bp);\n    }\n    col += c * ln * vis * (1. - .45 * fi / nL);\n    vis *= smoothstep(-fw, fw, p.y - y);\n  }\n  vec2 sc = vec2(sunX, -.1 + .08 * u_build + .05 * u_drop);\n  vec2 sp = p - sc;\n  sp.x += sin(p.y * 70. + u_mtime * 4.) * .002 * (.3 + u_high);\n  float R = .2 + .035 * u_bass + .03 * bp + .05 * u_drop;\n  float r = length(sp);\n  float disc = 1. - smoothstep(R - fw, R + fw, r);\n  float dr = abs(r - R);\n  vec3 sun = pal(.15) * ((1. - smoothstep(.002, .002 + fw, dr)) * 1.2 + exp(-dr * 90.) * .3);\n  if(sunMode < .5){\n    float v = sp.y / R;\n    float z = v * 7. - u_mtime * .6;\n    float fz = abs(fract(z) - .5);\n    float fwz = fwidth(z);\n    float gap = clamp(.1 + .35 * (.3 - v), 0., .8);\n    float st = smoothstep(gap * .5 - fwz, gap * .5 + fwz, fz);\n    sun += mix(pal(.05), pal(.35), v * .5 + .5) * disc * st * (.45 + .35 * bp + .4 * u_drop);\n  } else if(sunMode < 1.5){\n    float q = r / R * 6. - u_beatPos;\n    float dq = abs(fract(q) - .5) * R / 6.;\n    float ln = 1. - smoothstep(.0015, .0015 + fw, dq);\n    sun += pal(.3 + .1 * floor(q) / 6.) * ln * disc * (.7 + .5 * bp) + pal(.05) * disc * .08;\n  } else {\n    float a = atan(sp.y, sp.x);\n    float N = 28.;\n    float ca = a / TAU * N + u_mtime * .05;\n    float id = floor(ca);\n    float da = abs(fract(ca) - .5) / N * TAU * r;\n    float hh = hash11(mod(id, N) + floor(u_beatCount) * 1.7);\n    float len = R * (1.35 + .45 * hh + .6 * u_kick + .5 * u_drop);\n    float wd = .0018 + .002 * u_kick;\n    float ray = (1. - smoothstep(wd, wd + fw, da)) * smoothstep(R * 1.12 - fw, R * 1.12 + fw, r) * (1. - smoothstep(len - fw, len + fw, r));\n    sun += pal(.2 + .3 * hh) * ray * (.9 + .5 * bp) + pal(.05) * disc * .3;\n  }\n  col += sun * vis;\n  vec2 gc = p * 28.;\n  vec2 gi = floor(gc);\n  float sh = hash21(gi + floor(u_gene * 50.));\n  if(sh < .08){\n    vec2 pos = hash22(gi) * .8 + .1;\n    float dd = length(fract(gc) - pos) / 28.;\n    float tw = step(.5, hash21(gi + tq)) * u_hat;\n    col += pal(.6) * (1. - smoothstep(.0015, .0015 + fw, dd)) * (.25 + tw) * vis * smoothstep(-.1, .15, p.y);\n  }\n  if(motif != 1.){\n    float pw = .065;\n    float lx = abs(p.x) - (u_aspect * .5 - .6);\n    float idx = floor(lx / pw);\n    if(lx > 0. && idx < 8.){\n      float fx = (fract(lx / pw) - .5) * pw;\n      float fv = fftAt(.04 + idx * .08);\n      float L = .14 + idx * .034 + fv * .06 + .02 * bp;\n      float top = motif > 1.5 ? .4 : .47;\n      vec2 q = vec2(fx, p.y - (top - L * .5));\n      vec2 b = vec2(.022, L * .5);\n      vec2 dq = abs(q) - b + .012;\n      float sd = length(max(dq, 0.)) + min(max(dq.x, dq.y), 0.) - .012;\n      float ad = abs(sd);\n      col += pal(.5 + idx * .04) * ((1. - smoothstep(.0016, .0016 + fw, ad)) * (.7 + 1.2 * fv) + exp(-ad * 100.) * .2 * fv) * vis;\n    }\n  }\n  if(motif > .5){\n    float off = sway * .1 + hash11(floor(u_beatCount)) * u_snare * .5;\n    for(int j = 0; j < 2; j++){\n      float fj = float(j);\n      float zy = .43 + fj * .025 + .02 * (abs(fract(p.x * 5. + off + fj * .5) - .5) * 4. - 1.) * (1. - 2. * fj);\n      float d = abs(p.y - zy) / sqrt(1.16);\n      col += pal(.4 + fj * .2) * ((1. - smoothstep(.0015, .0015 + fw, d)) * (.7 + .6 * bp) + exp(-d * 120.) * .15);\n    }\n  }\n  col += pal(.1) * u_drop * bp * .04;\n  return col;\n}",
+ "song": "Shakira - Whenever, Wherever"
+}

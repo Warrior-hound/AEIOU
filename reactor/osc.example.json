@@ -1,0 +1,39 @@
+{
+ "host": "127.0.0.1",
+ "port": 9000,
+ "offset_ms": 0.0,
+ "beat": {
+  "enabled": true,
+  "address": "/tempo/tap",
+  "value": 1.0,
+  "mode": "tap"
+ },
+ "bpm": {
+  "enabled": false,
+  "address": "/tempo/bpm",
+  "bpm_min": 20.0,
+  "bpm_max": 999.0
+ },
+ "drop": {
+  "enabled": true,
+  "address": "/sequences/playnext",
+  "value": 1.0
+ },
+ "kick": {
+  "enabled": true,
+  "address": "/sequences/edited/groups/1/opacity/value",
+  "pulse": 1.0,
+  "rest": 0.0,
+  "decay_ms": 120
+ },
+ "bass": {
+  "enabled": false,
+  "address": "/master/opacity/value",
+  "rate_hz": 30
+ },
+ "breakdown": {
+  "enabled": false,
+  "address": "/autopilot/toggle",
+  "value": 1.0
+ }
+}

@@ -1,0 +1,1371 @@
+{"type": "session_start", "ts": 358149.9713496, "wall": 1794889105.4164073, "device": "Headphones (AirPods Pro - Find My) [Loopback]", "offset_ms": 0.0, "sr": 48000, "teacher": true}
+{"type": "frame10", "ts": 358150.0464967, "bpm": 0.0, "state": "intro", "build": 0.0, "energy": 0.979, "conf": 0.0, "beat_phase": 0.0}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358145.8561701333, "sections": [], "bpm": 142.85714284288792, "run_ms": 80.8, "device": "cuda", "ts": 358150.0864}
+{"type": "frame10", "ts": 358150.1447372, "bpm": 0.0, "state": "intro", "build": 0.0, "energy": 0.968, "conf": 0.0, "beat_phase": 0.0}
+{"type": "kick", "ts": 358150.1966, "t": 358150.1868, "strength": 0.619, "lat_ms": 9.8}
+{"type": "frame10", "ts": 358150.2449431, "bpm": 0.0, "state": "intro", "build": 0.0, "energy": 0.959, "conf": 0.0, "beat_phase": 0.0}
+{"type": "frame10", "ts": 358150.3435783, "bpm": 0.0, "state": "intro", "build": 0.0, "energy": 0.955, "conf": 0.0, "beat_phase": 0.0}
+{"type": "kick", "ts": 358150.4258, "t": 358150.4164, "strength": 0.674, "lat_ms": 9.4}
+{"type": "frame10", "ts": 358150.4447707, "bpm": 139.14, "state": "intro", "build": 0.0, "energy": 0.964, "conf": 0.237, "beat_phase": 0.624}
+{"type": "frame10", "ts": 358150.5441788, "bpm": 139.14, "state": "intro", "build": 0.0, "energy": 1.0, "conf": 0.237, "beat_phase": 0.855}
+{"type": "phrase", "t": 358150.5497, "t_beat": 358150.6067, "bars": 32, "bar": 0, "ts": 358150.5563, "at": 358150.6067}
+{"type": "beat_commit", "ts": 358150.5563324, "index": 0, "t_beat": 358150.6067, "at": 358150.6067, "bar_beat": 0, "downbeat": true, "bar": 0, "bpm": 139.14, "conf": 0.444, "kick_expected": false, "bar_in_phrase": 0}
+{"type": "frame10", "ts": 358150.6449698, "bpm": 139.12, "state": "intro", "build": 0.0, "energy": 0.994, "conf": 0.441, "beat_phase": 0.088}
+{"energy": 0.99, "intensity": 0.879, "brightness": 0.867, "roughness": 0.0, "density": 0.583, "melodic": 0.0, "harmonic_ratio": 0.63, "acid": 0.619, "mood": "major", "mood_conf": 0.26, "key": "C#", "tempo_class": "psy-fast", "bpm": 139.1, "flavor": "other", "flavor_conf": 0.0, "onset_rate": 0.0, "state": "intro", "novelty": 0.0, "type": "descriptors", "ts": 358150.6852}
+{"type": "frame10", "ts": 358150.7436348, "bpm": 139.12, "state": "intro", "build": 0.0, "energy": 0.981, "conf": 0.605, "beat_phase": 0.317}
+{"type": "frame10", "ts": 358150.8443567, "bpm": 139.12, "state": "intro", "build": 0.0, "energy": 0.966, "conf": 0.609, "beat_phase": 0.551}
+{"type": "kick", "ts": 358150.8556, "t": 358150.8511, "strength": 0.881, "lat_ms": 4.6}
+{"type": "frame10", "ts": 358150.9446702, "bpm": 139.12, "state": "intro", "build": 0.0, "energy": 1.0, "conf": 0.008, "beat_phase": 0.783}
+{"type": "beat_commit", "ts": 358150.9876173, "index": 1, "t_beat": 358151.0382, "at": 358151.0382, "bar_beat": 1, "downbeat": false, "bar": 0, "bpm": 139.12, "conf": 0.0, "kick_expected": false}
+{"type": "frame10", "ts": 358151.0458909, "bpm": 139.12, "state": "intro", "build": 0.0, "energy": 0.993, "conf": 0.0, "beat_phase": 0.018}
+{"type": "frame10", "ts": 358151.1450735, "bpm": 139.12, "state": "intro", "build": 0.0, "energy": 0.98, "conf": 0.0, "beat_phase": 0.248}
+{"type": "frame10", "ts": 358151.2459684, "bpm": 139.09, "state": "intro", "build": 0.0, "energy": 0.964, "conf": 0.0, "beat_phase": 0.482}
+{"type": "kick", "ts": 358151.2844, "t": 358151.2751, "strength": 0.525, "lat_ms": 9.3}
+{"type": "frame10", "ts": 358151.3439914, "bpm": 139.09, "state": "intro", "build": 0.0, "energy": 0.955, "conf": 0.0, "beat_phase": 0.709}
+{"type": "beat_commit", "ts": 358151.4252963, "index": 2, "t_beat": 358151.4695, "at": 358151.4695, "bar_beat": 2, "downbeat": false, "bar": 0, "bpm": 139.05, "conf": 0.0, "kick_expected": false}
+{"type": "frame10", "ts": 358151.4454878, "bpm": 139.05, "state": "intro", "build": 0.0, "energy": 0.941, "conf": 0.0, "beat_phase": 0.944}
+{"type": "frame10", "ts": 358151.5446499, "bpm": 139.05, "state": "intro", "build": 0.0, "energy": 0.925, "conf": 0.0, "beat_phase": 0.174}
+{"type": "frame10", "ts": 358151.6443772, "bpm": 139.02, "state": "intro", "build": 0.0, "energy": 0.907, "conf": 0.0, "beat_phase": 0.405}
+{"energy": 0.899, "intensity": 0.45, "brightness": 0.893, "roughness": 1.0, "density": 0.967, "melodic": 0.0, "harmonic_ratio": 0.618, "acid": 0.091, "mood": "major", "mood_conf": 0.18, "key": "C#", "tempo_class": "psy-fast", "bpm": 139.0, "flavor": "other", "flavor_conf": 0.84, "onset_rate": 2.0, "state": "intro", "novelty": 0.0, "type": "descriptors", "ts": 358151.6944}
+{"type": "frame10", "ts": 358151.7476107, "bpm": 139.0, "state": "intro", "build": 0.0, "energy": 0.89, "conf": 0.0, "beat_phase": 0.645}
+{"type": "frame10", "ts": 358151.8443257, "bpm": 139.0, "state": "intro", "build": 0.0, "energy": 0.872, "conf": 0.0, "beat_phase": 0.869}
+{"type": "beat_commit", "ts": 358151.856499, "index": 3, "t_beat": 358151.901, "at": 358151.901, "bar_beat": 2, "downbeat": false, "bar": 0, "bpm": 139.0, "conf": 0.0, "kick_expected": false}
+{"type": "state", "t": 358151.8509, "state": "silence", "ts": 358151.8594}
+{"type": "silence", "t": 358151.8509, "ts": 358151.8594}
+{"type": "frame10", "ts": 358151.945534, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.103}
+{"type": "frame10", "ts": 358152.0456116, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.335}
+{"type": "frame10", "ts": 358152.1460517, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.568}
+{"type": "frame10", "ts": 358152.2452076, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.797}
+{"type": "frame10", "ts": 358152.3457899, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.031}
+{"type": "frame10", "ts": 358152.4455291, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.262}
+{"type": "frame10", "ts": 358152.5441022, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.49}
+{"type": "frame10", "ts": 358152.6452336, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.724}
+{"silence": true, "type": "descriptors", "ts": 358152.6962}
+{"type": "frame10", "ts": 358152.7434755, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.952}
+{"type": "frame10", "ts": 358152.8436497, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.184}
+{"type": "frame10", "ts": 358152.9438028, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.416}
+{"type": "frame10", "ts": 358153.0454037, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.651}
+{"type": "teacher", "beats": [358147.3470083, 358147.80700830003, 358148.2270083, 358148.64700830006], "downbeats": [358147.80700830003, 358148.64700830006], "until": 358148.8643416334, "sections": [], "bpm": 136.36363636291478, "run_ms": 52.5, "device": "cuda", "ts": 358153.0709}
+{"type": "frame10", "ts": 358153.1445334, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.881}
+{"type": "frame10", "ts": 358153.2443155, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.112}
+{"type": "frame10", "ts": 358153.3453031, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.346}
+{"type": "frame10", "ts": 358153.4445182, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.576}
+{"type": "frame10", "ts": 358153.5446416, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.808}
+{"type": "frame10", "ts": 358153.6439919, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.038}
+{"silence": true, "type": "descriptors", "ts": 358153.6971}
+{"type": "frame10", "ts": 358153.7448738, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.272}
+{"type": "frame10", "ts": 358153.8447745, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.503}
+{"type": "frame10", "ts": 358153.9435466, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.732}
+{"type": "frame10", "ts": 358154.0436536, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.964}
+{"type": "frame10", "ts": 358154.1439594, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.196}
+{"type": "frame10", "ts": 358154.2452812, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.431}
+{"type": "frame10", "ts": 358154.3453502, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.663}
+{"type": "frame10", "ts": 358154.4444035, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.892}
+{"type": "frame10", "ts": 358154.5448294, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.125}
+{"type": "frame10", "ts": 358154.6437749, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.354}
+{"silence": true, "type": "descriptors", "ts": 358154.6981}
+{"type": "frame10", "ts": 358154.7444388, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.587}
+{"type": "frame10", "ts": 358154.8449519, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.82}
+{"type": "frame10", "ts": 358154.9449458, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.052}
+{"type": "frame10", "ts": 358155.0441485, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.282}
+{"type": "frame10", "ts": 358155.1435869, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.512}
+{"type": "frame10", "ts": 358155.2449243, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.747}
+{"type": "frame10", "ts": 358155.3438329, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.976}
+{"type": "frame10", "ts": 358155.4443843, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.209}
+{"type": "frame10", "ts": 358155.5451656, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.442}
+{"type": "frame10", "ts": 358155.6452051, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.674}
+{"silence": true, "type": "descriptors", "ts": 358155.6986}
+{"type": "frame10", "ts": 358155.7458352, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.907}
+{"type": "frame10", "ts": 358155.8450496, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.137}
+{"type": "frame10", "ts": 358155.9445575, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.368}
+{"type": "frame10", "ts": 358156.0433904, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.597}
+{"type": "teacher", "beats": [358149.0922364333, 358149.51223643334, 358149.95223643334, 358150.39223643334, 358150.83223643334, 358151.2522364333], "downbeats": [358149.51223643334, 358151.2522364333], "until": 358151.8722364333, "sections": [], "bpm": 136.36363636291478, "run_ms": 55.4, "device": "cuda", "ts": 358156.0542}
+{"type": "frame10", "ts": 358156.145171, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.832}
+{"type": "frame10", "ts": 358156.2455319, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.065}
+{"type": "frame10", "ts": 358156.3435795, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.292}
+{"type": "frame10", "ts": 358156.4447652, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.526}
+{"type": "frame10", "ts": 358156.5446892, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.758}
+{"type": "frame10", "ts": 358156.6443572, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.989}
+{"silence": true, "type": "descriptors", "ts": 358156.6991}
+{"type": "frame10", "ts": 358156.7448354, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.222}
+{"type": "frame10", "ts": 358156.8435018, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.45}
+{"type": "frame10", "ts": 358156.9446858, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.685}
+{"type": "frame10", "ts": 358157.0448283, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.917}
+{"type": "frame10", "ts": 358157.144217, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.147}
+{"type": "frame10", "ts": 358157.2433923, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.377}
+{"type": "frame10", "ts": 358157.3437959, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.609}
+{"type": "frame10", "ts": 358157.4435753, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.84}
+{"type": "frame10", "ts": 358157.5449171, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.075}
+{"type": "frame10", "ts": 358157.643344, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.303}
+{"silence": true, "type": "descriptors", "ts": 358157.6998}
+{"type": "frame10", "ts": 358157.744765, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.538}
+{"type": "frame10", "ts": 358157.8445668, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.769}
+{"type": "frame10", "ts": 358157.9443693, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.001}
+{"type": "frame10", "ts": 358158.044607, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.233}
+{"type": "frame10", "ts": 358158.1437376, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.462}
+{"type": "frame10", "ts": 358158.2444713, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.696}
+{"type": "frame10", "ts": 358158.3438885, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.926}
+{"type": "frame10", "ts": 358158.4437809, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.158}
+{"type": "frame10", "ts": 358158.5446047, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.391}
+{"type": "frame10", "ts": 358158.6441336, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.622}
+{"silence": true, "type": "descriptors", "ts": 358158.7004}
+{"type": "frame10", "ts": 358158.7444388, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.854}
+{"type": "frame10", "ts": 358158.8437113, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.084}
+{"type": "frame10", "ts": 358158.9436153, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.315}
+{"type": "frame10", "ts": 358159.0455849, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.552}
+{"type": "frame10", "ts": 358159.1455197, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.783}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358154.8800851333, "sections": [], "bpm": 136.36363637193458, "run_ms": 166.0, "device": "cuda", "ts": 358159.1648}
+{"type": "frame10", "ts": 358159.2443203, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.012}
+{"type": "frame10", "ts": 358159.3443319, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.244}
+{"type": "frame10", "ts": 358159.4444066, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.476}
+{"type": "frame10", "ts": 358159.5442184, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.707}
+{"type": "frame10", "ts": 358159.6442929, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.939}
+{"silence": true, "type": "descriptors", "ts": 358159.7009}
+{"type": "frame10", "ts": 358159.7434557, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.168}
+{"type": "frame10", "ts": 358159.8442775, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.402}
+{"type": "frame10", "ts": 358159.9442478, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.634}
+{"type": "frame10", "ts": 358160.0448463, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.867}
+{"type": "frame10", "ts": 358160.1435689, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.095}
+{"type": "frame10", "ts": 358160.2449384, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.33}
+{"type": "frame10", "ts": 358160.345226, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.563}
+{"type": "frame10", "ts": 358160.4451458, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.794}
+{"type": "frame10", "ts": 358160.5438285, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.023}
+{"type": "frame10", "ts": 358160.6442956, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.255}
+{"silence": true, "type": "descriptors", "ts": 358160.7011}
+{"type": "frame10", "ts": 358160.7453374, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.489}
+{"type": "frame10", "ts": 358160.8450132, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.72}
+{"type": "frame10", "ts": 358160.9439327, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.95}
+{"type": "frame10", "ts": 358161.0439318, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.181}
+{"type": "frame10", "ts": 358161.1443253, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.414}
+{"type": "frame10", "ts": 358161.2444021, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.646}
+{"type": "frame10", "ts": 358161.3453471, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.879}
+{"type": "frame10", "ts": 358161.4446412, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.109}
+{"type": "frame10", "ts": 358161.543463, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.338}
+{"type": "frame10", "ts": 358161.6439472, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.571}
+{"silence": true, "type": "descriptors", "ts": 358161.7019}
+{"type": "frame10", "ts": 358161.7440027, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.803}
+{"type": "frame10", "ts": 358161.8450034, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.037}
+{"type": "frame10", "ts": 358161.9451158, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.269}
+{"type": "frame10", "ts": 358162.043748, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.497}
+{"type": "frame10", "ts": 358162.1442192, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.73}
+{"type": "frame10", "ts": 358162.244959, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.964}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358157.88800483337, "sections": [], "bpm": 136.36363636291478, "run_ms": 263.3, "device": "cuda", "ts": 358162.2713}
+{"type": "frame10", "ts": 358162.3448946, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.195}
+{"type": "frame10", "ts": 358162.4436214, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.424}
+{"type": "frame10", "ts": 358162.5440168, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.656}
+{"type": "frame10", "ts": 358162.6454241, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.891}
+{"silence": true, "type": "descriptors", "ts": 358162.7022}
+{"type": "frame10", "ts": 358162.7452654, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.123}
+{"type": "frame10", "ts": 358162.8451078, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.354}
+{"type": "frame10", "ts": 358162.9440453, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.583}
+{"type": "frame10", "ts": 358163.0443896, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.816}
+{"type": "frame10", "ts": 358163.1453319, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.049}
+{"type": "frame10", "ts": 358163.2441232, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.278}
+{"type": "frame10", "ts": 358163.3437836, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.509}
+{"type": "frame10", "ts": 358163.4443594, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.742}
+{"type": "frame10", "ts": 358163.5449417, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.975}
+{"type": "frame10", "ts": 358163.6443059, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.205}
+{"silence": true, "type": "descriptors", "ts": 358163.7027}
+{"type": "frame10", "ts": 358163.7470284, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.443}
+{"type": "frame10", "ts": 358163.8447611, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.67}
+{"type": "frame10", "ts": 358163.9448536, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.902}
+{"type": "frame10", "ts": 358164.043426, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.13}
+{"type": "frame10", "ts": 358164.1446722, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.365}
+{"type": "frame10", "ts": 358164.2445762, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.596}
+{"type": "frame10", "ts": 358164.3440655, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.826}
+{"type": "frame10", "ts": 358164.4433358, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.056}
+{"type": "frame10", "ts": 358164.5438247, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.289}
+{"type": "frame10", "ts": 358164.6457347, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.525}
+{"silence": true, "type": "descriptors", "ts": 358164.7035}
+{"type": "frame10", "ts": 358164.7454457, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.756}
+{"type": "frame10", "ts": 358164.84429, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.985}
+{"type": "frame10", "ts": 358164.9438865, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.216}
+{"type": "frame10", "ts": 358165.0455058, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.451}
+{"type": "frame10", "ts": 358165.1459426, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.684}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358160.8960763333, "sections": [], "bpm": 136.36363636291478, "run_ms": 150.2, "device": "cuda", "ts": 358165.1584}
+{"type": "frame10", "ts": 358165.2446214, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.913}
+{"type": "frame10", "ts": 358165.3446375, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.144}
+{"type": "frame10", "ts": 358165.4436353, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.374}
+{"type": "frame10", "ts": 358165.5434776, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.605}
+{"type": "frame10", "ts": 358165.6443045, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.839}
+{"silence": true, "type": "descriptors", "ts": 358165.7045}
+{"type": "frame10", "ts": 358165.7454896, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.073}
+{"type": "frame10", "ts": 358165.8434749, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.3}
+{"type": "frame10", "ts": 358165.9444947, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.534}
+{"type": "frame10", "ts": 358166.0441076, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.765}
+{"type": "frame10", "ts": 358166.1437209, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.996}
+{"type": "frame10", "ts": 358166.2446899, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.23}
+{"type": "frame10", "ts": 358166.344388, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.461}
+{"type": "frame10", "ts": 358166.4454781, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.695}
+{"type": "frame10", "ts": 358166.5446839, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.925}
+{"type": "frame10", "ts": 358166.6452028, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.157}
+{"silence": true, "type": "descriptors", "ts": 358166.7058}
+{"type": "frame10", "ts": 358166.7438244, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.386}
+{"type": "frame10", "ts": 358166.8444973, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.619}
+{"type": "frame10", "ts": 358166.9438513, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.849}
+{"type": "frame10", "ts": 358167.0448755, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.083}
+{"type": "frame10", "ts": 358167.143851, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.313}
+{"type": "frame10", "ts": 358167.2446358, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.546}
+{"type": "frame10", "ts": 358167.3444413, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.777}
+{"type": "frame10", "ts": 358167.4436775, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.007}
+{"type": "frame10", "ts": 358167.5439866, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.24}
+{"type": "frame10", "ts": 358167.6440865, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.472}
+{"silence": true, "type": "descriptors", "ts": 358167.7067}
+{"type": "frame10", "ts": 358167.7436311, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.702}
+{"type": "frame10", "ts": 358167.8435727, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.934}
+{"type": "frame10", "ts": 358167.9442997, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.167}
+{"type": "frame10", "ts": 358168.0454314, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.401}
+{"type": "frame10", "ts": 358168.1448514, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.632}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358163.90413983335, "sections": [], "bpm": 136.36363636291478, "run_ms": 55.9, "device": "cuda", "ts": 358168.1931}
+{"type": "frame10", "ts": 358168.2462758, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.867}
+{"type": "frame10", "ts": 358168.3447444, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.095}
+{"type": "frame10", "ts": 358168.4444453, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.326}
+{"type": "frame10", "ts": 358168.5457659, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.56}
+{"type": "frame10", "ts": 358168.6443585, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.789}
+{"silence": true, "type": "descriptors", "ts": 358168.7072}
+{"type": "frame10", "ts": 358168.7445119, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.021}
+{"type": "frame10", "ts": 358168.8437481, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.251}
+{"type": "frame10", "ts": 358168.9439099, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.483}
+{"type": "frame10", "ts": 358169.0444588, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.716}
+{"type": "frame10", "ts": 358169.143261, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.945}
+{"type": "frame10", "ts": 358169.243981, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.178}
+{"type": "frame10", "ts": 358169.3447901, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.411}
+{"type": "frame10", "ts": 358169.4445739, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.643}
+{"type": "frame10", "ts": 358169.5444902, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.874}
+{"type": "frame10", "ts": 358169.643863, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.104}
+{"silence": true, "type": "descriptors", "ts": 358169.7074}
+{"type": "frame10", "ts": 358169.7442929, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.337}
+{"type": "frame10", "ts": 358169.8457014, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.572}
+{"type": "frame10", "ts": 358169.9442768, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.8}
+{"type": "frame10", "ts": 358170.0439932, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.031}
+{"type": "frame10", "ts": 358170.1445766, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.264}
+{"type": "frame10", "ts": 358170.2446174, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.496}
+{"type": "frame10", "ts": 358170.3441459, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.727}
+{"type": "frame10", "ts": 358170.4445922, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.959}
+{"type": "frame10", "ts": 358170.5445514, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.191}
+{"type": "frame10", "ts": 358170.6454535, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.425}
+{"silence": true, "type": "descriptors", "ts": 358170.7078}
+{"type": "frame10", "ts": 358170.7451634, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.656}
+{"type": "frame10", "ts": 358170.8436089, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.884}
+{"type": "frame10", "ts": 358170.9455036, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.12}
+{"type": "frame10", "ts": 358171.0442956, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.349}
+{"type": "frame10", "ts": 358171.1434524, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.578}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358166.9120916333, "sections": [], "bpm": 136.36363636291478, "run_ms": 76.7, "device": "cuda", "ts": 358171.2313}
+{"type": "frame10", "ts": 358171.2438754, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.811}
+{"type": "frame10", "ts": 358171.3445658, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.044}
+{"type": "frame10", "ts": 358171.4436681, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.274}
+{"type": "frame10", "ts": 358171.5440321, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.506}
+{"type": "frame10", "ts": 358171.6439985, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.738}
+{"silence": true, "type": "descriptors", "ts": 358171.7079}
+{"type": "frame10", "ts": 358171.7447097, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.971}
+{"type": "frame10", "ts": 358171.8436043, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.2}
+{"type": "frame10", "ts": 358171.9434272, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.432}
+{"type": "frame10", "ts": 358172.044152, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.665}
+{"type": "frame10", "ts": 358172.1444325, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.897}
+{"type": "frame10", "ts": 358172.2453726, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.131}
+{"type": "frame10", "ts": 358172.3441468, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.36}
+{"type": "frame10", "ts": 358172.4434351, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.59}
+{"type": "frame10", "ts": 358172.5453831, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.826}
+{"type": "frame10", "ts": 358172.643565, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.054}
+{"silence": true, "type": "descriptors", "ts": 358172.7086}
+{"type": "frame10", "ts": 358172.7433651, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.285}
+{"type": "frame10", "ts": 358172.8435798, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.517}
+{"type": "frame10", "ts": 358172.9462087, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.755}
+{"type": "frame10", "ts": 358173.0453653, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.984}
+{"type": "frame10", "ts": 358173.1449686, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.215}
+{"type": "frame10", "ts": 358173.244685, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.446}
+{"type": "frame10", "ts": 358173.344334, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.677}
+{"type": "frame10", "ts": 358173.4453065, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.911}
+{"type": "frame10", "ts": 358173.5431804, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.138}
+{"type": "frame10", "ts": 358173.6460069, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.376}
+{"silence": true, "type": "descriptors", "ts": 358173.7089}
+{"type": "frame10", "ts": 358173.7446936, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.605}
+{"type": "frame10", "ts": 358173.8438677, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.834}
+{"type": "frame10", "ts": 358173.9451628, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.069}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358169.9201424334, "sections": [], "bpm": null, "run_ms": 30.9, "device": "cuda", "ts": 358174.0315}
+{"type": "frame10", "ts": 358174.044247, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.299}
+{"type": "frame10", "ts": 358174.1441331, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.53}
+{"type": "frame10", "ts": 358174.2443853, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.762}
+{"type": "frame10", "ts": 358174.3442703, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.994}
+{"type": "frame10", "ts": 358174.4440822, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.225}
+{"type": "frame10", "ts": 358174.5445185, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.458}
+{"type": "frame10", "ts": 358174.6453487, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.691}
+{"silence": true, "type": "descriptors", "ts": 358174.7094}
+{"type": "frame10", "ts": 358174.7439246, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.919}
+{"type": "frame10", "ts": 358174.8432022, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.149}
+{"type": "frame10", "ts": 358174.943463, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.382}
+{"type": "frame10", "ts": 358175.0450975, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.617}
+{"type": "frame10", "ts": 358175.1444928, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.847}
+{"type": "frame10", "ts": 358175.2447722, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.08}
+{"type": "frame10", "ts": 358175.3443092, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.31}
+{"type": "frame10", "ts": 358175.4446784, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.543}
+{"type": "frame10", "ts": 358175.5439729, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.773}
+{"type": "frame10", "ts": 358175.6443053, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.005}
+{"silence": true, "type": "descriptors", "ts": 358175.71}
+{"type": "frame10", "ts": 358175.7459452, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.241}
+{"type": "frame10", "ts": 358175.8445645, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.469}
+{"type": "frame10", "ts": 358175.9443367, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.7}
+{"type": "frame10", "ts": 358176.0446345, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.933}
+{"type": "frame10", "ts": 358176.1445075, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.164}
+{"type": "frame10", "ts": 358176.2444267, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.396}
+{"type": "frame10", "ts": 358176.3435676, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.625}
+{"type": "frame10", "ts": 358176.4439718, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.858}
+{"type": "frame10", "ts": 358176.5445607, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.091}
+{"type": "frame10", "ts": 358176.6446507, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.323}
+{"silence": true, "type": "descriptors", "ts": 358176.7107}
+{"type": "frame10", "ts": 358176.7440995, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.553}
+{"type": "frame10", "ts": 358176.8442888, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.785}
+{"type": "frame10", "ts": 358176.9437274, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.016}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358172.9279837333, "sections": [], "bpm": null, "run_ms": 32.8, "device": "cuda", "ts": 358177.0323}
+{"type": "frame10", "ts": 358177.0456141, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.252}
+{"type": "frame10", "ts": 358177.1449759, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.482}
+{"type": "frame10", "ts": 358177.2439179, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.711}
+{"type": "frame10", "ts": 358177.3433087, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.941}
+{"type": "frame10", "ts": 358177.444545, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.176}
+{"type": "frame10", "ts": 358177.5451747, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.409}
+{"type": "frame10", "ts": 358177.6449369, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.64}
+{"silence": true, "type": "descriptors", "ts": 358177.7109}
+{"type": "frame10", "ts": 358177.7448631, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.872}
+{"type": "frame10", "ts": 358177.844399, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.102}
+{"type": "frame10", "ts": 358177.9434546, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.332}
+{"type": "frame10", "ts": 358178.0450798, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.567}
+{"type": "frame10", "ts": 358178.1453893, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.8}
+{"type": "frame10", "ts": 358178.244217, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.028}
+{"type": "frame10", "ts": 358178.344178, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.26}
+{"type": "frame10", "ts": 358178.4439275, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.491}
+{"type": "frame10", "ts": 358178.5442526, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.724}
+{"type": "frame10", "ts": 358178.6444671, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.956}
+{"silence": true, "type": "descriptors", "ts": 358178.7114}
+{"type": "frame10", "ts": 358178.7449318, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.188}
+{"type": "frame10", "ts": 358178.8444551, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.419}
+{"type": "frame10", "ts": 358178.9445879, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.651}
+{"type": "frame10", "ts": 358179.0433734, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.88}
+{"type": "frame10", "ts": 358179.1449403, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.115}
+{"type": "frame10", "ts": 358179.2441538, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.345}
+{"type": "frame10", "ts": 358179.3444043, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.577}
+{"type": "frame10", "ts": 358179.4443973, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.809}
+{"type": "frame10", "ts": 358179.5440937, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.04}
+{"type": "frame10", "ts": 358179.643279, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.27}
+{"silence": true, "type": "descriptors", "ts": 358179.7118}
+{"type": "frame10", "ts": 358179.7444487, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.504}
+{"type": "frame10", "ts": 358179.8434947, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.733}
+{"type": "frame10", "ts": 358179.943882, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.966}
+{"type": "frame10", "ts": 358180.0441455, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.198}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358175.93607723335, "sections": [], "bpm": null, "run_ms": 135.6, "device": "cuda", "ts": 358180.1338}
+{"type": "frame10", "ts": 358180.1444117, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.431}
+{"type": "frame10", "ts": 358180.2435258, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.66}
+{"type": "frame10", "ts": 358180.3443308, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.894}
+{"type": "frame10", "ts": 358180.4434142, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.123}
+{"type": "frame10", "ts": 358180.5450483, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.359}
+{"type": "frame10", "ts": 358180.644296, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.589}
+{"silence": true, "type": "descriptors", "ts": 358180.7126}
+{"type": "frame10", "ts": 358180.7449919, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.822}
+{"type": "frame10", "ts": 358180.8442375, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.052}
+{"type": "frame10", "ts": 358180.9449462, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.285}
+{"type": "frame10", "ts": 358181.0450481, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.517}
+{"type": "frame10", "ts": 358181.1433851, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.745}
+{"type": "frame10", "ts": 358181.2442843, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.979}
+{"type": "frame10", "ts": 358181.3439538, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.21}
+{"type": "frame10", "ts": 358181.4447604, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.443}
+{"type": "frame10", "ts": 358181.5434235, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.672}
+{"type": "frame10", "ts": 358181.6443883, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.906}
+{"silence": true, "type": "descriptors", "ts": 358181.7132}
+{"type": "frame10", "ts": 358181.7449342, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.138}
+{"type": "frame10", "ts": 358181.8447238, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.37}
+{"type": "frame10", "ts": 358181.9434701, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.598}
+{"type": "frame10", "ts": 358182.0453937, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.835}
+{"type": "frame10", "ts": 358182.1449893, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.065}
+{"type": "frame10", "ts": 358182.2439727, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.295}
+{"type": "frame10", "ts": 358182.344585, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.528}
+{"type": "frame10", "ts": 358182.4444097, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.759}
+{"type": "frame10", "ts": 358182.5448437, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.992}
+{"type": "frame10", "ts": 358182.6440983, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.222}
+{"silence": true, "type": "descriptors", "ts": 358182.7145}
+{"type": "frame10", "ts": 358182.7433327, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.451}
+{"type": "frame10", "ts": 358182.8455066, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.688}
+{"type": "frame10", "ts": 358182.945346, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.919}
+{"type": "frame10", "ts": 358183.045889, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.152}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358178.9442672333, "sections": [], "bpm": null, "run_ms": 133.2, "device": "cuda", "ts": 358183.1401}
+{"type": "frame10", "ts": 358183.1437474, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.379}
+{"type": "frame10", "ts": 358183.2434436, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.61}
+{"type": "frame10", "ts": 358183.343787, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.842}
+{"type": "frame10", "ts": 358183.4447364, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.076}
+{"type": "frame10", "ts": 358183.5463772, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.312}
+{"type": "frame10", "ts": 358183.644042, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.538}
+{"silence": true, "type": "descriptors", "ts": 358183.7153}
+{"type": "frame10", "ts": 358183.7439016, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.769}
+{"type": "frame10", "ts": 358183.8446106, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.003}
+{"type": "frame10", "ts": 358183.9435212, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.232}
+{"type": "frame10", "ts": 358184.0450966, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.467}
+{"type": "frame10", "ts": 358184.1447654, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.698}
+{"type": "frame10", "ts": 358184.2448986, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.93}
+{"type": "frame10", "ts": 358184.3442656, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.16}
+{"type": "frame10", "ts": 358184.6401657, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.846}
+{"silence": true, "type": "descriptors", "ts": 358184.7164}
+{"type": "frame10", "ts": 358184.7444822, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.087}
+{"type": "frame10", "ts": 358184.8445864, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.319}
+{"type": "frame10", "ts": 358184.9457004, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.554}
+{"type": "frame10", "ts": 358185.0454875, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.785}
+{"type": "frame10", "ts": 358185.1442086, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.013}
+{"type": "frame10", "ts": 358185.2457261, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.249}
+{"type": "frame10", "ts": 358185.3449353, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.478}
+{"type": "frame10", "ts": 358185.4385589, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.695}
+{"type": "frame10", "ts": 358185.5442897, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.94}
+{"type": "frame10", "ts": 358185.6387578, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.159}
+{"silence": true, "type": "descriptors", "ts": 358185.7173}
+{"type": "frame10", "ts": 358185.7383188, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.39}
+{"type": "frame10", "ts": 358185.838362, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.622}
+{"type": "frame10", "ts": 358185.9443995, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.867}
+{"type": "frame10", "ts": 358186.0399066, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.088}
+{"type": "frame10", "ts": 358186.1380249, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.316}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358181.7416970352, "sections": [], "bpm": null, "run_ms": 159.9, "device": "cuda", "ts": 358186.1729}
+{"type": "frame10", "ts": 358186.244199, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.562}
+{"type": "frame10", "ts": 358186.3385402, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.78}
+{"type": "frame10", "ts": 358186.4447461, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.026}
+{"type": "frame10", "ts": 358186.5444104, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.257}
+{"type": "frame10", "ts": 358186.64435, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.489}
+{"silence": true, "type": "descriptors", "ts": 358186.7177}
+{"type": "frame10", "ts": 358186.7458975, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.724}
+{"type": "frame10", "ts": 358186.8456404, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.955}
+{"type": "frame10", "ts": 358186.944864, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.185}
+{"type": "frame10", "ts": 358187.0380495, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.401}
+{"type": "frame10", "ts": 358187.144079, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.646}
+{"type": "frame10", "ts": 358187.243978, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.878}
+{"type": "frame10", "ts": 358187.3440123, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.11}
+{"type": "frame10", "ts": 358187.4443928, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.342}
+{"type": "frame10", "ts": 358187.5443033, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.574}
+{"type": "frame10", "ts": 358187.6447028, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.806}
+{"silence": true, "type": "descriptors", "ts": 358187.718}
+{"type": "frame10", "ts": 358187.7434303, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.035}
+{"type": "frame10", "ts": 358187.8439436, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.268}
+{"type": "frame10", "ts": 358187.9442763, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.5}
+{"type": "frame10", "ts": 358188.0435897, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.73}
+{"type": "frame10", "ts": 358188.1437864, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.962}
+{"type": "frame10", "ts": 358188.2443136, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.195}
+{"type": "frame10", "ts": 358188.344116, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.427}
+{"type": "frame10", "ts": 358188.4450956, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.661}
+{"type": "frame10", "ts": 358188.5447268, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.891}
+{"type": "frame10", "ts": 358188.6443594, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.122}
+{"silence": true, "type": "descriptors", "ts": 358188.7185}
+{"type": "frame10", "ts": 358188.7439716, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.353}
+{"type": "frame10", "ts": 358188.8446151, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.586}
+{"type": "frame10", "ts": 358188.9386542, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.804}
+{"type": "frame10", "ts": 358189.0437059, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.047}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358184.8874047667, "sections": [], "bpm": null, "run_ms": 130.0, "device": "cuda", "ts": 358189.1281}
+{"type": "frame10", "ts": 358189.1444324, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.281}
+{"type": "frame10", "ts": 358189.2456168, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.515}
+{"type": "frame10", "ts": 358189.3434548, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.742}
+{"type": "frame10", "ts": 358189.4444008, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.976}
+{"type": "frame10", "ts": 358189.5441799, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.207}
+{"type": "frame10", "ts": 358189.643732, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.437}
+{"silence": true, "type": "descriptors", "ts": 358189.7189}
+{"type": "frame10", "ts": 358189.7438738, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.669}
+{"type": "frame10", "ts": 358189.8461447, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.906}
+{"type": "frame10", "ts": 358189.9444077, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.134}
+{"type": "frame10", "ts": 358190.0450756, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.367}
+{"type": "frame10", "ts": 358190.1454748, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.6}
+{"type": "frame10", "ts": 358190.2446943, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.83}
+{"type": "frame10", "ts": 358190.3434889, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.058}
+{"type": "frame10", "ts": 358190.4437232, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.291}
+{"type": "frame10", "ts": 358190.5452857, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.526}
+{"type": "frame10", "ts": 358190.6445904, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.756}
+{"silence": true, "type": "descriptors", "ts": 358190.7194}
+{"type": "frame10", "ts": 358190.7454961, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.99}
+{"type": "frame10", "ts": 358190.8456194, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.222}
+{"type": "frame10", "ts": 358190.9455731, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.453}
+{"type": "frame10", "ts": 358191.0438557, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.681}
+{"type": "frame10", "ts": 358191.1444801, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.914}
+{"type": "frame10", "ts": 358191.2439639, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.145}
+{"type": "frame10", "ts": 358191.3437766, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.376}
+{"type": "frame10", "ts": 358191.4441855, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.608}
+{"type": "frame10", "ts": 358191.544257, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.84}
+{"type": "frame10", "ts": 358191.6434711, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.07}
+{"silence": true, "type": "descriptors", "ts": 358191.72}
+{"type": "frame10", "ts": 358191.7447734, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.305}
+{"type": "frame10", "ts": 358191.8450394, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.537}
+{"type": "frame10", "ts": 358191.9431889, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.764}
+{"type": "frame10", "ts": 358192.0443652, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.999}
+{"type": "frame10", "ts": 358192.1450741, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.232}
+{"type": "frame10", "ts": 358192.2441591, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.462}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358187.89539746667, "sections": [], "bpm": null, "run_ms": 322.7, "device": "cuda", "ts": 358192.3302}
+{"type": "frame10", "ts": 358192.343909, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.693}
+{"type": "frame10", "ts": 358192.4447786, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.926}
+{"type": "frame10", "ts": 358192.5441931, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.157}
+{"type": "frame10", "ts": 358192.6383979, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.375}
+{"silence": true, "type": "descriptors", "ts": 358192.7204}
+{"type": "frame10", "ts": 358192.7444437, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.621}
+{"type": "frame10", "ts": 358192.8444512, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.852}
+{"type": "frame10", "ts": 358192.9434633, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.082}
+{"type": "frame10", "ts": 358193.0446339, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.316}
+{"type": "frame10", "ts": 358193.144298, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.547}
+{"type": "frame10", "ts": 358193.2432545, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.776}
+{"type": "frame10", "ts": 358193.3446159, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.011}
+{"type": "frame10", "ts": 358193.4453899, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.245}
+{"type": "frame10", "ts": 358193.5439477, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.473}
+{"type": "frame10", "ts": 358193.6382633, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.691}
+{"silence": true, "type": "descriptors", "ts": 358193.7208}
+{"type": "frame10", "ts": 358193.7441627, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.937}
+{"type": "frame10", "ts": 358193.8455504, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.172}
+{"type": "frame10", "ts": 358193.9440623, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.4}
+{"type": "frame10", "ts": 358194.0447799, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.633}
+{"type": "frame10", "ts": 358194.1435357, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.862}
+{"type": "frame10", "ts": 358194.2438686, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.094}
+{"type": "frame10", "ts": 358194.3456799, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.33}
+{"type": "frame10", "ts": 358194.4441682, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.558}
+{"type": "frame10", "ts": 358194.5441482, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.79}
+{"type": "frame10", "ts": 358194.6446265, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.023}
+{"silence": true, "type": "descriptors", "ts": 358194.7211}
+{"type": "frame10", "ts": 358194.7442252, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.253}
+{"type": "frame10", "ts": 358194.8445876, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.486}
+{"type": "frame10", "ts": 358194.9444904, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.717}
+{"type": "frame10", "ts": 358195.0449395, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.95}
+{"type": "frame10", "ts": 358195.1441356, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.18}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358190.9035041667, "sections": [], "bpm": null, "run_ms": 150.3, "device": "cuda", "ts": 358195.1532}
+{"type": "frame10", "ts": 358195.2434706, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.41}
+{"type": "frame10", "ts": 358195.345598, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.647}
+{"type": "frame10", "ts": 358195.4440702, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.875}
+{"type": "frame10", "ts": 358195.5440393, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.106}
+{"type": "frame10", "ts": 358195.6456026, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.342}
+{"silence": true, "type": "descriptors", "ts": 358195.7215}
+{"type": "frame10", "ts": 358195.7434893, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.568}
+{"type": "frame10", "ts": 358195.8440989, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.802}
+{"type": "frame10", "ts": 358195.9441517, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.033}
+{"type": "frame10", "ts": 358196.0450749, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.267}
+{"type": "frame10", "ts": 358196.1447869, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.498}
+{"type": "frame10", "ts": 358196.2451686, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.731}
+{"type": "frame10", "ts": 358196.3441846, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.96}
+{"type": "frame10", "ts": 358196.4440075, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.191}
+{"type": "frame10", "ts": 358196.5442449, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.424}
+{"type": "frame10", "ts": 358196.6431746, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.653}
+{"silence": true, "type": "descriptors", "ts": 358196.7222}
+{"type": "frame10", "ts": 358196.7435033, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.885}
+{"type": "frame10", "ts": 358196.8431664, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.116}
+{"type": "frame10", "ts": 358196.9431462, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.348}
+{"type": "frame10", "ts": 358197.044798, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.583}
+{"type": "frame10", "ts": 358197.1435001, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.812}
+{"type": "frame10", "ts": 358197.2448131, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.047}
+{"type": "frame10", "ts": 358197.3433311, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.275}
+{"type": "frame10", "ts": 358197.4433021, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.506}
+{"type": "frame10", "ts": 358197.5450249, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.742}
+{"type": "frame10", "ts": 358197.6444835, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.972}
+{"silence": true, "type": "descriptors", "ts": 358197.7227}
+{"type": "frame10", "ts": 358197.7438215, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.203}
+{"type": "frame10", "ts": 358197.8463976, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.44}
+{"type": "frame10", "ts": 358197.9443531, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.667}
+{"type": "frame10", "ts": 358198.0446951, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.9}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358193.91140486667, "sections": [], "bpm": null, "run_ms": 131.2, "device": "cuda", "ts": 358198.1344}
+{"type": "frame10", "ts": 358198.1448384, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.132}
+{"type": "frame10", "ts": 358198.2462025, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.366}
+{"type": "frame10", "ts": 358198.3452561, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.596}
+{"type": "frame10", "ts": 358198.4446711, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.826}
+{"type": "frame10", "ts": 358198.5436998, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.056}
+{"type": "frame10", "ts": 358198.6446786, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.29}
+{"silence": true, "type": "descriptors", "ts": 358198.7232}
+{"type": "frame10", "ts": 358198.7436472, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.519}
+{"type": "frame10", "ts": 358198.8385297, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.739}
+{"type": "frame10", "ts": 358198.9448778, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.985}
+{"type": "frame10", "ts": 358199.0447051, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.216}
+{"type": "frame10", "ts": 358199.1382688, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.433}
+{"type": "frame10", "ts": 358199.2444094, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.679}
+{"type": "frame10", "ts": 358199.3448821, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.912}
+{"type": "frame10", "ts": 358199.4441629, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.142}
+{"type": "frame10", "ts": 358199.5434956, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.372}
+{"type": "frame10", "ts": 358199.6446699, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.606}
+{"silence": true, "type": "descriptors", "ts": 358199.7248}
+{"type": "frame10", "ts": 358199.7448086, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.838}
+{"type": "frame10", "ts": 358199.8445572, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.069}
+{"type": "frame10", "ts": 358199.9445106, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.301}
+{"type": "frame10", "ts": 358200.0453654, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.534}
+{"type": "frame10", "ts": 358200.1446454, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.764}
+{"type": "frame10", "ts": 358200.2434636, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.993}
+{"type": "frame10", "ts": 358200.3434272, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.225}
+{"type": "frame10", "ts": 358200.4445436, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.459}
+{"type": "frame10", "ts": 358200.5455203, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.693}
+{"type": "frame10", "ts": 358200.6382207, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.908}
+{"silence": true, "type": "descriptors", "ts": 358200.7265}
+{"type": "frame10", "ts": 358200.7444506, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.154}
+{"type": "frame10", "ts": 358200.838019, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.371}
+{"type": "frame10", "ts": 358200.9385617, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.604}
+{"type": "frame10", "ts": 358201.0380642, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.834}
+{"type": "frame10", "ts": 358201.1442311, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.08}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358196.91942416667, "sections": [], "bpm": null, "run_ms": 141.4, "device": "cuda", "ts": 358201.1475}
+{"type": "frame10", "ts": 358201.2444497, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.312}
+{"type": "frame10", "ts": 358201.3446697, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.545}
+{"type": "frame10", "ts": 358201.4436326, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.774}
+{"type": "frame10", "ts": 358201.544543, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.008}
+{"type": "frame10", "ts": 358201.6436317, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.237}
+{"silence": true, "type": "descriptors", "ts": 358201.7272}
+{"type": "frame10", "ts": 358201.7465574, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.476}
+{"type": "frame10", "ts": 358201.8441651, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.702}
+{"type": "frame10", "ts": 358201.9438285, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.933}
+{"type": "frame10", "ts": 358202.045285, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.168}
+{"type": "frame10", "ts": 358202.1445835, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.398}
+{"type": "frame10", "ts": 358202.2430274, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.626}
+{"type": "frame10", "ts": 358202.3443788, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.86}
+{"type": "frame10", "ts": 358202.4383538, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.078}
+{"type": "frame10", "ts": 358202.5440191, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.323}
+{"type": "frame10", "ts": 358202.6449509, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.557}
+{"silence": true, "type": "descriptors", "ts": 358202.7275}
+{"type": "frame10", "ts": 358202.7439998, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.786}
+{"type": "frame10", "ts": 358202.8435033, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.017}
+{"type": "frame10", "ts": 358202.9438076, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.249}
+{"type": "frame10", "ts": 358203.0433837, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.48}
+{"type": "frame10", "ts": 358203.1447916, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.715}
+{"type": "frame10", "ts": 358203.2444681, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.946}
+{"type": "frame10", "ts": 358203.3447933, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.178}
+{"type": "frame10", "ts": 358203.4444594, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.409}
+{"type": "frame10", "ts": 358203.5442184, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.64}
+{"type": "frame10", "ts": 358203.638498, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.859}
+{"silence": true, "type": "descriptors", "ts": 358203.7282}
+{"type": "frame10", "ts": 358203.7450371, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.105}
+{"type": "frame10", "ts": 358203.8400826, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.326}
+{"type": "frame10", "ts": 358203.9433499, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.565}
+{"type": "frame10", "ts": 358204.0447165, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.8}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358199.92738866666, "sections": [], "bpm": null, "run_ms": 33.6, "device": "cuda", "ts": 358204.0454}
+{"type": "frame10", "ts": 358204.1446881, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.031}
+{"type": "frame10", "ts": 358204.2454926, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.265}
+{"type": "frame10", "ts": 358204.3438137, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.493}
+{"type": "frame10", "ts": 358204.4443947, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.726}
+{"type": "frame10", "ts": 358204.5442074, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.957}
+{"type": "frame10", "ts": 358204.6448873, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.19}
+{"silence": true, "type": "descriptors", "ts": 358204.7288}
+{"type": "frame10", "ts": 358204.7448677, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.422}
+{"type": "frame10", "ts": 358204.8442241, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.652}
+{"type": "frame10", "ts": 358204.9432372, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.881}
+{"type": "frame10", "ts": 358205.0451935, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.117}
+{"type": "frame10", "ts": 358205.1431689, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.344}
+{"type": "frame10", "ts": 358205.244862, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.58}
+{"type": "frame10", "ts": 358205.3457002, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.814}
+{"type": "frame10", "ts": 358205.4439522, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.041}
+{"type": "frame10", "ts": 358205.544906, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.275}
+{"type": "frame10", "ts": 358205.644338, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.505}
+{"silence": true, "type": "descriptors", "ts": 358205.7293}
+{"type": "frame10", "ts": 358205.7453069, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.739}
+{"type": "frame10", "ts": 358205.8442109, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.968}
+{"type": "frame10", "ts": 358205.9442065, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.2}
+{"type": "frame10", "ts": 358206.0441195, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.432}
+{"type": "frame10", "ts": 358206.1442545, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.664}
+{"type": "frame10", "ts": 358206.2435651, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.894}
+{"type": "frame10", "ts": 358206.3430817, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.124}
+{"type": "frame10", "ts": 358206.4437696, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.357}
+{"type": "frame10", "ts": 358206.5446658, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.591}
+{"type": "frame10", "ts": 358206.644069, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.821}
+{"silence": true, "type": "descriptors", "ts": 358206.73}
+{"type": "frame10", "ts": 358206.7441126, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.053}
+{"type": "frame10", "ts": 358206.8448773, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.287}
+{"type": "frame10", "ts": 358206.9436091, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.515}
+{"type": "frame10", "ts": 358207.0436076, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.747}
+{"type": "frame10", "ts": 358207.1440073, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.98}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358202.9353946667, "sections": [], "bpm": null, "run_ms": 147.7, "device": "cuda", "ts": 358207.1539}
+{"type": "frame10", "ts": 358207.2452191, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.214}
+{"type": "frame10", "ts": 358207.3434389, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.442}
+{"type": "frame10", "ts": 358207.4430132, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.672}
+{"type": "frame10", "ts": 358207.5443178, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.907}
+{"type": "frame10", "ts": 358207.6460447, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.143}
+{"silence": true, "type": "descriptors", "ts": 358207.7304}
+{"type": "frame10", "ts": 358207.7461721, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.375}
+{"type": "frame10", "ts": 358207.8433189, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.6}
+{"type": "frame10", "ts": 358207.9450066, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.835}
+{"type": "frame10", "ts": 358208.0452551, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.068}
+{"type": "frame10", "ts": 358208.1445245, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.297}
+{"type": "frame10", "ts": 358208.2450041, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.53}
+{"type": "frame10", "ts": 358208.3441912, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.76}
+{"type": "frame10", "ts": 358208.4449453, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.993}
+{"type": "frame10", "ts": 358208.5438412, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.223}
+{"type": "frame10", "ts": 358208.6437618, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.454}
+{"silence": true, "type": "descriptors", "ts": 358208.7309}
+{"type": "frame10", "ts": 358208.7441444, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.687}
+{"type": "frame10", "ts": 358208.8435682, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.917}
+{"type": "frame10", "ts": 358208.9442583, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.15}
+{"type": "frame10", "ts": 358209.0447722, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.383}
+{"type": "frame10", "ts": 358209.1444964, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.614}
+{"type": "frame10", "ts": 358209.2446479, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.846}
+{"type": "frame10", "ts": 358209.3441542, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.077}
+{"type": "frame10", "ts": 358209.4439825, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.308}
+{"type": "frame10", "ts": 358209.5440748, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.54}
+{"type": "frame10", "ts": 358209.6444204, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.772}
+{"silence": true, "type": "descriptors", "ts": 358209.7311}
+{"type": "frame10", "ts": 358209.743429, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.002}
+{"type": "frame10", "ts": 358209.8447987, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.236}
+{"type": "frame10", "ts": 358209.9431538, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.464}
+{"type": "frame10", "ts": 358210.0445135, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.699}
+{"type": "frame10", "ts": 358210.1441924, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.93}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358205.94354676665, "sections": [], "bpm": null, "run_ms": 145.5, "device": "cuda", "ts": 358210.1494}
+{"type": "frame10", "ts": 358210.2441981, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.162}
+{"type": "frame10", "ts": 358210.3443126, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.394}
+{"type": "frame10", "ts": 358210.4437684, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.624}
+{"type": "frame10", "ts": 358210.5446629, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.858}
+{"type": "frame10", "ts": 358210.6432917, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.086}
+{"silence": true, "type": "descriptors", "ts": 358210.7316}
+{"type": "frame10", "ts": 358210.7444173, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.321}
+{"type": "frame10", "ts": 358210.8446514, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.553}
+{"type": "frame10", "ts": 358210.9451323, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.786}
+{"type": "frame10", "ts": 358211.043872, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.014}
+{"type": "frame10", "ts": 358211.1441311, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.247}
+{"type": "frame10", "ts": 358211.2466304, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.484}
+{"type": "frame10", "ts": 358211.3445184, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.711}
+{"type": "frame10", "ts": 358211.4440035, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.941}
+{"type": "frame10", "ts": 358211.544226, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.173}
+{"type": "frame10", "ts": 358211.6442527, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.405}
+{"silence": true, "type": "descriptors", "ts": 358211.7319}
+{"type": "frame10", "ts": 358211.7447488, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.638}
+{"type": "frame10", "ts": 358211.8439924, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.868}
+{"type": "frame10", "ts": 358211.9430867, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.097}
+{"type": "frame10", "ts": 358212.0445449, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.333}
+{"type": "frame10", "ts": 358212.1445821, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.564}
+{"type": "frame10", "ts": 358212.244321, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.795}
+{"type": "frame10", "ts": 358212.3442729, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.027}
+{"type": "frame10", "ts": 358212.4380542, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.244}
+{"type": "frame10", "ts": 358212.5446845, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.491}
+{"type": "frame10", "ts": 358212.6387947, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.709}
+{"silence": true, "type": "descriptors", "ts": 358212.7327}
+{"type": "frame10", "ts": 358212.7435088, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.952}
+{"type": "frame10", "ts": 358212.8448023, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.186}
+{"type": "frame10", "ts": 358212.9461652, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.421}
+{"type": "frame10", "ts": 358213.0439632, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.648}
+{"type": "frame10", "ts": 358213.1442438, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.88}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358208.95142196666, "sections": [], "bpm": null, "run_ms": 145.1, "device": "cuda", "ts": 358213.1533}
+{"type": "frame10", "ts": 358213.2439843, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.111}
+{"type": "frame10", "ts": 358213.3448619, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.345}
+{"type": "frame10", "ts": 358213.4380702, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.561}
+{"type": "frame10", "ts": 358213.5451657, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.809}
+{"type": "frame10", "ts": 358213.6437801, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.037}
+{"silence": true, "type": "descriptors", "ts": 358213.7336}
+{"type": "frame10", "ts": 358213.7382432, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.256}
+{"type": "frame10", "ts": 358213.8381508, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.488}
+{"type": "frame10", "ts": 358213.9452117, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.736}
+{"type": "frame10", "ts": 358214.0444736, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.966}
+{"type": "frame10", "ts": 358214.144446, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.197}
+{"type": "frame10", "ts": 358214.2435964, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.427}
+{"type": "frame10", "ts": 358214.3386853, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.647}
+{"type": "frame10", "ts": 358214.4439571, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.891}
+{"type": "frame10", "ts": 358214.5439112, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.123}
+{"type": "frame10", "ts": 358214.6391198, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.343}
+{"silence": true, "type": "descriptors", "ts": 358214.7342}
+{"type": "frame10", "ts": 358214.7446204, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.588}
+{"type": "frame10", "ts": 358214.8447236, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.82}
+{"type": "frame10", "ts": 358214.9448727, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.052}
+{"type": "frame10", "ts": 358215.0452348, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.284}
+{"type": "frame10", "ts": 358215.1449838, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.515}
+{"type": "frame10", "ts": 358215.2384239, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.732}
+{"type": "frame10", "ts": 358215.3383995, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.963}
+{"type": "frame10", "ts": 358215.444307, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.209}
+{"type": "frame10", "ts": 358215.5442801, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.44}
+{"type": "frame10", "ts": 358215.6458147, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.675}
+{"silence": true, "type": "descriptors", "ts": 358215.7354}
+{"type": "frame10", "ts": 358215.7460685, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.908}
+{"type": "frame10", "ts": 358215.8456054, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.138}
+{"type": "frame10", "ts": 358215.9463842, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.372}
+{"type": "frame10", "ts": 358216.0443056, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.599}
+{"type": "frame10", "ts": 358216.1446388, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.831}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358211.95943176665, "sections": [], "bpm": null, "run_ms": 137.7, "device": "cuda", "ts": 358216.1464}
+{"type": "frame10", "ts": 358216.2444334, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.062}
+{"type": "frame10", "ts": 358216.3463349, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.298}
+{"type": "frame10", "ts": 358216.4458887, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.529}
+{"type": "frame10", "ts": 358216.5457805, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.76}
+{"type": "frame10", "ts": 358216.6437092, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.987}
+{"silence": true, "type": "descriptors", "ts": 358216.7363}
+{"type": "frame10", "ts": 358216.7439145, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.219}
+{"type": "frame10", "ts": 358216.8442883, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.452}
+{"type": "frame10", "ts": 358216.9445223, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.684}
+{"type": "frame10", "ts": 358217.043194, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.913}
+{"type": "frame10", "ts": 358217.1440358, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.146}
+{"type": "frame10", "ts": 358217.2451326, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.381}
+{"type": "frame10", "ts": 358217.3461002, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.614}
+{"type": "frame10", "ts": 358217.443454, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.84}
+{"type": "frame10", "ts": 358217.5441302, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.073}
+{"type": "frame10", "ts": 358217.6437696, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.304}
+{"silence": true, "type": "descriptors", "ts": 358217.7368}
+{"type": "frame10", "ts": 358217.7439569, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.536}
+{"type": "frame10", "ts": 358217.8447341, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.77}
+{"type": "frame10", "ts": 358217.9387172, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.987}
+{"type": "frame10", "ts": 358218.0380661, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.218}
+{"type": "frame10", "ts": 358218.1457211, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.467}
+{"type": "frame10", "ts": 358218.2381019, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.681}
+{"type": "frame10", "ts": 358218.3454353, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.93}
+{"type": "frame10", "ts": 358218.4381635, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.144}
+{"type": "frame10", "ts": 358218.5453506, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.393}
+{"type": "frame10", "ts": 358218.6439477, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.621}
+{"silence": true, "type": "descriptors", "ts": 358218.7378}
+{"type": "frame10", "ts": 358218.744229, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.853}
+{"type": "frame10", "ts": 358218.8450675, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.087}
+{"type": "frame10", "ts": 358218.9439572, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.316}
+{"type": "frame10", "ts": 358219.0387879, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.536}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358214.96741026663, "sections": [], "bpm": null, "run_ms": 137.5, "device": "cuda", "ts": 358219.1414}
+{"type": "frame10", "ts": 358219.144333, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.78}
+{"type": "frame10", "ts": 358219.2448009, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.013}
+{"type": "frame10", "ts": 358219.3380644, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.229}
+{"type": "frame10", "ts": 358219.4439523, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.474}
+{"type": "frame10", "ts": 358219.5383518, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.693}
+{"type": "frame10", "ts": 358219.638539, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.925}
+{"silence": true, "type": "descriptors", "ts": 358219.7386}
+{"type": "frame10", "ts": 358219.7445918, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.171}
+{"type": "frame10", "ts": 358219.8382696, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.388}
+{"type": "frame10", "ts": 358219.9438358, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.633}
+{"type": "frame10", "ts": 358220.0384501, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.852}
+{"type": "frame10", "ts": 358220.144466, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.097}
+{"type": "frame10", "ts": 358220.244223, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.328}
+{"type": "frame10", "ts": 358220.3380586, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.546}
+{"type": "frame10", "ts": 358220.4435696, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.79}
+{"type": "frame10", "ts": 358220.5443413, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.024}
+{"type": "frame10", "ts": 358220.6444643, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.256}
+{"silence": true, "type": "descriptors", "ts": 358220.7392}
+{"type": "frame10", "ts": 358220.7433986, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.485}
+{"type": "frame10", "ts": 358220.8446061, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.719}
+{"type": "frame10", "ts": 358220.9443267, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.95}
+{"type": "frame10", "ts": 358221.0431618, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.179}
+{"type": "frame10", "ts": 358221.1433019, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.411}
+{"type": "frame10", "ts": 358221.2466006, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.651}
+{"type": "frame10", "ts": 358221.3434731, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.875}
+{"type": "frame10", "ts": 358221.4437878, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.107}
+{"type": "frame10", "ts": 358221.5444488, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.341}
+{"type": "frame10", "ts": 358221.6444097, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.572}
+{"silence": true, "type": "descriptors", "ts": 358221.7395}
+{"type": "frame10", "ts": 358221.7433564, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.801}
+{"type": "frame10", "ts": 358221.8451491, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.037}
+{"type": "frame10", "ts": 358221.9460769, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.271}
+{"type": "frame10", "ts": 358222.0455364, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.501}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358217.9753428666, "sections": [], "bpm": null, "run_ms": 135.7, "device": "cuda", "ts": 358222.1387}
+{"type": "frame10", "ts": 358222.143384, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.728}
+{"type": "frame10", "ts": 358222.2439325, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.961}
+{"type": "frame10", "ts": 358222.3432596, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.191}
+{"type": "frame10", "ts": 358222.4444959, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.426}
+{"type": "frame10", "ts": 358222.5443915, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.657}
+{"type": "frame10", "ts": 358222.6442078, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.888}
+{"silence": true, "type": "descriptors", "ts": 358222.74}
+{"type": "frame10", "ts": 358222.742948, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.117}
+{"type": "frame10", "ts": 358222.8444048, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.352}
+{"type": "frame10", "ts": 358222.9456254, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.587}
+{"type": "frame10", "ts": 358223.0441502, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.815}
+{"type": "frame10", "ts": 358223.1449418, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.048}
+{"type": "frame10", "ts": 358223.2443234, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.279}
+{"type": "frame10", "ts": 358223.3435668, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.509}
+{"type": "frame10", "ts": 358223.4443087, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.742}
+{"type": "frame10", "ts": 358223.5458095, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.977}
+{"type": "frame10", "ts": 358223.6440668, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.205}
+{"silence": true, "type": "descriptors", "ts": 358223.7406}
+{"type": "frame10", "ts": 358223.7435888, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.435}
+{"type": "frame10", "ts": 358223.8439883, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.668}
+{"type": "frame10", "ts": 358223.9440736, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.9}
+{"type": "frame10", "ts": 358224.0448109, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.133}
+{"type": "frame10", "ts": 358224.1384727, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.35}
+{"type": "frame10", "ts": 358224.2436017, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.594}
+{"type": "frame10", "ts": 358224.3380905, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.813}
+{"type": "frame10", "ts": 358224.4446657, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.059}
+{"type": "frame10", "ts": 358224.538155, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.276}
+{"type": "frame10", "ts": 358224.6432947, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.52}
+{"silence": true, "type": "descriptors", "ts": 358224.7412}
+{"type": "frame10", "ts": 358224.7453651, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.756}
+{"type": "frame10", "ts": 358224.8463134, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.99}
+{"type": "frame10", "ts": 358224.9463151, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.222}
+{"type": "frame10", "ts": 358225.0451464, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.451}
+{"type": "frame10", "ts": 358225.1450202, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.682}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358220.73279890005, "sections": [], "bpm": null, "run_ms": 147.7, "device": "cuda", "ts": 358225.1461}
+{"type": "frame10", "ts": 358225.2436548, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.91}
+{"type": "frame10", "ts": 358225.3447191, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.145}
+{"type": "frame10", "ts": 358225.4441503, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.375}
+{"type": "frame10", "ts": 358225.5447574, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.608}
+{"type": "frame10", "ts": 358225.6444085, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.839}
+{"silence": true, "type": "descriptors", "ts": 358225.7416}
+{"type": "frame10", "ts": 358225.7433849, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.068}
+{"type": "frame10", "ts": 358225.844138, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.302}
+{"type": "frame10", "ts": 358225.9431887, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.531}
+{"type": "frame10", "ts": 358226.0448845, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.767}
+{"type": "frame10", "ts": 358226.1446679, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.998}
+{"type": "frame10", "ts": 358226.2443623, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.229}
+{"type": "frame10", "ts": 358226.3434571, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.458}
+{"type": "frame10", "ts": 358226.4444217, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.692}
+{"type": "frame10", "ts": 358226.5438778, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.923}
+{"type": "frame10", "ts": 358226.6445643, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.156}
+{"silence": true, "type": "descriptors", "ts": 358226.742}
+{"type": "frame10", "ts": 358226.7444629, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.387}
+{"type": "frame10", "ts": 358226.8383099, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.605}
+{"type": "frame10", "ts": 358226.9383127, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.836}
+{"type": "frame10", "ts": 358227.0453162, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.084}
+{"type": "frame10", "ts": 358227.1438966, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.313}
+{"type": "frame10", "ts": 358227.244089, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.545}
+{"type": "frame10", "ts": 358227.3445032, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.777}
+{"type": "frame10", "ts": 358227.444201, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.008}
+{"type": "frame10", "ts": 358227.5446642, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.241}
+{"type": "frame10", "ts": 358227.6461305, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.476}
+{"silence": true, "type": "descriptors", "ts": 358227.7428}
+{"type": "frame10", "ts": 358227.7449738, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.705}
+{"type": "frame10", "ts": 358227.845135, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.937}
+{"type": "frame10", "ts": 358227.9447981, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.168}
+{"type": "frame10", "ts": 358228.0442226, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.398}
+{"type": "frame10", "ts": 358228.1447298, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.631}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358223.7406815, "sections": [], "bpm": null, "run_ms": 176.0, "device": "cuda", "ts": 358228.1744}
+{"type": "frame10", "ts": 358228.2390632, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.85}
+{"type": "frame10", "ts": 358228.345514, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.096}
+{"type": "frame10", "ts": 358228.4380772, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.311}
+{"type": "frame10", "ts": 358228.5387272, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.544}
+{"type": "frame10", "ts": 358228.6433102, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.786}
+{"silence": true, "type": "descriptors", "ts": 358228.7433}
+{"type": "frame10", "ts": 358228.7442791, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.02}
+{"type": "frame10", "ts": 358228.8444536, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.252}
+{"type": "frame10", "ts": 358228.9440602, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.483}
+{"type": "frame10", "ts": 358229.0440694, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.715}
+{"type": "frame10", "ts": 358229.1443327, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.947}
+{"type": "frame10", "ts": 358229.2440668, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.178}
+{"type": "frame10", "ts": 358229.3448961, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.412}
+{"type": "frame10", "ts": 358229.4441147, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.642}
+{"type": "frame10", "ts": 358229.5445356, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.874}
+{"type": "frame10", "ts": 358229.643724, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.104}
+{"type": "frame10", "ts": 358229.7435146, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.335}
+{"silence": true, "type": "descriptors", "ts": 358229.7448}
+{"type": "frame10", "ts": 358229.8434039, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.567}
+{"type": "frame10", "ts": 358229.9444497, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.801}
+{"type": "frame10", "ts": 358230.046441, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.037}
+{"type": "frame10", "ts": 358230.1435914, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.262}
+{"type": "frame10", "ts": 358230.2449107, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.497}
+{"type": "frame10", "ts": 358230.343328, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.725}
+{"type": "frame10", "ts": 358230.4444359, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.959}
+{"type": "frame10", "ts": 358230.5435909, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.189}
+{"type": "frame10", "ts": 358230.6435544, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.42}
+{"type": "frame10", "ts": 358230.7442924, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.654}
+{"silence": true, "type": "descriptors", "ts": 358230.7454}
+{"type": "frame10", "ts": 358230.8446539, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.886}
+{"type": "frame10", "ts": 358230.945486, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.12}
+{"type": "frame10", "ts": 358231.0449762, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.35}
+{"type": "frame10", "ts": 358231.146089, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.584}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358226.7486351, "sections": [], "bpm": null, "run_ms": 142.3, "device": "cuda", "ts": 358231.1463}
+{"type": "frame10", "ts": 358231.2439258, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.811}
+{"type": "frame10", "ts": 358231.3444176, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.044}
+{"type": "frame10", "ts": 358231.4441629, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.275}
+{"type": "frame10", "ts": 358231.5439432, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.506}
+{"type": "frame10", "ts": 358231.6455341, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.741}
+{"type": "frame10", "ts": 358231.7441796, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.97}
+{"silence": true, "type": "descriptors", "ts": 358231.7461}
+{"type": "frame10", "ts": 358231.8441202, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.202}
+{"type": "frame10", "ts": 358231.9443697, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.434}
+{"type": "frame10", "ts": 358232.0447404, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.666}
+{"type": "frame10", "ts": 358232.144207, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.897}
+{"type": "frame10", "ts": 358232.2458373, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.132}
+{"type": "frame10", "ts": 358232.3448505, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.362}
+{"type": "frame10", "ts": 358232.4450766, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.594}
+{"type": "frame10", "ts": 358232.5442849, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.824}
+{"type": "frame10", "ts": 358232.6434083, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.053}
+{"type": "frame10", "ts": 358232.7458483, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.291}
+{"silence": true, "type": "descriptors", "ts": 358232.7468}
+{"type": "frame10", "ts": 358232.8440104, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.518}
+{"type": "frame10", "ts": 358232.9443106, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.75}
+{"type": "frame10", "ts": 358233.0453352, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.984}
+{"type": "frame10", "ts": 358233.1453561, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.216}
+{"type": "frame10", "ts": 358233.2436443, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.444}
+{"type": "frame10", "ts": 358233.3444137, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.677}
+{"type": "frame10", "ts": 358233.4448735, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.91}
+{"type": "frame10", "ts": 358233.544014, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.14}
+{"type": "frame10", "ts": 358233.6443672, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.372}
+{"type": "frame10", "ts": 358233.7455096, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.606}
+{"silence": true, "type": "descriptors", "ts": 358233.7475}
+{"type": "frame10", "ts": 358233.8436073, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.834}
+{"type": "frame10", "ts": 358233.9441221, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.067}
+{"type": "frame10", "ts": 358234.0438276, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.298}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358229.7567294, "sections": [], "bpm": null, "run_ms": 138.2, "device": "cuda", "ts": 358234.1434}
+{"type": "frame10", "ts": 358234.1440943, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.53}
+{"type": "frame10", "ts": 358234.2446094, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.763}
+{"type": "frame10", "ts": 358234.344264, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.994}
+{"type": "frame10", "ts": 358234.4446794, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.226}
+{"type": "frame10", "ts": 358234.5443397, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.457}
+{"type": "frame10", "ts": 358234.6385818, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.675}
+{"type": "frame10", "ts": 358234.7438935, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.919}
+{"silence": true, "type": "descriptors", "ts": 358234.7478}
+{"type": "frame10", "ts": 358234.844831, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.153}
+{"type": "frame10", "ts": 358234.9446598, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.384}
+{"type": "frame10", "ts": 358235.0436042, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.614}
+{"type": "frame10", "ts": 358235.1443011, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.847}
+{"type": "frame10", "ts": 358235.2436086, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.077}
+{"type": "frame10", "ts": 358235.3440847, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.31}
+{"type": "frame10", "ts": 358235.4440932, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.541}
+{"type": "frame10", "ts": 358235.5440426, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.773}
+{"type": "frame10", "ts": 358235.6446985, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.006}
+{"type": "frame10", "ts": 358235.7440324, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.236}
+{"silence": true, "type": "descriptors", "ts": 358235.7484}
+{"type": "frame10", "ts": 358235.8445542, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.469}
+{"type": "frame10", "ts": 358235.9384585, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.687}
+{"type": "frame10", "ts": 358236.038609, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.919}
+{"type": "frame10", "ts": 358236.164288, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.21}
+{"type": "frame10", "ts": 358236.2652771, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.444}
+{"type": "frame10", "ts": 358236.3655405, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.676}
+{"type": "frame10", "ts": 358236.4645033, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.905}
+{"type": "frame10", "ts": 358236.564147, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.136}
+{"type": "frame10", "ts": 358236.6631009, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.365}
+{"silence": true, "type": "descriptors", "ts": 358236.7494}
+{"type": "frame10", "ts": 358236.7660375, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.604}
+{"type": "frame10", "ts": 358236.8637175, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.83}
+{"type": "frame10", "ts": 358236.9633742, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.061}
+{"type": "frame10", "ts": 358237.065145, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.297}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358232.76475110004, "sections": [], "bpm": null, "run_ms": 154.5, "device": "cuda", "ts": 358237.1555}
+{"type": "frame10", "ts": 358237.1654854, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.529}
+{"type": "frame10", "ts": 358237.2658084, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.762}
+{"type": "frame10", "ts": 358237.36509, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.992}
+{"type": "frame10", "ts": 358237.4632321, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.219}
+{"type": "frame10", "ts": 358237.5649434, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.455}
+{"type": "frame10", "ts": 358237.6635223, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.683}
+{"silence": true, "type": "descriptors", "ts": 358237.7496}
+{"type": "frame10", "ts": 358237.7643233, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.917}
+{"type": "frame10", "ts": 358237.8647267, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.149}
+{"type": "frame10", "ts": 358237.9642692, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.38}
+{"type": "frame10", "ts": 358238.0653082, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.614}
+{"type": "frame10", "ts": 358238.1644473, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.844}
+{"type": "frame10", "ts": 358238.2639941, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.074}
+{"type": "frame10", "ts": 358238.3636011, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.305}
+{"type": "frame10", "ts": 358238.4641801, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.538}
+{"type": "frame10", "ts": 358238.5644914, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.77}
+{"type": "frame10", "ts": 358238.6640176, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.001}
+{"silence": true, "type": "descriptors", "ts": 358238.75}
+{"type": "frame10", "ts": 358238.7645011, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.234}
+{"type": "frame10", "ts": 358238.8637096, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.464}
+{"type": "frame10", "ts": 358238.9630114, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.694}
+{"type": "frame10", "ts": 358239.0642501, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.928}
+{"type": "frame10", "ts": 358239.1641445, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.16}
+{"type": "frame10", "ts": 358239.2646226, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.392}
+{"type": "frame10", "ts": 358239.3639886, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.623}
+{"type": "frame10", "ts": 358239.4652902, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.857}
+{"type": "frame10", "ts": 358239.5665111, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.092}
+{"type": "frame10", "ts": 358239.6638189, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.317}
+{"silence": true, "type": "descriptors", "ts": 358239.7506}
+{"type": "frame10", "ts": 358239.7648849, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.551}
+{"type": "frame10", "ts": 358239.864233, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.781}
+{"type": "frame10", "ts": 358239.9670348, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.02}
+{"type": "frame10", "ts": 358240.0666793, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.25}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358235.7727086, "sections": [], "bpm": null, "run_ms": 138.9, "device": "cuda", "ts": 358240.1498}
+{"type": "frame10", "ts": 358240.1636335, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.475}
+{"type": "frame10", "ts": 358240.2634937, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.706}
+{"type": "frame10", "ts": 358240.3654765, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.943}
+{"type": "frame10", "ts": 358240.4648089, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.173}
+{"type": "frame10", "ts": 358240.5635928, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.402}
+{"type": "frame10", "ts": 358240.6635387, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.633}
+{"silence": true, "type": "descriptors", "ts": 358240.7512}
+{"type": "frame10", "ts": 358240.7643367, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.867}
+{"type": "frame10", "ts": 358240.8636329, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.097}
+{"type": "frame10", "ts": 358240.9643148, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.33}
+{"type": "frame10", "ts": 358241.0639664, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.561}
+{"type": "frame10", "ts": 358241.1658736, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.797}
+{"type": "frame10", "ts": 358241.264473, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.025}
+{"type": "frame10", "ts": 358241.3645276, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.257}
+{"type": "frame10", "ts": 358241.4637531, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.487}
+{"type": "frame10", "ts": 358241.5638157, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.719}
+{"type": "frame10", "ts": 358241.667018, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.958}
+{"silence": true, "type": "descriptors", "ts": 358241.7518}
+{"type": "frame10", "ts": 358241.7643149, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.183}
+{"type": "frame10", "ts": 358241.8643771, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.415}
+{"type": "frame10", "ts": 358241.9649285, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.648}
+{"type": "frame10", "ts": 358242.0651863, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.88}
+{"type": "frame10", "ts": 358242.1644626, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.11}
+{"type": "frame10", "ts": 358242.26454, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.342}
+{"type": "frame10", "ts": 358242.365032, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.575}
+{"type": "frame10", "ts": 358242.4637275, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.804}
+{"type": "frame10", "ts": 358242.5646183, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.037}
+{"type": "frame10", "ts": 358242.6649806, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.27}
+{"silence": true, "type": "descriptors", "ts": 358242.7524}
+{"type": "frame10", "ts": 358242.7636893, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.499}
+{"type": "frame10", "ts": 358242.8632683, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.729}
+{"type": "frame10", "ts": 358242.9633847, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.961}
+{"type": "frame10", "ts": 358243.0639418, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.194}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358238.78070199996, "sections": [], "bpm": null, "run_ms": 118.2, "device": "cuda", "ts": 358243.1258}
+{"type": "frame10", "ts": 358243.1643668, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.427}
+{"type": "frame10", "ts": 358243.2644622, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.659}
+{"type": "frame10", "ts": 358243.3648467, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.891}
+{"type": "frame10", "ts": 358243.463989, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.121}
+{"type": "frame10", "ts": 358243.5653382, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.356}
+{"type": "frame10", "ts": 358243.6647668, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.586}
+{"silence": true, "type": "descriptors", "ts": 358243.7531}
+{"type": "frame10", "ts": 358243.7642692, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.817}
+{"type": "frame10", "ts": 358243.8644387, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.049}
+{"type": "frame10", "ts": 358243.964348, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.28}
+{"type": "frame10", "ts": 358244.0643841, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.512}
+{"type": "frame10", "ts": 358244.1642479, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.743}
+{"type": "frame10", "ts": 358244.2645943, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.976}
+{"type": "frame10", "ts": 358244.3661611, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.211}
+{"type": "frame10", "ts": 358244.4654554, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.441}
+{"type": "frame10", "ts": 358244.5652185, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.672}
+{"type": "frame10", "ts": 358244.6646571, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.902}
+{"silence": true, "type": "descriptors", "ts": 358244.7542}
+{"type": "frame10", "ts": 358244.76413, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.133}
+{"type": "frame10", "ts": 358244.8641483, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.365}
+{"type": "frame10", "ts": 358244.9651301, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.599}
+{"type": "frame10", "ts": 358245.06531, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.831}
+{"type": "frame10", "ts": 358245.1637032, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.059}
+{"type": "frame10", "ts": 358245.2643138, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.292}
+{"type": "frame10", "ts": 358245.3633064, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.521}
+{"type": "frame10", "ts": 358245.4644109, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.755}
+{"type": "frame10", "ts": 358245.5637266, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.985}
+{"type": "frame10", "ts": 358245.6635706, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.217}
+{"silence": true, "type": "descriptors", "ts": 358245.7554}
+{"type": "frame10", "ts": 358245.764267, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.45}
+{"type": "frame10", "ts": 358245.8636175, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.68}
+{"type": "frame10", "ts": 358245.9649468, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.915}
+{"type": "frame10", "ts": 358246.0637242, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.144}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358241.7888166, "sections": [], "bpm": null, "run_ms": 122.9, "device": "cuda", "ts": 358246.1322}
+{"type": "frame10", "ts": 358246.1642703, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.377}
+{"type": "frame10", "ts": 358246.2643941, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.608}
+{"type": "frame10", "ts": 358246.3643122, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.84}
+{"type": "frame10", "ts": 358246.4645737, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.072}
+{"type": "frame10", "ts": 358246.5643066, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.303}
+{"type": "frame10", "ts": 358246.6637225, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.534}
+{"silence": true, "type": "descriptors", "ts": 358246.7561}
+{"type": "frame10", "ts": 358246.7650316, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.768}
+{"type": "frame10", "ts": 358246.8646646, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.999}
+{"type": "frame10", "ts": 358246.9648788, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.231}
+{"type": "frame10", "ts": 358247.0632692, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.459}
+{"type": "frame10", "ts": 358247.1642736, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.693}
+{"type": "frame10", "ts": 358247.2634574, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.923}
+{"type": "frame10", "ts": 358247.3635571, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.155}
+{"type": "frame10", "ts": 358247.4640683, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.388}
+{"type": "frame10", "ts": 358247.5656263, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.623}
+{"type": "frame10", "ts": 358247.6644843, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.852}
+{"silence": true, "type": "descriptors", "ts": 358247.7577}
+{"type": "frame10", "ts": 358247.7646535, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.084}
+{"type": "frame10", "ts": 358247.864583, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.316}
+{"type": "frame10", "ts": 358247.9652028, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.549}
+{"type": "frame10", "ts": 358248.0635259, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.776}
+{"type": "frame10", "ts": 358248.1645103, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.01}
+{"type": "frame10", "ts": 358248.2643533, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.242}
+{"type": "frame10", "ts": 358248.3646142, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.474}
+{"type": "frame10", "ts": 358248.4645166, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.705}
+{"type": "frame10", "ts": 358248.5642563, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.936}
+{"type": "frame10", "ts": 358248.6640552, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.168}
+{"silence": true, "type": "descriptors", "ts": 358248.7585}
+{"type": "frame10", "ts": 358248.7633137, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.398}
+{"type": "frame10", "ts": 358248.8639694, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.631}
+{"type": "frame10", "ts": 358248.965915, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.867}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358244.7966826, "sections": [], "bpm": null, "run_ms": 28.0, "device": "cuda", "ts": 358249.0309}
+{"type": "frame10", "ts": 358249.0654665, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.098}
+{"type": "frame10", "ts": 358249.164022, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.326}
+{"type": "frame10", "ts": 358249.2650788, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.56}
+{"type": "frame10", "ts": 358249.3642367, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.79}
+{"type": "frame10", "ts": 358249.4640857, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.021}
+{"type": "frame10", "ts": 358249.5641615, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.253}
+{"type": "frame10", "ts": 358249.6641994, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.485}
+{"silence": true, "type": "descriptors", "ts": 358249.7589}
+{"type": "frame10", "ts": 358249.7649033, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.718}
+{"type": "frame10", "ts": 358249.8638487, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.947}
+{"type": "frame10", "ts": 358249.964114, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.179}
+{"type": "frame10", "ts": 358250.0643365, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.412}
+{"type": "frame10", "ts": 358250.1644767, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.644}
+{"type": "frame10", "ts": 358250.2654012, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.877}
+{"type": "frame10", "ts": 358250.3653306, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.109}
+{"type": "frame10", "ts": 358250.4642785, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.338}
+{"type": "frame10", "ts": 358250.5632989, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.568}
+{"type": "frame10", "ts": 358250.6654695, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.804}
+{"silence": true, "type": "descriptors", "ts": 358250.7593}
+{"type": "frame10", "ts": 358250.7640296, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.033}
+{"type": "frame10", "ts": 358250.863303, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.263}
+{"type": "frame10", "ts": 358250.9639011, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.496}
+{"type": "frame10", "ts": 358251.0631094, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.725}
+{"type": "frame10", "ts": 358251.1642692, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.96}
+{"type": "frame10", "ts": 358251.2643942, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.192}
+{"type": "frame10", "ts": 358251.3632154, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.421}
+{"type": "frame10", "ts": 358251.4632748, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.653}
+{"type": "frame10", "ts": 358251.5643968, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.887}
+{"type": "frame10", "ts": 358251.6654063, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.121}
+{"silence": true, "type": "descriptors", "ts": 358251.7598}
+{"type": "frame10", "ts": 358251.7657501, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.353}
+{"type": "frame10", "ts": 358251.863298, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.579}
+{"type": "frame10", "ts": 358251.9634133, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.811}
+{"type": "frame10", "ts": 358252.0641333, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.045}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358247.8048417, "sections": [], "bpm": null, "run_ms": 113.2, "device": "cuda", "ts": 358252.1167}
+{"type": "frame10", "ts": 358252.163457, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.275}
+{"type": "frame10", "ts": 358252.2639763, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.507}
+{"type": "frame10", "ts": 358252.3646053, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.741}
+{"type": "frame10", "ts": 358252.4645566, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.972}
+{"type": "frame10", "ts": 358252.5648714, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.205}
+{"type": "frame10", "ts": 358252.6644389, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.435}
+{"silence": true, "type": "descriptors", "ts": 358252.7603}
+{"type": "frame10", "ts": 358252.7647714, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.668}
+{"type": "frame10", "ts": 358252.8636196, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.897}
+{"type": "frame10", "ts": 358252.9641835, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.13}
+{"type": "frame10", "ts": 358253.0641427, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.361}
+{"type": "frame10", "ts": 358253.1646774, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.594}
+{"type": "frame10", "ts": 358253.2646737, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.826}
+{"type": "frame10", "ts": 358253.3644661, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.057}
+{"type": "frame10", "ts": 358253.4645551, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.289}
+{"type": "frame10", "ts": 358253.5656898, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.523}
+{"type": "frame10", "ts": 358253.664616, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.752}
+{"silence": true, "type": "descriptors", "ts": 358253.7607}
+{"type": "frame10", "ts": 358253.7633733, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.981}
+{"type": "frame10", "ts": 358253.8642868, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.215}
+{"type": "frame10", "ts": 358253.9650505, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.448}
+{"type": "frame10", "ts": 358254.0645118, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.679}
+{"type": "frame10", "ts": 358254.1649242, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.911}
+{"type": "frame10", "ts": 358254.2645398, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.142}
+{"type": "frame10", "ts": 358254.3643409, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.373}
+{"type": "frame10", "ts": 358254.464284, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.605}
+{"type": "frame10", "ts": 358254.565598, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.84}
+{"type": "frame10", "ts": 358254.6644171, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.069}
+{"silence": true, "type": "descriptors", "ts": 358254.7611}
+{"type": "frame10", "ts": 358254.7649495, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.301}
+{"type": "frame10", "ts": 358254.8640354, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.531}
+{"type": "frame10", "ts": 358254.9638472, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.762}
+{"type": "frame10", "ts": 358255.0639101, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.994}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358250.81278469996, "sections": [], "bpm": null, "run_ms": 134.3, "device": "cuda", "ts": 358255.1343}
+{"type": "frame10", "ts": 358255.1668545, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.232}
+{"type": "frame10", "ts": 358255.2644537, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.459}
+{"type": "frame10", "ts": 358255.3650336, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.692}
+{"type": "frame10", "ts": 358255.4632795, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.919}
+{"type": "frame10", "ts": 358255.5647583, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.154}
+{"type": "frame10", "ts": 358255.6643909, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.385}
+{"silence": true, "type": "descriptors", "ts": 358255.7618}
+{"type": "frame10", "ts": 358255.7639394, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.616}
+{"type": "frame10", "ts": 358255.8642034, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.848}
+{"type": "frame10", "ts": 358255.9645075, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.08}
+{"type": "frame10", "ts": 358256.0643483, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.312}
+{"type": "frame10", "ts": 358256.1632158, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.541}
+{"type": "frame10", "ts": 358256.2640096, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.774}
+{"type": "frame10", "ts": 358256.3655434, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.009}
+{"type": "frame10", "ts": 358256.466348, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.243}
+{"type": "frame10", "ts": 358256.5632466, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.467}
+{"type": "frame10", "ts": 358256.6641943, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.701}
+{"silence": true, "type": "descriptors", "ts": 358256.7623}
+{"type": "frame10", "ts": 358256.7648055, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.934}
+{"type": "frame10", "ts": 358256.8645539, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.165}
+{"type": "frame10", "ts": 358256.9649511, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.398}
+{"type": "frame10", "ts": 358257.0643809, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.628}
+{"type": "frame10", "ts": 358257.166072, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.864}
+{"type": "frame10", "ts": 358257.2638149, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.09}
+{"type": "frame10", "ts": 358257.3642508, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.323}
+{"type": "frame10", "ts": 358257.4653617, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.557}
+{"type": "frame10", "ts": 358257.5645432, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.787}
+{"type": "frame10", "ts": 358257.663904, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.017}
+{"silence": true, "type": "descriptors", "ts": 358257.7631}
+{"type": "frame10", "ts": 358257.7649269, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.251}
+{"type": "frame10", "ts": 358257.8631056, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.479}
+{"type": "frame10", "ts": 358257.9662077, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.718}
+{"type": "frame10", "ts": 358258.0644957, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.945}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358253.8207267, "sections": [], "bpm": null, "run_ms": 110.8, "device": "cuda", "ts": 358258.1193}
+{"type": "frame10", "ts": 358258.1642792, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.177}
+{"type": "frame10", "ts": 358258.2639091, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.407}
+{"type": "frame10", "ts": 358258.3652788, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.642}
+{"type": "frame10", "ts": 358258.4653215, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.874}
+{"type": "frame10", "ts": 358258.5635311, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.101}
+{"type": "frame10", "ts": 358258.6644735, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.335}
+{"silence": true, "type": "descriptors", "ts": 358258.7635}
+{"type": "frame10", "ts": 358258.7662205, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.571}
+{"type": "frame10", "ts": 358258.8648226, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.799}
+{"type": "frame10", "ts": 358258.9652518, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.032}
+{"type": "frame10", "ts": 358259.0641323, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.261}
+{"type": "frame10", "ts": 358259.1651767, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.495}
+{"type": "frame10", "ts": 358259.2641684, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.725}
+{"type": "frame10", "ts": 358259.3643839, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.957}
+{"type": "frame10", "ts": 358259.4636099, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.187}
+{"type": "frame10", "ts": 358259.5643819, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.42}
+{"type": "frame10", "ts": 358259.6645103, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.652}
+{"type": "frame10", "ts": 358259.7642439, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.883}
+{"silence": true, "type": "descriptors", "ts": 358259.7644}
+{"type": "frame10", "ts": 358259.8640438, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.114}
+{"type": "frame10", "ts": 358259.9641751, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.346}
+{"type": "frame10", "ts": 358260.0650737, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.58}
+{"type": "frame10", "ts": 358260.1634537, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.808}
+{"type": "frame10", "ts": 358260.2643208, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.042}
+{"type": "frame10", "ts": 358260.3647449, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.274}
+{"type": "frame10", "ts": 358260.4644503, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.505}
+{"type": "frame10", "ts": 358260.5632778, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.734}
+{"type": "frame10", "ts": 358260.6640853, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.968}
+{"type": "frame10", "ts": 358260.7643741, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.2}
+{"silence": true, "type": "descriptors", "ts": 358260.7654}
+{"type": "frame10", "ts": 358260.8642209, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.431}
+{"type": "frame10", "ts": 358260.962979, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.66}
+{"type": "frame10", "ts": 358261.0644938, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.895}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358256.82869899995, "sections": [], "bpm": null, "run_ms": 136.2, "device": "cuda", "ts": 358261.1358}
+{"type": "frame10", "ts": 358261.1647365, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.128}
+{"type": "frame10", "ts": 358261.2647579, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.359}
+{"type": "frame10", "ts": 358261.3643394, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.59}
+{"type": "frame10", "ts": 358261.4645524, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.822}
+{"type": "frame10", "ts": 358261.5637121, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.052}
+{"type": "frame10", "ts": 358261.6644539, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.285}
+{"silence": true, "type": "descriptors", "ts": 358261.7659}
+{"type": "frame10", "ts": 358261.7664564, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.522}
+{"type": "frame10", "ts": 358261.8630681, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.745}
+{"type": "frame10", "ts": 358261.9632887, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.978}
+{"type": "frame10", "ts": 358262.0642798, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.212}
+{"type": "frame10", "ts": 358262.1639966, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.443}
+{"type": "frame10", "ts": 358262.2641461, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.675}
+{"type": "frame10", "ts": 358262.3636253, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.905}
+{"type": "frame10", "ts": 358262.4655842, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.141}
+{"type": "frame10", "ts": 358262.5650649, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.372}
+{"type": "frame10", "ts": 358262.6640321, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.601}
+{"type": "frame10", "ts": 358262.7635758, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.832}
+{"silence": true, "type": "descriptors", "ts": 358262.7667}
+{"type": "frame10", "ts": 358262.8643723, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.065}
+{"type": "frame10", "ts": 358262.9641076, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.296}
+{"type": "frame10", "ts": 358263.0653039, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.531}
+{"type": "frame10", "ts": 358263.1645738, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.761}
+{"type": "frame10", "ts": 358263.2644201, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.992}
+{"type": "frame10", "ts": 358263.3646064, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.224}
+{"type": "frame10", "ts": 358263.4645241, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.455}
+{"type": "frame10", "ts": 358263.5654884, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.689}
+{"type": "frame10", "ts": 358263.6640553, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.918}
+{"type": "frame10", "ts": 358263.7652588, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.152}
+{"silence": true, "type": "descriptors", "ts": 358263.7681}
+{"type": "frame10", "ts": 358263.8642231, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.381}
+{"type": "frame10", "ts": 358263.9643556, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.613}
+{"type": "frame10", "ts": 358264.0665937, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.85}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358259.8366684, "sections": [], "bpm": null, "run_ms": 122.1, "device": "cuda", "ts": 358264.1355}
+{"type": "frame10", "ts": 358264.1661475, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.081}
+{"type": "frame10", "ts": 358264.2637402, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.307}
+{"type": "frame10", "ts": 358264.3645354, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.54}
+{"type": "frame10", "ts": 358264.4658412, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.775}
+{"type": "frame10", "ts": 358264.5643291, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.003}
+{"type": "frame10", "ts": 358264.6648946, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.236}
+{"type": "frame10", "ts": 358264.76534, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.469}
+{"silence": true, "type": "descriptors", "ts": 358264.7689}
+{"type": "frame10", "ts": 358264.8646093, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.699}
+{"type": "frame10", "ts": 358264.9643962, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.93}
+{"type": "frame10", "ts": 358265.0638292, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.16}
+{"type": "frame10", "ts": 358265.1643205, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.393}
+{"type": "frame10", "ts": 358265.263367, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.623}
+{"type": "frame10", "ts": 358265.3637927, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.855}
+{"type": "frame10", "ts": 358265.4641994, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.088}
+{"type": "frame10", "ts": 358265.5640925, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.319}
+{"type": "frame10", "ts": 358265.6646525, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.552}
+{"type": "frame10", "ts": 358265.7640078, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.783}
+{"silence": true, "type": "descriptors", "ts": 358265.7695}
+{"type": "frame10", "ts": 358265.8648626, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.016}
+{"type": "frame10", "ts": 358265.9662049, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.251}
+{"type": "frame10", "ts": 358266.0644683, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.479}
+{"type": "frame10", "ts": 358266.1631818, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.707}
+{"type": "frame10", "ts": 358266.2649066, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.943}
+{"type": "frame10", "ts": 358266.364617, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.174}
+{"type": "frame10", "ts": 358266.4644605, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.405}
+{"type": "frame10", "ts": 358266.5640864, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.636}
+{"type": "frame10", "ts": 358266.6640239, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.868}
+{"type": "frame10", "ts": 358266.7639546, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.099}
+{"silence": true, "type": "descriptors", "ts": 358266.7699}
+{"type": "frame10", "ts": 358266.8644337, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.332}
+{"type": "frame10", "ts": 358266.963808, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.562}
+{"type": "teacher", "beats": [], "downbeats": [], "until": 358262.8447634, "sections": [], "bpm": null, "run_ms": 30.3, "device": "cuda", "ts": 358267.0324}
+{"type": "frame10", "ts": 358267.0640388, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.794}
+{"type": "frame10", "ts": 358267.1645267, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.027}
+{"type": "frame10", "ts": 358267.2643184, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.258}
+{"type": "frame10", "ts": 358267.3643054, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.49}
+{"type": "frame10", "ts": 358267.4637966, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.72}
+{"type": "frame10", "ts": 358267.5640545, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.953}
+{"type": "frame10", "ts": 358267.6633446, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.183}
+{"type": "frame10", "ts": 358267.7635651, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.415}
+{"silence": true, "type": "descriptors", "ts": 358267.7702}
+{"type": "frame10", "ts": 358267.8659558, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.652}
+{"type": "frame10", "ts": 358267.9639454, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.879}
+{"type": "frame10", "ts": 358268.0645519, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.112}
+{"type": "frame10", "ts": 358268.1658907, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.347}
+{"type": "frame10", "ts": 358268.2639641, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.574}
+{"type": "frame10", "ts": 358268.3643107, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.807}
+{"type": "frame10", "ts": 358268.4643355, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.038}
+{"type": "frame10", "ts": 358268.5640437, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.269}
+{"type": "frame10", "ts": 358268.6645445, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.502}
+{"type": "frame10", "ts": 358268.7654808, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.736}
+{"silence": true, "type": "descriptors", "ts": 358268.7705}
+{"type": "frame10", "ts": 358268.8650257, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.967}
+{"type": "frame10", "ts": 358268.9640854, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.196}
+{"type": "frame10", "ts": 358269.0638394, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.427}
+{"type": "frame10", "ts": 358269.1634114, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.658}
+{"type": "frame10", "ts": 358269.2634073, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.889}
+{"type": "frame10", "ts": 358269.3639876, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.122}
+{"type": "frame10", "ts": 358269.4632917, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.353}
+{"type": "frame10", "ts": 358269.5646913, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.587}
+{"type": "frame10", "ts": 358269.6643316, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.818}
+{"type": "frame10", "ts": 358269.7650757, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.052}
+{"silence": true, "type": "descriptors", "ts": 358269.771}
+{"type": "frame10", "ts": 358269.864857, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.283}
+{"type": "frame10", "ts": 358269.9633936, "bpm": 139.0, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.0, "beat_phase": 0.511}
+{"type": "session_stop", "ts": 358269.9746081}

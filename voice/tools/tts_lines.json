@@ -1,0 +1,26 @@
+{
+ "theme_lines": [
+  ["fire is burning higher, flames into the sky", ["fire"]],
+  ["dive into the deep blue ocean, waves of water", ["water"]],
+  ["we are flying through the stars and distant galaxies", ["space"]],
+  ["I feel your love inside my heart", ["love"]],
+  ["lost in the darkness of the midnight shadows", ["night"]],
+  ["the golden sun is rising, shining light on everyone", ["light"]],
+  ["deep in the jungle the forest trees are alive", ["nature"]],
+  ["machines and robots in a digital computer world", ["machine"]],
+  ["holy spirit, the gods are calling, divine and sacred", ["spirit"]],
+  ["move your body, dance to the rhythm", ["dance"]],
+  ["open your mind to a psychedelic dream", ["mind"]],
+  ["the storm is coming, thunder and rain are falling", ["storm"]],
+  ["money, diamonds and gold, we are rich", ["gold"]],
+  ["electric energy, feel the power and the voltage", ["electric"]]
+ ],
+ "neutral_lines": [
+  ["I went to the shop on Tuesday to buy a newspaper", []],
+  ["the meeting has been moved to three o'clock", []],
+  ["please remember to close the window before you leave", []],
+  ["she parked the car next to the post office", []],
+  ["we need two more chairs for the kitchen table", []],
+  ["the report is due at the end of the month", []]
+ ]
+}

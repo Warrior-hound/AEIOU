@@ -1,0 +1,160 @@
+// Rigs for set_b drawings whose parts are tagged in the drawing code (a.part(...)).
+// Part keys: exact label, or 'prefix*' = every label prefix0, prefix1, ... as its own part (stagger adds idx*stagger to phases; pivot 'auto' = bbox centre).
+// Pivots are in authoring units; split: true makes -r / -l mirrored parts.
+import { an } from './drawings.mjs';
+const TAU = Math.PI * 2;
+const stars = { pivot: 'auto', stagger: 0.27, anim: [an('pulse', 0.45, 'beat', 'hat'), an('sway', 0.5, '2bar', 'time')] };
+export const RIGS = {
+  'rocket': { parts: {
+    body: { pivot: [0, 0], anim: [an('bob', 0.008, 'beat', 'kick', 0, { axis: [1, 0] })] },
+    fin: { pivot: [0.2, -0.2], split: true, anim: [an('flap', 0.06, 'beat', 'kick')] },
+    window: { pivot: [0, 0.25], anim: [an('pulse', 0.1, 'beat', 'kick')] },
+    glint: { pivot: [0, 0.25], anim: [an('spin', TAU, 'bar', 'time'), an('flicker', 0.5, 'beat', 'hat')] },
+    flame: { pivot: [0, -0.58], anim: [an('wave', 0.022, 'half', 'time'), an('flicker', 0.3, 'beat', 'hat'), an('emit', 0.35, 'beat', 'kick', 0, { axis: [0, -1], shape: 'spark', count: 5, size: 0.04 })] },
+    flame2: { pivot: [0, -0.6], anim: [an('wave', 0.018, 'beat', 'time', 0.5), an('pulse', 0.2, 'beat', 'kick')] },
+    'star*': stars } },
+  'sun-face': { parts: {
+    ray: { pivot: [0, 0], anim: [an('pulse', 0.07, 'beat', 'kick')] },
+    wavy: { pivot: [0, 0], anim: [an('wave', 0.04, 'half', 'time'), an('sway', 0.08, '2bar', 'time')] },
+    shine: { pivot: [0, 0], anim: [an('spin', TAU, '2bar', 'time')] },
+    eye: { pivot: [0.18, 0.1], split: true, anim: [an('blink', 0.9, '2bar', 'time', 0.5)] },
+    mouth: { pivot: [0, -0.2], anim: [an('pulse', 0.12, 'beat', 'bass')] },
+    cheek: { pivot: [0.31, -0.06], split: true, anim: [an('spin', TAU, 'bar', 'time')] } } },
+  'moon-face': { parts: {
+    eye: { pivot: [-0.17, 0.14], anim: [an('flap', 0.15, '2bar', 'time')] },
+    brow: { pivot: [-0.18, 0.25], anim: [an('bob', 0.025, 'beat', 'snare')] },
+    cheek: { pivot: [-0.3, -0.12], anim: [an('spin', TAU, 'bar', 'time')] },
+    rim: { pivot: [-0.78, 0], anim: [an('draw', 1, '2bar', 'time')] },
+    'star*': stars } },
+  'comet': { parts: {
+    head: { pivot: [0.52, 0.47], anim: [an('pulse', 0.08, 'beat', 'kick')] },
+    tail: { pivot: [0.52, 0.47], anim: [an('wave', 0.03, 'half', 'time')] },
+    'streak*': { pivot: [0.52, 0.47], stagger: 0.17, anim: [an('wave', 0.04, 'half', 'time'), an('flicker', 0.35, 'beat', 'hat')] },
+    glint: { pivot: [0.52, 0.47], anim: [an('spin', TAU, 'beat', 'time')] },
+    'star*': stars } },
+  'black-hole': { parts: {
+    hole: { pivot: [0, 0], anim: [an('pulse', 0.05, 'beat', 'kick')] },
+    disk0: { pivot: [0.58, 0], anim: [an('wave', 0.012, 'beat', 'time')] },
+    disk1: { pivot: [0.74, 0], anim: [an('wave', 0.015, 'beat', 'time', 0.3)] },
+    disk2: { pivot: [0.92, 0], anim: [an('wave', 0.018, 'beat', 'time', 0.6)] },
+    lens: { pivot: [0, 0], anim: [an('pulse', 0.05, 'beat', 'bass')] },
+    lens2: { pivot: [0, 0], anim: [an('flicker', 0.5, 'beat', 'hat')] },
+    photon: { pivot: [0, 0], anim: [an('spin', TAU, 'bar', 'time')] },
+    'star*': stars } },
+  'headphones': { parts: {
+    cup: { pivot: [0.67, -0.38], split: true, anim: [an('pulse', 0.07, 'beat', 'kick')] },
+    cushion: { pivot: [0.52, -0.38], split: true, anim: [an('pulse', 0.05, 'beat', 'kick', 0.08)] },
+    slider: { pivot: [0.645, -0.03], split: true, anim: [an('bob', 0.015, 'beat', 'kick', 0.04)] },
+    pad: { pivot: [0, 0.8], anim: [an('draw', 1, 'bar', 'time')] },
+    sound: { pivot: [0.72, -0.38], split: true, anim: [an('pulse', 0.3, 'beat', 'kick'), an('flicker', 0.4, 'beat', 'hat')] } } },
+  'vinyl-record': { parts: {
+    grooves: { pivot: [-0.12, -0.06], anim: [an('spin', -TAU, 'bar', 'time')] },
+    label: { pivot: [-0.12, -0.06], anim: [an('spin', -TAU, 'bar', 'time'), an('pulse', 0.06, 'beat', 'kick')] },
+    shine: { pivot: [-0.12, -0.06], anim: [an('flicker', 0.3, 'beat', 'hat')] },
+    arm: { pivot: [0.74, 0.7], anim: [an('sway', 0.02, 'beat', 'time')] },
+    weight: { pivot: [0.74, 0.7], anim: [an('sway', 0.02, 'beat', 'time')] },
+    spark: { pivot: [0.2, -0.28], anim: [an('pulse', 0.6, 'beat', 'hat'), an('emit', 0.35, 'beat', 'hat', 0, { axis: [-0.3, -1], shape: 'spark', count: 4, size: 0.035 })] } } },
+  'disco-ball': { parts: {
+    'lat*': { pivot: 'auto', stagger: 0.14, anim: [an('flicker', 0.6, 'beat', 'hat')] },
+    'lon*': { pivot: 'auto', stagger: 0.14, anim: [an('flicker', 0.6, 'beat', 'hat', 0.5), an('wave', 0.01, 'beat', 'time')] },
+    cord: { pivot: [0, 0.98], anim: [an('wave', 0.015, 'bar', 'time')] },
+    glint: { pivot: [-0.24, 0.22], anim: [an('pulse', 0.6, 'beat', 'hat'), an('emit', 0.35, 'beat', 'hat', 0, { axis: [-0.3, -1], shape: 'spark', count: 4, size: 0.035 })] },
+    'star*': stars } },
+  'astronaut': { parts: { 'star*': stars } },
+  'speaker-stack': { parts: {
+    coneB: { pivot: [0, -0.45], anim: [an('pulse', 0.07, 'beat', 'kick')] }, capB: { pivot: [0, -0.45], anim: [an('pulse', 0.25, 'beat', 'bass', 0.05)] },
+    coneT: { pivot: [0, 0.3], anim: [an('pulse', 0.07, 'beat', 'kick', 0.1)] }, capT: { pivot: [0, 0.3], anim: [an('pulse', 0.25, 'beat', 'bass', 0.15)] },
+    tweeter: { pivot: [0, 0.71], anim: [an('flicker', 0.5, 'beat', 'hat'), an('pulse', 0.05, 'beat', 'hat')] },
+    'ringB*': { pivot: [0, -0.45], stagger: 0.1, anim: [an('pulse', 0.25, 'beat', 'kick'), an('flicker', 0.3, 'beat', 'hat')] },
+    'ringT*': { pivot: [0, 0.35], stagger: 0.1, anim: [an('pulse', 0.25, 'beat', 'kick', 0.05)] } } },
+  'dj-decks': { parts: {
+    head: { pivot: [0, 0.36], parent: 'torso', anim: [an('bob', 0.022, 'beat', 'kick'), an('sway', 0.05, 'bar', 'time')] },
+    torso: { pivot: [0, 0], anim: [an('bob', 0.008, 'beat', 'kick', 0.05)] },
+    scratch: { pivot: [-0.28, 0.22], parent: 'torso', anim: [an('sway', 0.07, 'beat', 'snare')] },
+    pump: { pivot: [0.28, 0.22], parent: 'torso', anim: [an('flap', 0.25, 'beat', 'kick')] },
+    platter: { pivot: [0, -0.18], anim: [an('draw', 1, 'beat', 'time')] },
+    tonearm: { pivot: [0, -0.15], anim: [an('flicker', 0.3, 'beat', 'hat')] },
+    knob: { pivot: [0, -0.15], anim: [an('pulse', 0.4, 'beat', 'hat')] },
+    fader: { pivot: [0, -0.215], anim: [an('bob', 0.03, 'bar', 'time', 0, { axis: [1, 0] })] },
+    cable: { pivot: [0.2, 0.44], parent: 'head', anim: [an('wave', 0.03, 'beat', 'kick')] },
+    'star*': stars } },
+  'raving-hands': { parts: { 'motion*': { pivot: 'auto', stagger: 0.5, anim: [an('flicker', 0.6, 'beat', 'hat')] }, 'star*': stars } },
+  'glowsticks': { parts: {
+    'stick*': { pivot: [0, -0.56], stagger: 0.15, anim: [an('sway', 0.06, 'bar', 'time'), an('flicker', 0.25, 'beat', 'hat')] },
+    band: { pivot: [0, -0.56], anim: [an('pulse', 0.05, 'beat', 'kick')] },
+    'star*': stars } },
+  'heart-bolt': { parts: {
+    heart: { pivot: [0, 0], anim: [an('pulse', 0.08, 'beat', 'kick')] },
+    bolt: { pivot: [0, 0], anim: [an('pulse', 0.08, 'beat', 'kick'), an('flicker', 0.6, 'beat', 'snare')] },
+    'spark*': { pivot: 'auto', stagger: 0.2, anim: [an('flicker', 0.7, 'beat', 'hat'), an('pulse', 0.5, 'beat', 'snare')] },
+    'star*': stars } },
+  'pyramid-eye': { parts: {
+    cap: { pivot: [0, 0.5], anim: [an('bob', 0.03, '2bar', 'time')] },
+    lid: { pivot: [0, 0.4], parent: 'cap', anim: [an('blink', 0.9, '2bar', 'time', 0.6)] },
+    iris: { pivot: [0, 0.4], parent: 'cap', anim: [an('blink', 0.9, '2bar', 'time', 0.6), an('orbit', 0.015, 'bar', 'time')] },
+    rays: { pivot: [0, 0.4], parent: 'cap', anim: [an('pulse', 0.08, 'beat', 'kick')] },
+    rays2: { pivot: [0, 0.4], parent: 'cap', anim: [an('flicker', 0.6, 'beat', 'hat')] },
+    bricks: { pivot: [0, -0.4], anim: [an('draw', 1, '2bar', 'time')] } } },
+  'eye-hand': { parts: {
+    fingers: { pivot: [0, 0.6], anim: [an('sway', 0.04, 'half', 'time')] },
+    thumb: { pivot: [0.21, 0.18], anim: [an('flap', 0.12, 'beat', 'snare')] },
+    lid: { pivot: [0, 0.37], anim: [an('blink', 0.9, '2bar', 'time', 0.3)] },
+    iris: { pivot: [0, 0.37], anim: [an('blink', 0.9, '2bar', 'time', 0.3), an('orbit', 0.015, 'bar', 'time')] },
+    brow: { pivot: [0, 0.57], anim: [an('bob', 0.025, 'beat', 'snare')] },
+    cuff: { pivot: [-0.18, -0.13], anim: [an('wave', 0.012, 'half', 'time')] },
+    rays: { pivot: [0, 0.55], anim: [an('pulse', 0.1, 'beat', 'kick')] },
+    rays2: { pivot: [0, 0.55], anim: [an('flicker', 0.6, 'beat', 'hat')] } } },
+  'skull-flowers': { parts: {
+    jaw: { pivot: [0, -0.6], anim: [an('bob', -0.03, 'beat', 'snare')] },
+    socket: { pivot: [0, 0.05], anim: [an('pulse', 0.06, 'beat', 'kick')] },
+    crack: { pivot: [0.22, 0.7], anim: [an('flicker', 0.6, 'beat', 'hat')] },
+    petals1: { pivot: [-0.42, 0.64], anim: [an('sway', 0.15, 'bar', 'time')] }, center1: { pivot: [-0.42, 0.64], anim: [an('pulse', 0.25, 'beat', 'kick')] },
+    petals2: { pivot: [0.5, 0.78], anim: [an('sway', 0.18, 'bar', 'time', 0.5)] }, center2: { pivot: [0.5, 0.78], anim: [an('pulse', 0.25, 'beat', 'kick', 0.1)] },
+    leaf0: { pivot: [-0.2, 0.72], anim: [an('sway', 0.1, 'half', 'time')] }, leaf1: { pivot: [-0.62, 0.46], anim: [an('sway', 0.12, 'half', 'time', 0.3)] },
+    leaf2: { pivot: [0.42, 0.66], anim: [an('sway', 0.12, 'half', 'time', 0.6)] } } },
+  'melting-clock': { parts: {
+    face: { pivot: [-0.1, 0.37], anim: [an('wave', 0.012, 'bar', 'time')] },
+    bezel: { pivot: [-0.1, 0.37], anim: [an('wave', 0.015, 'bar', 'time', 0.2)] },
+    hour: { pivot: [0.04, 0.02], anim: [an('spin', -TAU, '2bar', 'time')] },
+    minute: { pivot: [0.04, 0.02], anim: [an('spin', -TAU, 'bar', 'time')] },
+    'tick*': { pivot: 'auto', stagger: 0.08, anim: [an('flicker', 0.6, 'beat', 'hat')] },
+    'drop*': { pivot: 'auto', stagger: 0.5, anim: [an('bob', 0.05, 'half', 'time', 0, { axis: [0, -1] }), an('flicker', 0.4, 'beat', 'hat')] },
+    knob: { pivot: [-0.08, 0.41], anim: [an('bob', 0.02, 'beat', 'kick')] } } },
+  'impossible-stairs': { parts: {
+    'step*': { pivot: 'auto', stagger: 0.0625, anim: [an('flicker', 0.7, 'beat', 'time')] },
+    loopO: { pivot: [0, 0], anim: [an('draw', 1, '2bar', 'time')] },
+    loopI: { pivot: [0, 0], anim: [an('draw', 1, '2bar', 'time', 0.5)] } } },
+  'spiral-face': { parts: {
+    eye: { pivot: [0.24, 0.12], split: true, anim: [an('spin', -TAU, 'bar', 'time')] },
+    brow: { pivot: [0.24, 0.3], split: true, anim: [an('bob', 0.025, 'beat', 'snare')] },
+    mouth: { pivot: [0, -0.38], anim: [an('pulse', 0.1, 'beat', 'bass')] },
+    third: { pivot: [0, 0.52], anim: [an('pulse', 0.3, 'beat', 'kick')] },
+    'ring*': { pivot: [0, 0], stagger: 0.125, anim: [an('pulse', 0.05, 'beat', 'time'), an('flicker', 0.3, 'beat', 'hat')] } } },
+  'crystal-cluster': { parts: {
+    'facet*': { pivot: 'auto', stagger: 0.17, anim: [an('flicker', 0.6, 'beat', 'hat')] },
+    'star*': stars } },
+  'cosmic-eye': { parts: {
+    lidU: { pivot: [0, 0], anim: [an('blink', 0.85, '2bar', 'time', 0.5)] },
+    lashes: { pivot: [0, 0], anim: [an('blink', 0.85, '2bar', 'time', 0.5), an('wave', 0.015, 'half', 'time')] },
+    galaxy: { pivot: [0, 0.02], anim: [an('spin', TAU, '2bar', 'time')] },
+    iris: { pivot: [0, 0.02], anim: [an('pulse', 0.05, 'beat', 'kick')] },
+    pupil: { pivot: [0, 0.02], anim: [an('pulse', 0.4, 'beat', 'kick')] },
+    brow: { pivot: [0, 0.65], anim: [an('bob', 0.03, 'beat', 'snare')] },
+    'star*': stars } },
+  'palm-sunset': { parts: {
+    'frond*': { pivot: [-0.3, 0.52], stagger: 0.13, anim: [an('sway', 0.05, 'bar', 'time')] },
+    'sun*': { pivot: [0.18, -0.3], stagger: 0.1, anim: [an('pulse', 0.03, 'beat', 'kick')] },
+    'water*': { pivot: 'auto', stagger: 0.25, anim: [an('flicker', 0.5, 'beat', 'hat'), an('bob', 0.012, 'half', 'time', 0, { axis: [1, 0] })] },
+    'bird*': { pivot: 'auto', stagger: 0.5, anim: [an('bob', 0.03, 'half', 'time'), an('flap', 0.15, 'beat', 'time')] } } },
+  'mountain-sun': { parts: {
+    sun: { pivot: [0.42, 0.36], anim: [an('bob', 0.015, '2bar', 'time')] },
+    ray: { pivot: [0.42, 0.36], anim: [an('pulse', 0.12, 'beat', 'kick'), an('flicker', 0.3, 'beat', 'hat')] },
+    snow: { pivot: [0, 0.4], anim: [an('flicker', 0.4, 'beat', 'hat')] },
+    'refl*': { pivot: 'auto', stagger: 0.3, anim: [an('wave', 0.015, 'bar', 'time'), an('flicker', 0.3, 'beat', 'hat')] },
+    'lake*': { pivot: 'auto', stagger: 0.4, anim: [an('bob', 0.02, 'half', 'time', 0, { axis: [1, 0] })] } } },
+  'great-wave': { parts: {
+    crest: { pivot: [-0.95, -0.72], anim: [an('wave', 0.02, 'bar', 'time')] },
+    'flow*': { pivot: [-0.95, -0.72], stagger: 0.15, anim: [an('wave', 0.02, 'bar', 'time')] },
+    'spray*': { pivot: 'auto', stagger: 0.2, anim: [an('bob', 0.05, 'beat', 'hat'), an('flicker', 0.4, 'beat', 'hat')] },
+    small: { pivot: [-0.2, -0.72], anim: [an('wave', 0.03, 'half', 'time')] } } },
+};

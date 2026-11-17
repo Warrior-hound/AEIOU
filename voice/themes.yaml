@@ -1,0 +1,74 @@
+# aeiou voice: lyric THEMES.  Recognised words steer imagery only and are never displayed.
+#
+# Each theme has
+#   description : a sentence the embedding model compares phrases against
+#   keywords    : words that hit the theme directly (lower case; plurals and -ing/-ed forms match too)
+#   hint        : free-form notes for the visualizer (palette / generator family); passed in `hello`
+# Add, remove or rename themes freely; the service reloads this file on start.
+#
+# Tuning (all optional):
+settings:
+  decay_bars: 12          # e-folding time of a theme score in bars (fades out over ~16-32 bars)
+  keyword_strength: 0.55  # how much one direct keyword hit adds (score = 1-(1-s)(1-k*p))
+  semantic_min_sim: 0.58  # word-level cosine similarity needed for a semantic (non-keyword) hit
+  phrase_min_sim: 0.45    # phrase-level similarity needed for a phrase hit
+  semantic_strength: 0.35
+  min_word_prob: 0.5      # ASR word probability threshold (also applied in the ASR worker)
+
+themes:
+  fire:
+    description: fire, flames, burning heat, inferno, blaze
+    keywords: [fire, flame, flames, burn, burning, blaze, inferno, heat, hot, ignite, smoke, ash, ember, embers, lava, volcano]
+    hint: red/orange/yellow palette, flame and ember particle generators
+  water:
+    description: water, the ocean and the sea, waves, rivers, swimming, underwater depths
+    keywords: [water, ocean, sea, wave, waves, river, swim, underwater, deep, blue, tide, flood, drown, liquid, wet, mermaid]
+    hint: deep blue/cyan/teal, fluid and caustic generators
+  space:
+    description: outer space, the cosmos, stars, galaxies, planets, the universe
+    keywords: [space, star, stars, galaxy, galaxies, cosmos, cosmic, universe, planet, planets, moon, orbit, astronaut, alien, nebula, sky, infinity]
+    hint: black/violet/starfield, nebula and tunnel generators
+  love:
+    description: love and romance, the heart, kissing, holding each other, desire
+    keywords: [love, lover, heart, kiss, baby, darling, desire, romance, forever, embrace, beautiful]
+    hint: pink/magenta/warm red, soft bloom, heart-like radial forms
+  night:
+    description: night, darkness, shadows, midnight, black, the dark
+    keywords: [night, dark, darkness, shadow, shadows, midnight, black, nightfall, evening, moonlight, nocturnal]
+    hint: near-black with deep blue/purple accents, low key, strobe-friendly
+  light:
+    description: light and the sun, sunshine, sunrise, shining bright, daylight
+    keywords: [light, sun, sunshine, sunrise, shine, shining, bright, glow, daylight, dawn, morning, rays, radiant]
+    hint: white/gold/yellow, rays, flares, high key
+  nature:
+    description: nature, forests, jungle, trees, plants, animals, earth, mountains, flowers
+    keywords: [nature, forest, jungle, tree, trees, leaf, leaves, plant, plants, flower, flowers, earth, mountain, animal, wild, garden, grow, green, roots, mushroom]
+    hint: green/earth tones, organic growth, fractal plants
+  machine:
+    description: machines, robots, computers, digital technology, the future, cyborgs, code
+    keywords: [machine, machines, robot, robots, computer, digital, cyber, cyborg, android, technology, code, data, binary, program, future, metal, electronic]
+    hint: monochrome/cyan/green-on-black, grids, glitch, scanlines (techno flavour)
+  spirit:
+    description: spirit, god, the divine, heaven, the soul, prayer, sacred, angels, shamans
+    keywords: [spirit, god, gods, goddess, divine, holy, heaven, soul, pray, prayer, sacred, angel, angels, shaman, temple, om, karma, eternal, saint, lord]
+    hint: gold/white/violet, mandalas, sacred geometry (psy flavour)
+  dance:
+    description: dancing, moving the body, rhythm, the dance floor, jumping, partying
+    keywords: [dance, dancing, dancer, body, rhythm, groove, jump, shake, party, club, rave]
+    hint: high motion, body/figure forms, pulsing on the beat
+  mind:
+    description: the mind, dreams, psychedelic visions, consciousness, hallucination, imagination, trip
+    keywords: [mind, dream, dreams, dreaming, psychedelic, vision, visions, consciousness, conscious, trip, hallucination, imagine, imagination, illusion, thoughts, brain]
+    hint: kaleidoscope, fractal zooms, colour cycling (psy flavour)
+  storm:
+    description: storms, rain, thunder and lightning, wind, clouds, hurricanes
+    keywords: [storm, rain, raining, thunder, lightning, wind, cloud, clouds, hurricane, tornado, rainstorm, tempest, hail, drops]
+    hint: grey/blue/white flashes, rain streaks, lightning strikes on accents
+  gold:
+    description: gold, money, riches, wealth, diamonds, luxury, treasure
+    keywords: [gold, golden, money, cash, rich, riches, wealth, diamond, diamonds, treasure, luxury, jewel, jewels, crown, king, queen, dollar]
+    hint: gold/black, metallic shine, glints
+  electric:
+    description: electricity, electric energy, power, voltage, sparks, lasers, current
+    keywords: [electric, electricity, energy, power, voltage, spark, sparks, laser, lasers, current, charge, volt, neon, wire, shock, plasma]
+    hint: electric blue/violet/white, arcs, lasers, high contrast

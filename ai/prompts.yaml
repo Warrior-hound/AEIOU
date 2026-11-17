@@ -1,0 +1,140 @@
+# aeiou style playlist. Edit freely while the engine runs; it hot-reloads on save
+# (or send {"type":"control","cmd":"reload"}).
+#
+# Art direction: HeavyM-style. Mostly black, crisp neon lines and solid shapes, 1-2 colours.
+# The AI is a special-moment layer on top of the visualizer, so most styles are minimal and
+# graphic. A few wilder "peak" styles are kept for big drops.
+#
+# Per style:
+#   name      label shown in status/overlays
+#   prompt    what to paint (the defaults.suffix is appended)
+#   palette   1-3 colours. The input is recoloured with a black->c1->c2 gradient map before
+#             diffusion (so the model paints in these colours) and the output is lightly graded too.
+#             Leave it out for no grading.
+#   calm      true = used in quiet breakdowns
+#   peak      true = wild/maximal; only picked on drops (and by manual next/prev)
+#   strength  optional extra strength offset (-0.2..+0.2) for this style
+#   phase     "gathering" = only allowed in the opening gathering phase (letters / text / typography).
+#             Styles without a phase are party styles. In the party phase gathering styles are
+#             excluded from rotation AND from manual selection. Switch with --phase or
+#             {"type":"control","cmd":"phase","value":"party"|"gathering"}.
+#   negative  negative prompt. The engine always appends "text, letters, words, typography,
+#             watermark, signature" to party-phase styles. NOTE: negatives only take effect with
+#             --cfg > 1 (sd-turbo normally runs without classifier-free guidance); the prompts below
+#             also avoid text-inducing words (signs, calligraphy, interface, labels).
+
+defaults:
+  suffix: ", pure black background, high contrast, glowing, sharp, minimal, dark"
+  negative: "rainbow, pastel, washed out, cluttered, low contrast, grey, blurry, text, letters, words, typography, watermark, signature"
+
+styles:
+  # --- core HeavyM language: lines/shapes on black, 1-2 colours ---
+  - name: neon line art
+    prompt: "thin glowing neon line art, single continuous lines, vector stroke drawing on black"
+    palette: ["#ff2bd6", "#36f3ff"]
+  - name: laser wireframe
+    prompt: "green laser wireframe geometry, 3d wireframe mesh, laser beams in darkness, vector display"
+    palette: ["#00ff6a", "#d8ffe8"]
+  - name: minimal geometric neon
+    prompt: "minimal geometric neon shapes, triangles and circles of light, clean bauhaus composition, neon tubes"
+    palette: ["#ff3c00", "#ffd000"]
+  - name: chrome on black
+    prompt: "polished chrome sculpture on black, liquid metal edges, specular highlights, studio product shot"
+    palette: ["#4a6cff", "#ffffff"]
+  - name: mono cyan
+    prompt: "monochrome cyan glowing hologram, tron light lines, scanlines, abstract geometry on black"
+    palette: ["#00e5ff"]
+  - name: mono magenta
+    prompt: "monochrome magenta neon glow, light trails, long exposure light painting on black"
+    palette: ["#ff1f8e"]
+  - name: ink on black
+    prompt: "abstract white ink brush strokes on black paper, sumi-e splashes, splatter, bold gestures"
+    palette: ["#ffffff"]
+  - name: blueprint lines
+    prompt: "blueprint style geometric line drawing, thin white and cyan construction lines, grid, abstract"
+    palette: ["#1e6bff", "#bfe9ff"]
+  - name: neon tunnel
+    prompt: "infinite neon tunnel of light rings, symmetrical, vanishing point, red and white neon"
+    palette: ["#ff0030", "#ffffff"]
+  - name: circuit glow
+    prompt: "glowing circuit board traces, golden lines and nodes, electric pulses, macro, tron"
+    palette: ["#ffae00", "#ff4d00"]
+  - name: sound waves
+    prompt: "glowing oscilloscope sound waves, audio waveform lines, sine waves of light, minimal"
+    palette: ["#00ff9c", "#00a2ff"]
+  - name: lava lines
+    prompt: "glowing molten lava cracks on black volcanic rock, thin orange fissures, embers"
+    palette: ["#ff2a00", "#ffa000"]
+  - name: deep ocean glow
+    prompt: "bioluminescent jellyfish in black deep sea, glowing tentacles, cyan light points"
+    palette: ["#0040ff", "#00e5ff"]
+  - name: aurora lines
+    prompt: "aurora ribbons of light over black night, flowing curtains, sharp light bands"
+    palette: ["#00ffa8", "#8a2bff"]
+  - name: golden temple lines
+    prompt: "ornate golden filigree linework on black, sacred geometry, gold leaf engraving"
+    palette: ["#ffb300", "#fff1c1"]
+  - name: stained glass dark
+    prompt: "stained glass with thick black lead lines, glowing ruby and sapphire glass, cathedral at night"
+    palette: ["#ff0040", "#2050ff"]
+
+  # --- peaks: wilder, maximal (used on drops) ---
+  - name: cyberpunk city
+    peak: true
+    prompt: "neon cyberpunk city at night, rain, magenta and cyan neon lights, light beams, dark alleys"
+    palette: ["#ff1fb4", "#00d9ff"]
+  - name: fractal jungle
+    peak: true
+    prompt: "psychedelic fractal jungle at night, glowing mushrooms, kaleidoscopic neon leaves"
+    palette: ["#39ff14", "#ff00e1"]
+  - name: cosmic nebula
+    peak: true
+    prompt: "cosmic nebula in black space, swirling violet and teal gas, bright star clusters"
+    palette: ["#7a00ff", "#00ffd5"]
+  - name: fire storm
+    peak: true
+    prompt: "roaring fire storm, flames and sparks exploding out of darkness, intense heat"
+    palette: ["#ff1a00", "#ffc400"]
+  - name: laser rave
+    peak: true
+    prompt: "underground rave, red and green laser beams cutting through fog, strobe, crowd silhouettes"
+    palette: ["#ff0030", "#00ff50"]
+  - name: glitch
+    peak: true
+    prompt: "digital glitch art, rgb split, datamosh blocks, scanlines, corrupted neon signal on black"
+    palette: ["#ff0055", "#00f0ff"]
+
+  # --- calm / breakdown ---
+  - name: misty moon
+    calm: true
+    prompt: "single glowing moon behind thin mist, dark night sky, quiet, cinematic"
+    palette: ["#5a7dff", "#e0e8ff"]
+  - name: deep water light
+    calm: true
+    prompt: "faint sunbeams in deep dark water, slow caustic light lines, serene abyss"
+    palette: ["#0030a0", "#40e0ff"]
+  - name: smoke ribbons
+    calm: true
+    prompt: "thin ribbons of smoke lit by a single coloured light, black background, slow and elegant"
+    palette: ["#c040ff", "#ffffff"]
+  - name: fireflies
+    calm: true
+    prompt: "fireflies in a dark forest at night, tiny warm light points, soft depth"
+    palette: ["#ffb000", "#fff0a0"]
+
+  # --- gathering phase only (letters / typography allowed) ---
+  - name: aeiou vowels
+    phase: gathering
+    prompt: "giant neon tube letters a e i o u, glowing sign on black wall, crisp neon typography"
+    negative: "rainbow, pastel, washed out, cluttered, blurry, watermark"
+    palette: ["#b44dff", "#36f3ff"]
+  - name: aeiou chrome letters
+    phase: gathering
+    prompt: "chrome 3d letters AEIOU floating in darkness, reflective metal typography, studio light"
+    negative: "rainbow, pastel, washed out, cluttered, blurry, watermark"
+    palette: ["#4a6cff", "#ffffff"]
+  - name: aeiou laser type
+    phase: gathering
+    prompt: "laser projection of the word AEIOU, green laser typography on black, beams in haze"
+    negative: "rainbow, pastel, washed out, cluttered, blurry, watermark"
+    palette: ["#00ff6a"]

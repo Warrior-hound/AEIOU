@@ -1,0 +1,55 @@
+== dry
+tts                    files= 10  framewise=0.471  per-file=0.600  'vowel' field=0.369
+   A: framewise 0.72   frames->A,E,I,O,U [114, 4, 0, 13, 29]
+   E: framewise 0.52   frames->A,E,I,O,U [3, 71, 54, 0, 19]
+   I: framewise 0.61   frames->A,E,I,O,U [4, 14, 84, 16, 21]
+   O: framewise 0.01   frames->A,E,I,O,U [58, 14, 0, 1, 67]
+   U: framewise 0.50   frames->A,E,I,O,U [10, 45, 14, 0, 70]
+vocalset_arpeggios     files= 25  framewise=0.765  per-file=0.840  'vowel' field=0.722
+   A: framewise 0.81   frames->A,E,I,O,U [1735, 0, 0, 353, 56]
+   E: framewise 0.90   frames->A,E,I,O,U [16, 2240, 175, 0, 54]
+   I: framewise 0.75   frames->A,E,I,O,U [0, 644, 1540, 0, 0]
+   O: framewise 0.76   frames->A,E,I,O,U [386, 0, 0, 1649, 28]
+   U: framewise 0.61   frames->A,E,I,O,U [11, 0, 14, 734, 1517]
+vocalset_long          files= 25  framewise=0.647  per-file=0.720  'vowel' field=0.600
+   A: framewise 0.50   frames->A,E,I,O,U [906, 193, 0, 545, 405]
+   E: framewise 0.75   frames->A,E,I,O,U [2, 1161, 335, 0, 46]
+   I: framewise 0.68   frames->A,E,I,O,U [3, 663, 938, 0, 0]
+   O: framewise 0.72   frames->A,E,I,O,U [390, 6, 0, 1003, 0]
+   U: framewise 0.59   frames->A,E,I,O,U [191, 6, 8, 316, 1283]
+== bed 0 dB
+vocalset_long          files= 25  framewise=0.604  per-file=0.680  'vowel' field=0.601
+   A: framewise 0.39   frames->A,E,I,O,U [652, 121, 0, 490, 777]
+   E: framewise 0.71   frames->A,E,I,O,U [4, 1094, 326, 0, 101]
+   I: framewise 0.62   frames->A,E,I,O,U [1, 708, 834, 0, 2]
+   O: framewise 0.55   frames->A,E,I,O,U [320, 0, 0, 791, 259]
+   U: framewise 0.74   frames->A,E,I,O,U [186, 3, 0, 126, 1419]
+vocalset_arpeggios     files= 25  framewise=0.737  per-file=0.840  'vowel' field=0.739
+   A: framewise 0.69   frames->A,E,I,O,U [1479, 0, 0, 369, 295]
+   E: framewise 0.85   frames->A,E,I,O,U [0, 2120, 203, 0, 153]
+   I: framewise 0.70   frames->A,E,I,O,U [0, 775, 1398, 0, 0]
+   O: framewise 0.72   frames->A,E,I,O,U [296, 0, 0, 1547, 214]
+   U: framewise 0.73   frames->A,E,I,O,U [5, 0, 34, 543, 1682]
+== bed -6 dB
+vocalset_arpeggios     files= 25  framewise=0.714  per-file=0.840  'vowel' field=0.718
+   A: framewise 0.55   frames->A,E,I,O,U [1185, 0, 0, 456, 511]
+   E: framewise 0.83   frames->A,E,I,O,U [2, 2073, 189, 2, 206]
+   I: framewise 0.66   frames->A,E,I,O,U [0, 859, 1298, 2, 11]
+   O: framewise 0.71   frames->A,E,I,O,U [213, 0, 0, 1519, 331]
+   U: framewise 0.81   frames->A,E,I,O,U [18, 0, 34, 376, 1826]
+== synthetic dry
+confusion (rows=true A E I O U; cols=pred A E I O U none):
+  A [6 3 0 0 0 0]
+  E [0 0 9 0 0 0]
+  I [0 0 9 0 0 0]
+  O [3 0 0 6 0 0]
+  U [1 1 0 1 6 0]
+segment accuracy 0.600  framewise argmax 0.586  'vowel' field correct 0.538
+  men: framewise 0.785
+  women: framewise 0.581
+  child: framewise 0.391
+   miss ('men', 100, 'E', 'I') 0.00
+   miss ('men', 150, 'E', 'I') 0.00
+   miss ('men', 220, 'E', 'I') 0.00
+== synthetic bed 0
+segment accuracy 0.578  framewise argmax 0.568  'vowel' field correct 0.576

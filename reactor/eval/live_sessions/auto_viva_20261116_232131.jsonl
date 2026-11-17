@@ -1,0 +1,768 @@
+{"type": "session_start", "ts": 358336.0064295, "wall": 1794889291.4515812, "device": "Headphones (AirPods Pro - Find My) [Loopback]", "offset_ms": 0.0, "sr": 48000, "teacher": true}
+{"type": "frame10", "ts": 358336.083734, "bpm": 138.99, "state": "intro", "build": 0.0, "energy": 0.981, "conf": 0.476, "beat_phase": 0.315}
+{"type": "frame10", "ts": 358336.1836701, "bpm": 138.98, "state": "intro", "build": 0.0, "energy": 0.965, "conf": 0.633, "beat_phase": 0.547}
+{"type": "kick", "ts": 358336.1956, "t": 358336.1913, "strength": 0.902, "lat_ms": 4.3}
+{"energy": 0.981, "intensity": 0.99, "brightness": 0.943, "roughness": 0.104, "density": 0.594, "melodic": 0.0, "harmonic_ratio": 0.623, "acid": 0.398, "mood": "major", "mood_conf": 0.25, "key": "C#", "tempo_class": "psy-fast", "bpm": 139.0, "flavor": "other", "flavor_conf": 0.0, "onset_rate": 0.0, "state": "intro", "novelty": 0.0, "type": "descriptors", "ts": 358336.2322}
+{"type": "frame10", "ts": 358336.2843409, "bpm": 138.98, "state": "intro", "build": 0.0, "energy": 1.0, "conf": 0.003, "beat_phase": 0.78}
+{"type": "beat_commit", "ts": 358336.334532, "index": 1, "t_beat": 358336.3794, "at": 358336.3794, "bar_beat": 1, "downbeat": false, "bar": 0, "bpm": 138.98, "conf": 0.0, "kick_expected": false}
+{"type": "frame10", "ts": 358336.3842098, "bpm": 138.98, "state": "intro", "build": 0.0, "energy": 0.993, "conf": 0.0, "beat_phase": 0.011}
+{"type": "frame10", "ts": 358336.4836727, "bpm": 138.98, "state": "intro", "build": 0.0, "energy": 0.979, "conf": 0.0, "beat_phase": 0.241}
+{"type": "frame10", "ts": 358336.584276, "bpm": 138.87, "state": "intro", "build": 0.0, "energy": 0.964, "conf": 0.0, "beat_phase": 0.475}
+{"type": "kick", "ts": 358336.6161, "t": 358336.6126, "strength": 0.56, "lat_ms": 3.5}
+{"type": "frame10", "ts": 358336.6843215, "bpm": 138.87, "state": "intro", "build": 0.0, "energy": 0.98, "conf": 0.0, "beat_phase": 0.706}
+{"type": "beat_commit", "ts": 358336.7573834, "index": 2, "t_beat": 358336.8111, "at": 358336.8111, "bar_beat": 2, "downbeat": false, "bar": 0, "bpm": 138.78, "conf": 0.0, "kick_expected": false}
+{"type": "frame10", "ts": 358336.7770795, "bpm": 138.78, "state": "intro", "build": 0.0, "energy": 0.994, "conf": 0.0, "beat_phase": 0.921}
+{"type": "frame10", "ts": 358336.8854672, "bpm": 138.78, "state": "intro", "build": 0.0, "energy": 0.983, "conf": 0.0, "beat_phase": 0.172}
+{"type": "frame10", "ts": 358336.9846025, "bpm": 138.71, "state": "intro", "build": 0.0, "energy": 0.969, "conf": 0.0, "beat_phase": 0.402}
+{"type": "kick", "ts": 358337.0554, "t": 358337.0526, "strength": 0.615, "lat_ms": 2.7}
+{"type": "frame10", "ts": 358337.0846015, "bpm": 138.71, "state": "intro", "build": 0.0, "energy": 0.957, "conf": 0.0, "beat_phase": 0.633}
+{"type": "frame10", "ts": 358337.1840609, "bpm": 138.65, "state": "intro", "build": 0.0, "energy": 0.993, "conf": 0.0, "beat_phase": 0.863}
+{"type": "beat_commit", "ts": 358337.1963655, "index": 3, "t_beat": 358337.2435, "at": 358337.2435, "bar_beat": 2, "downbeat": false, "bar": 0, "bpm": 138.65, "conf": 0.0, "kick_expected": false}
+{"energy": 0.988, "intensity": 0.564, "brightness": 0.883, "roughness": 0.309, "density": 0.875, "melodic": 0.0, "harmonic_ratio": 0.564, "acid": 0.182, "mood": "major", "mood_conf": 0.48, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.6, "flavor": "other", "flavor_conf": 0.84, "onset_rate": 2.0, "state": "intro", "novelty": 0.0, "type": "descriptors", "ts": 358337.2375}
+{"type": "frame10", "ts": 358337.2768569, "bpm": 138.66, "state": "intro", "build": 0.0, "energy": 0.982, "conf": 0.0, "beat_phase": 0.077}
+{"type": "frame10", "ts": 358337.3769883, "bpm": 138.66, "state": "intro", "build": 0.0, "energy": 0.967, "conf": 0.0, "beat_phase": 0.308}
+{"type": "teacher", "beats": [358332.6686488, 358333.1286488], "downbeats": [358333.1286488], "until": 358333.2739821333, "sections": [], "bpm": 136.36363636291478, "run_ms": 122.9, "device": "cuda", "ts": 358337.4767}
+{"type": "frame10", "ts": 358337.4844104, "bpm": 138.68, "state": "intro", "build": 0.0, "energy": 0.952, "conf": 0.0, "beat_phase": 0.557}
+{"type": "kick", "ts": 358337.4945, "t": 358337.4846, "strength": 0.568, "lat_ms": 9.9}
+{"type": "frame10", "ts": 358337.5840044, "bpm": 138.68, "state": "intro", "build": 0.0, "energy": 0.996, "conf": 0.0, "beat_phase": 0.787}
+{"type": "beat_commit", "ts": 358337.6269673, "index": 4, "t_beat": 358337.6762, "at": 358337.6762, "bar_beat": 2, "downbeat": false, "bar": 0, "bpm": 138.59, "conf": 0.0, "kick_expected": false}
+{"type": "frame10", "ts": 358337.6776419, "bpm": 138.59, "state": "intro", "build": 0.0, "energy": 0.996, "conf": 0.0, "beat_phase": 0.003}
+{"type": "frame10", "ts": 358337.7772136, "bpm": 138.51, "state": "intro", "build": 0.0, "energy": 0.982, "conf": 0.0, "beat_phase": 0.234}
+{"type": "frame10", "ts": 358337.8772315, "bpm": 138.51, "state": "intro", "build": 0.0, "energy": 0.968, "conf": 0.0, "beat_phase": 0.465}
+{"type": "beat_commit", "ts": 358337.9382813, "index": 5, "t_beat": 358337.9043, "at": 358337.9043, "bar_beat": 3, "downbeat": false, "bar": 0, "bpm": 138.44, "conf": 0.0, "kick_expected": false}
+{"type": "kick", "ts": 358337.9391, "t": 358337.9327, "strength": 0.582, "lat_ms": 6.4}
+{"type": "frame10", "ts": 358337.9776314, "bpm": 138.44, "state": "intro", "build": 0.0, "energy": 0.972, "conf": 0.0, "beat_phase": 0.169}
+{"type": "frame10", "ts": 358338.0846469, "bpm": 138.43, "state": "intro", "build": 0.0, "energy": 0.985, "conf": 0.523, "beat_phase": 0.416}
+{"type": "kick", "ts": 358338.1652, "t": 358338.1593, "strength": 0.607, "lat_ms": 5.9}
+{"type": "frame10", "ts": 358338.1860018, "bpm": 138.35, "state": "intro", "build": 0.0, "energy": 0.977, "conf": 0.991, "beat_phase": 0.649}
+{"energy": 0.997, "intensity": 0.928, "brightness": 0.819, "roughness": 0.565, "density": 0.893, "melodic": 0.0, "harmonic_ratio": 0.536, "acid": 0.155, "mood": "major", "mood_conf": 0.55, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.3, "flavor": "other", "flavor_conf": 0.84, "onset_rate": 3.47, "state": "intro", "novelty": 0.0, "type": "descriptors", "ts": 358338.2451}
+{"type": "frame10", "ts": 358338.2792089, "bpm": 138.27, "state": "intro", "build": 0.0, "energy": 1.0, "conf": 0.986, "beat_phase": 0.863}
+{"type": "beat_commit", "ts": 358338.2855651, "index": 6, "t_beat": 358338.3387, "at": 358338.3387, "bar_beat": 0, "downbeat": true, "bar": 1, "bpm": 138.27, "conf": 0.986, "kick_expected": false, "bar_in_phrase": 1}
+{"type": "frame10", "ts": 358338.3844484, "bpm": 138.24, "state": "intro", "build": 0.0, "energy": 0.991, "conf": 0.982, "beat_phase": 0.104}
+{"type": "frame10", "ts": 358338.4776436, "bpm": 138.17, "state": "intro", "build": 0.0, "energy": 0.979, "conf": 0.979, "beat_phase": 0.318}
+{"type": "frame10", "ts": 358338.5771496, "bpm": 138.12, "state": "intro", "build": 0.0, "energy": 0.965, "conf": 0.977, "beat_phase": 0.545}
+{"type": "frame10", "ts": 358338.6836353, "bpm": 138.06, "state": "intro", "build": 0.0, "energy": 0.993, "conf": 0.975, "beat_phase": 0.789}
+{"type": "beat_commit", "ts": 358338.7263236, "index": 7, "t_beat": 358338.7758, "at": 358338.7758, "bar_beat": 2, "downbeat": false, "bar": 1, "bpm": 138.03, "conf": 0.974, "kick_expected": false}
+{"type": "frame10", "ts": 358338.7843414, "bpm": 138.01, "state": "intro", "build": 0.0, "energy": 0.991, "conf": 0.973, "beat_phase": 0.019}
+{"type": "frame10", "ts": 358338.8846058, "bpm": 137.96, "state": "intro", "build": 0.0, "energy": 0.979, "conf": 0.974, "beat_phase": 0.248}
+{"type": "frame10", "ts": 358338.9771459, "bpm": 137.92, "state": "intro", "build": 0.0, "energy": 0.965, "conf": 0.974, "beat_phase": 0.459}
+{"type": "frame10", "ts": 358339.0850418, "bpm": 137.87, "state": "intro", "build": 0.0, "energy": 0.969, "conf": 0.973, "beat_phase": 0.705}
+{"type": "beat_commit", "ts": 358339.165337, "index": 8, "t_beat": 358339.214, "at": 358339.214, "bar_beat": 3, "downbeat": false, "bar": 1, "bpm": 137.85, "conf": 0.973, "kick_expected": false}
+{"type": "frame10", "ts": 358339.1840974, "bpm": 137.84, "state": "intro", "build": 0.0, "energy": 0.969, "conf": 0.973, "beat_phase": 0.931}
+{"type": "state", "t": 358338.7758, "state": "normal", "ts": 358339.2117}
+{"energy": 0.964, "intensity": 0.773, "brightness": 0.839, "roughness": 0.173, "density": 0.843, "melodic": 0.049, "harmonic_ratio": 0.545, "acid": 0.109, "mood": "major", "mood_conf": 0.64, "key": "C#", "tempo_class": "psy-fast", "bpm": 137.8, "flavor": "other", "flavor_conf": 0.83, "onset_rate": 3.18, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358339.2509}
+{"type": "frame10", "ts": 358339.2852492, "bpm": 137.79, "state": "normal", "build": 0.0, "energy": 0.973, "conf": 0.977, "beat_phase": 0.162}
+{"type": "frame10", "ts": 358339.3865628, "bpm": 137.81, "state": "normal", "build": 0.0, "energy": 0.991, "conf": 0.985, "beat_phase": 0.394}
+{"type": "frame10", "ts": 358339.4769584, "bpm": 137.83, "state": "normal", "build": 0.0, "energy": 0.981, "conf": 0.991, "beat_phase": 0.601}
+{"type": "frame10", "ts": 358339.5841881, "bpm": 137.82, "state": "normal", "build": 0.0, "energy": 0.968, "conf": 0.994, "beat_phase": 0.847}
+{"type": "beat_commit", "ts": 358339.6040195, "index": 9, "t_beat": 358339.6509, "at": 358339.6509, "bar_beat": 0, "downbeat": true, "bar": 2, "bpm": 137.81, "conf": 0.994, "kick_expected": false, "bar_in_phrase": 2}
+{"type": "frame10", "ts": 358339.6841898, "bpm": 137.84, "state": "normal", "build": 0.0, "energy": 0.956, "conf": 0.996, "beat_phase": 0.076}
+{"type": "kick", "ts": 358339.6957, "t": 358339.6927, "strength": 0.598, "lat_ms": 3.0}
+{"type": "frame10", "ts": 358339.7863962, "bpm": 137.86, "state": "normal", "build": 0.0, "energy": 0.975, "conf": 0.993, "beat_phase": 0.312}
+{"type": "frame10", "ts": 358339.8830871, "bpm": 137.92, "state": "normal", "build": 0.0, "energy": 0.967, "conf": 0.985, "beat_phase": 0.535}
+{"type": "frame10", "ts": 358339.9776711, "bpm": 137.95, "state": "normal", "build": 0.0, "energy": 0.956, "conf": 0.982, "beat_phase": 0.753}
+{"type": "beat_commit", "ts": 358340.0352304, "index": 10, "t_beat": 358340.0845, "at": 358340.0845, "bar_beat": 1, "downbeat": false, "bar": 2, "bpm": 137.99, "conf": 0.982, "kick_expected": false}
+{"type": "frame10", "ts": 358340.0773758, "bpm": 138.01, "state": "normal", "build": 0.0, "energy": 0.944, "conf": 0.981, "beat_phase": 0.984}
+{"type": "kick", "ts": 358340.1343, "t": 358340.1247, "strength": 0.569, "lat_ms": 9.7}
+{"type": "frame10", "ts": 358340.1774751, "bpm": 138.04, "state": "normal", "build": 0.0, "energy": 0.983, "conf": 0.984, "beat_phase": 0.215}
+{"energy": 0.994, "intensity": 0.697, "brightness": 0.9, "roughness": 0.0, "density": 0.719, "melodic": 0.201, "harmonic_ratio": 0.572, "acid": 0.447, "mood": "major", "mood_conf": 0.7, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.1, "flavor": "other", "flavor_conf": 0.83, "onset_rate": 2.7, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358340.2569}
+{"type": "frame10", "ts": 358340.2843955, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.988, "beat_phase": 0.462}
+{"type": "frame10", "ts": 358340.3830426, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.979, "conf": 0.99, "beat_phase": 0.689}
+{"type": "beat_commit", "ts": 358340.4640241, "index": 11, "t_beat": 358340.5177, "at": 358340.5177, "bar_beat": 2, "downbeat": false, "bar": 2, "bpm": 138.09, "conf": 0.99, "kick_expected": false}
+{"type": "frame10", "ts": 358340.4852062, "bpm": 138.09, "state": "normal", "build": 0.0, "energy": 0.963, "conf": 0.99, "beat_phase": 0.925}
+{"type": "teacher", "beats": [358333.5687106, 358333.9887106, 358334.4287106, 358334.8687106, 358335.2887106, 358335.7287106, 358336.1687106], "downbeats": [358334.8687106], "until": 358336.28204393334, "sections": [], "bpm": 136.36363636291478, "run_ms": 131.4, "device": "cuda", "ts": 358340.5076}
+{"type": "kick", "ts": 358340.5557, "t": 358340.546, "strength": 0.615, "lat_ms": 9.7}
+{"type": "frame10", "ts": 358340.5853383, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 0.968, "conf": 0.991, "beat_phase": 0.156}
+{"type": "frame10", "ts": 358340.6841501, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 0.998, "conf": 0.991, "beat_phase": 0.384}
+{"type": "frame10", "ts": 358340.777593, "bpm": 138.12, "state": "normal", "build": 0.0, "energy": 0.988, "conf": 0.992, "beat_phase": 0.6}
+{"type": "frame10", "ts": 358340.8848914, "bpm": 138.12, "state": "normal", "build": 0.0, "energy": 0.975, "conf": 0.993, "beat_phase": 0.847}
+{"type": "beat_commit", "ts": 358340.904797, "index": 12, "t_beat": 358340.9512, "at": 358340.9512, "bar_beat": 2, "downbeat": false, "bar": 2, "bpm": 138.13, "conf": 0.993, "kick_expected": false}
+{"type": "frame10", "ts": 358340.9845277, "bpm": 138.13, "state": "normal", "build": 0.0, "energy": 0.961, "conf": 0.994, "beat_phase": 0.077}
+{"type": "frame10", "ts": 358341.0785605, "bpm": 138.13, "state": "normal", "build": 0.0, "energy": 0.974, "conf": 0.995, "beat_phase": 0.294}
+{"type": "frame10", "ts": 358341.1780218, "bpm": 138.12, "state": "normal", "build": 0.0, "energy": 0.964, "conf": 0.996, "beat_phase": 0.523}
+{"energy": 0.955, "intensity": 0.506, "brightness": 0.879, "roughness": 0.131, "density": 0.699, "melodic": 0.337, "harmonic_ratio": 0.596, "acid": 0.215, "mood": "major", "mood_conf": 0.73, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.1, "flavor": "other", "flavor_conf": 0.82, "onset_rate": 2.63, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358341.2628}
+{"type": "frame10", "ts": 358341.2770265, "bpm": 138.12, "state": "normal", "build": 0.0, "energy": 0.953, "conf": 0.997, "beat_phase": 0.751}
+{"type": "beat_commit", "ts": 358341.3364134, "index": 13, "t_beat": 358341.3852, "at": 358341.3852, "bar_beat": 3, "downbeat": false, "bar": 2, "bpm": 138.12, "conf": 0.998, "kick_expected": false}
+{"type": "frame10", "ts": 358341.3772868, "bpm": 138.11, "state": "normal", "build": 0.0, "energy": 0.939, "conf": 0.999, "beat_phase": 0.982}
+{"type": "frame10", "ts": 358341.4771846, "bpm": 138.11, "state": "normal", "build": 0.0, "energy": 0.945, "conf": 0.998, "beat_phase": 0.212}
+{"type": "frame10", "ts": 358341.5839888, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 0.94, "conf": 0.999, "beat_phase": 0.458}
+{"type": "kick", "ts": 358341.6166, "t": 358341.6128, "strength": 0.549, "lat_ms": 3.8}
+{"type": "frame10", "ts": 358341.6769031, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 0.961, "conf": 1.0, "beat_phase": 0.672}
+{"type": "beat_commit", "ts": 358341.7740349, "index": 14, "t_beat": 358341.8195, "at": 358341.8195, "bar_beat": 0, "downbeat": true, "bar": 3, "bpm": 138.09, "conf": 0.999, "kick_expected": false, "bar_in_phrase": 3}
+{"type": "frame10", "ts": 358341.7842091, "bpm": 138.09, "state": "normal", "build": 0.0, "energy": 0.975, "conf": 0.999, "beat_phase": 0.919}
+{"type": "frame10", "ts": 358341.8840961, "bpm": 138.08, "state": "normal", "build": 0.0, "energy": 0.965, "conf": 0.999, "beat_phase": 0.149}
+{"type": "frame10", "ts": 358341.9844892, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.953, "conf": 0.996, "beat_phase": 0.379}
+{"type": "frame10", "ts": 358342.0782648, "bpm": 138.05, "state": "normal", "build": 0.0, "energy": 0.941, "conf": 0.994, "beat_phase": 0.595}
+{"type": "frame10", "ts": 358342.1774098, "bpm": 138.04, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.994, "beat_phase": 0.822}
+{"type": "beat_commit", "ts": 358342.2082459, "index": 15, "t_beat": 358342.2547, "at": 358342.2547, "bar_beat": 2, "downbeat": false, "bar": 3, "bpm": 138.04, "conf": 0.994, "kick_expected": false}
+{"energy": 0.994, "intensity": 0.497, "brightness": 0.919, "roughness": 0.283, "density": 0.693, "melodic": 0.509, "harmonic_ratio": 0.626, "acid": 0.363, "mood": "major", "mood_conf": 0.66, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.0, "flavor": "other", "flavor_conf": 0.82, "onset_rate": 2.38, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358342.2691}
+{"type": "frame10", "ts": 358342.2845378, "bpm": 138.03, "state": "normal", "build": 0.0, "energy": 0.991, "conf": 0.994, "beat_phase": 0.068}
+{"type": "frame10", "ts": 358342.377532, "bpm": 138.02, "state": "normal", "build": 0.0, "energy": 0.978, "conf": 0.995, "beat_phase": 0.282}
+{"type": "frame10", "ts": 358342.48374, "bpm": 138.02, "state": "normal", "build": 0.0, "energy": 0.964, "conf": 0.995, "beat_phase": 0.526}
+{"type": "frame10", "ts": 358342.5771773, "bpm": 138.02, "state": "normal", "build": 0.0, "energy": 0.965, "conf": 0.252, "beat_phase": 0.741}
+{"type": "beat_commit", "ts": 358342.6444479, "index": 16, "t_beat": 358342.6898, "at": 358342.6898, "bar_beat": 3, "downbeat": false, "bar": 3, "bpm": 138.02, "conf": 0.0, "kick_expected": false}
+{"type": "frame10", "ts": 358342.6769029, "bpm": 138.02, "state": "normal", "build": 0.0, "energy": 0.957, "conf": 0.0, "beat_phase": 0.97}
+{"type": "kick", "ts": 358342.7067, "t": 358342.7007, "strength": 0.661, "lat_ms": 6.0}
+{"type": "frame10", "ts": 358342.7771711, "bpm": 138.03, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.0, "beat_phase": 0.201}
+{"type": "frame10", "ts": 358342.8857935, "bpm": 138.03, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.0, "beat_phase": 0.451}
+{"type": "frame10", "ts": 358342.9849758, "bpm": 138.04, "state": "normal", "build": 0.0, "energy": 0.985, "conf": 0.0, "beat_phase": 0.679}
+{"type": "beat_commit", "ts": 358343.074679, "index": 17, "t_beat": 358343.1243, "at": 358343.1243, "bar_beat": 0, "downbeat": true, "bar": 4, "bpm": 138.05, "conf": 0.497, "kick_expected": false, "bar_in_phrase": 4}
+{"type": "frame10", "ts": 358343.0842716, "bpm": 138.05, "state": "normal", "build": 0.0, "energy": 0.971, "conf": 0.745, "beat_phase": 0.908}
+{"type": "kick", "ts": 358343.1362, "t": 358343.1326, "strength": 0.668, "lat_ms": 3.6}
+{"type": "frame10", "ts": 358343.1768849, "bpm": 138.08, "state": "normal", "build": 0.0, "energy": 0.972, "conf": 0.989, "beat_phase": 0.122}
+{"energy": 0.995, "intensity": 0.713, "brightness": 0.934, "roughness": 0.235, "density": 0.696, "melodic": 0.475, "harmonic_ratio": 0.62, "acid": 0.286, "mood": "major", "mood_conf": 0.52, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.1, "flavor": "other", "flavor_conf": 0.81, "onset_rate": 2.37, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358343.2748}
+{"type": "frame10", "ts": 358343.2771476, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.994, "conf": 0.99, "beat_phase": 0.353}
+{"type": "frame10", "ts": 358343.3850969, "bpm": 138.08, "state": "normal", "build": 0.0, "energy": 0.982, "conf": 0.996, "beat_phase": 0.602}
+{"type": "frame10", "ts": 358343.4834748, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.969, "conf": 0.997, "beat_phase": 0.828}
+{"type": "beat_commit", "ts": 358343.5156962, "index": 18, "t_beat": 358343.5581, "at": 358343.5581, "bar_beat": 1, "downbeat": false, "bar": 4, "bpm": 138.08, "conf": 0.998, "kick_expected": false}
+{"type": "teacher", "beats": [358336.6085999, 358337.0485999, 358337.46859989996, 358337.90859989997, 358338.32859989995, 358338.76859989995, 358339.20859989995], "downbeats": [358336.6085999, 358338.32859989995], "until": 358339.2899332333, "sections": [], "bpm": 136.36363636291478, "run_ms": 147.4, "device": "cuda", "ts": 358343.5195}
+{"type": "kick", "ts": 358343.5751, "t": 358343.5673, "strength": 0.558, "lat_ms": 7.9}
+{"type": "frame10", "ts": 358343.5831474, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.954, "conf": 0.998, "beat_phase": 0.058}
+{"type": "frame10", "ts": 358343.6843337, "bpm": 138.09, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.994, "beat_phase": 0.291}
+{"type": "frame10", "ts": 358343.7848143, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 0.995, "conf": 0.993, "beat_phase": 0.523}
+{"type": "frame10", "ts": 358343.8838542, "bpm": 138.11, "state": "normal", "build": 0.0, "energy": 0.983, "conf": 0.994, "beat_phase": 0.751}
+{"type": "beat_commit", "ts": 358343.9439781, "index": 19, "t_beat": 358343.9918, "at": 358343.9918, "bar_beat": 2, "downbeat": false, "bar": 4, "bpm": 138.1, "conf": 0.994, "kick_expected": false}
+{"type": "frame10", "ts": 358343.9844286, "bpm": 138.11, "state": "normal", "build": 0.0, "energy": 0.968, "conf": 0.995, "beat_phase": 0.983}
+{"type": "kick", "ts": 358344.0155, "t": 358344.0073, "strength": 0.629, "lat_ms": 8.2}
+{"type": "frame10", "ts": 358344.0865019, "bpm": 138.09, "state": "normal", "build": 0.0, "energy": 0.993, "conf": 0.992, "beat_phase": 0.218}
+{"type": "frame10", "ts": 358344.1855566, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.992, "beat_phase": 0.446}
+{"energy": 0.987, "intensity": 0.493, "brightness": 0.822, "roughness": 0.378, "density": 0.647, "melodic": 0.183, "harmonic_ratio": 0.57, "acid": 0.157, "mood": "major", "mood_conf": 0.61, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.1, "flavor": "other", "flavor_conf": 0.8, "onset_rate": 2.37, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358344.281}
+{"type": "frame10", "ts": 358344.2848548, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 0.987, "conf": 0.998, "beat_phase": 0.675}
+{"type": "beat_commit", "ts": 358344.3749302, "index": 20, "t_beat": 358344.4261, "at": 358344.4261, "bar_beat": 3, "downbeat": false, "bar": 4, "bpm": 138.1, "conf": 0.998, "kick_expected": false}
+{"type": "frame10", "ts": 358344.3853742, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 0.972, "conf": 0.998, "beat_phase": 0.906}
+{"type": "kick", "ts": 358344.4441, "t": 358344.4366, "strength": 0.56, "lat_ms": 7.5}
+{"type": "frame10", "ts": 358344.4769298, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 0.964, "conf": 0.998, "beat_phase": 0.117}
+{"type": "frame10", "ts": 358344.5770741, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 0.999, "conf": 0.998, "beat_phase": 0.347}
+{"type": "frame10", "ts": 358344.6775894, "bpm": 138.08, "state": "normal", "build": 0.0, "energy": 0.987, "conf": 0.997, "beat_phase": 0.579}
+{"type": "frame10", "ts": 358344.7841847, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.973, "conf": 0.996, "beat_phase": 0.824}
+{"type": "beat_commit", "ts": 358344.8135182, "index": 21, "t_beat": 358344.8609, "at": 358344.8609, "bar_beat": 3, "downbeat": false, "bar": 4, "bpm": 138.06, "conf": 0.996, "kick_expected": false}
+{"type": "kick", "ts": 358344.8768, "t": 358344.8712, "strength": 0.505, "lat_ms": 5.6}
+{"type": "frame10", "ts": 358344.8769135, "bpm": 138.05, "state": "normal", "build": 0.0, "energy": 0.96, "conf": 0.996, "beat_phase": 0.037}
+{"type": "frame10", "ts": 358344.9849509, "bpm": 138.04, "state": "normal", "build": 0.0, "energy": 0.985, "conf": 0.995, "beat_phase": 0.285}
+{"type": "frame10", "ts": 358345.0840561, "bpm": 138.03, "state": "normal", "build": 0.0, "energy": 0.974, "conf": 0.996, "beat_phase": 0.513}
+{"type": "kick", "ts": 358345.0948, "t": 358345.0872, "strength": 0.512, "lat_ms": 7.6}
+{"type": "frame10", "ts": 358345.1835832, "bpm": 138.03, "state": "normal", "build": 0.0, "energy": 0.981, "conf": 0.996, "beat_phase": 0.742}
+{"type": "beat_commit", "ts": 358345.2449254, "index": 22, "t_beat": 358345.296, "at": 358345.296, "bar_beat": 0, "downbeat": true, "bar": 5, "bpm": 138.02, "conf": 0.996, "kick_expected": false, "bar_in_phrase": 5}
+{"energy": 0.987, "intensity": 0.713, "brightness": 0.758, "roughness": 0.603, "density": 0.757, "melodic": 0.023, "harmonic_ratio": 0.543, "acid": 0.207, "mood": "major", "mood_conf": 0.7, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.0, "flavor": "other", "flavor_conf": 0.8, "onset_rate": 2.71, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358345.2865}
+{"type": "frame10", "ts": 358345.2883783, "bpm": 138.03, "state": "normal", "build": 0.0, "energy": 0.987, "conf": 0.996, "beat_phase": 0.982}
+{"type": "frame10", "ts": 358345.3839036, "bpm": 138.02, "state": "normal", "build": 0.0, "energy": 0.977, "conf": 0.996, "beat_phase": 0.202}
+{"type": "frame10", "ts": 358345.4841899, "bpm": 138.03, "state": "normal", "build": 0.0, "energy": 0.964, "conf": 0.997, "beat_phase": 0.432}
+{"type": "frame10", "ts": 358345.5840578, "bpm": 138.03, "state": "normal", "build": 0.0, "energy": 0.958, "conf": 0.999, "beat_phase": 0.662}
+{"type": "beat_commit", "ts": 358345.6848038, "index": 23, "t_beat": 358345.7309, "at": 358345.7309, "bar_beat": 2, "downbeat": false, "bar": 5, "bpm": 138.04, "conf": 0.999, "kick_expected": false}
+{"type": "frame10", "ts": 358345.6849356, "bpm": 138.04, "state": "normal", "build": 0.0, "energy": 0.985, "conf": 0.999, "beat_phase": 0.894}
+{"type": "frame10", "ts": 358345.7846433, "bpm": 138.04, "state": "normal", "build": 0.0, "energy": 0.975, "conf": 0.999, "beat_phase": 0.124}
+{"type": "frame10", "ts": 358345.8834274, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.962, "conf": 0.998, "beat_phase": 0.351}
+{"type": "frame10", "ts": 358345.9769922, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.952, "conf": 0.997, "beat_phase": 0.566}
+{"type": "frame10", "ts": 358346.0835774, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.99, "conf": 0.997, "beat_phase": 0.812}
+{"type": "beat_commit", "ts": 358346.1168778, "index": 24, "t_beat": 358346.1653, "at": 358346.1653, "bar_beat": 3, "downbeat": false, "bar": 5, "bpm": 138.07, "conf": 0.997, "kick_expected": false}
+{"type": "frame10", "ts": 358346.1769684, "bpm": 138.09, "state": "normal", "build": 0.0, "energy": 0.99, "conf": 0.996, "beat_phase": 0.027}
+{"type": "kick", "ts": 358346.2163, "t": 358346.2127, "strength": 0.573, "lat_ms": 3.6}
+{"type": "frame10", "ts": 358346.2837319, "bpm": 138.09, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.748, "beat_phase": 0.273}
+{"energy": 1.0, "intensity": 0.882, "brightness": 0.818, "roughness": 0.539, "density": 0.81, "melodic": 0.052, "harmonic_ratio": 0.548, "acid": 0.134, "mood": "major", "mood_conf": 0.73, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.1, "flavor": "other", "flavor_conf": 0.79, "onset_rate": 2.96, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358346.2922}
+{"type": "frame10", "ts": 358346.3770403, "bpm": 138.11, "state": "normal", "build": 0.0, "energy": 0.994, "conf": 0.996, "beat_phase": 0.488}
+{"type": "frame10", "ts": 358346.4769739, "bpm": 138.14, "state": "normal", "build": 0.0, "energy": 0.985, "conf": 0.995, "beat_phase": 0.718}
+{"type": "beat_commit", "ts": 358346.5544752, "index": 25, "t_beat": 358346.5992, "at": 358346.5992, "bar_beat": 0, "downbeat": true, "bar": 6, "bpm": 138.16, "conf": 0.993, "kick_expected": false, "bar_in_phrase": 6}
+{"type": "frame10", "ts": 358346.5842927, "bpm": 138.16, "state": "normal", "build": 0.0, "energy": 0.969, "conf": 0.992, "beat_phase": 0.966}
+{"type": "kick", "ts": 358346.6536, "t": 358346.6448, "strength": 0.601, "lat_ms": 8.8}
+{"type": "teacher", "beats": [358339.6380360334, 358340.0780360334, 358340.5180360333, 358340.93803603336, 358341.37803603336, 358341.81803603336, 358342.23803603335], "downbeats": [358340.0780360334, 358341.81803603336], "until": 358342.29803603335, "sections": [], "bpm": 136.36363636291478, "run_ms": 301.4, "device": "cuda", "ts": 358346.6703}
+{"type": "frame10", "ts": 358346.6769142, "bpm": 138.19, "state": "normal", "build": 0.0, "energy": 0.968, "conf": 0.992, "beat_phase": 0.179}
+{"type": "frame10", "ts": 358346.7847646, "bpm": 138.2, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.994, "beat_phase": 0.428}
+{"type": "frame10", "ts": 358346.8853829, "bpm": 138.22, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.994, "beat_phase": 0.66}
+{"type": "beat_commit", "ts": 358346.9868499, "index": 26, "t_beat": 358347.0325, "at": 358347.0325, "bar_beat": 0, "downbeat": true, "bar": 7, "bpm": 138.22, "conf": 0.993, "kick_expected": false, "bar_in_phrase": 7}
+{"type": "frame10", "ts": 358346.9870221, "bpm": 138.22, "state": "normal", "build": 0.0, "energy": 0.998, "conf": 0.993, "beat_phase": 0.895}
+{"type": "kick", "ts": 358347.0362, "t": 358347.0313, "strength": 0.972, "lat_ms": 4.9}
+{"type": "frame10", "ts": 358347.0770739, "bpm": 138.25, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.989, "beat_phase": 0.103}
+{"type": "frame10", "ts": 358347.1838435, "bpm": 138.32, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.965, "beat_phase": 0.352}
+{"type": "frame10", "ts": 358347.2769587, "bpm": 138.41, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.95, "beat_phase": 0.57}
+{"energy": 0.991, "intensity": 0.78, "brightness": 0.976, "roughness": 1.0, "density": 0.781, "melodic": 0.186, "harmonic_ratio": 0.57, "acid": 0.717, "mood": "major", "mood_conf": 0.72, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.4, "flavor": "other", "flavor_conf": 0.79, "onset_rate": 3.1, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358347.2978}
+{"type": "frame10", "ts": 358347.3853778, "bpm": 138.49, "state": "normal", "build": 0.0, "energy": 0.984, "conf": 0.939, "beat_phase": 0.825}
+{"type": "beat_commit", "ts": 358347.4067488, "index": 27, "t_beat": 358347.4604, "at": 358347.4604, "bar_beat": 1, "downbeat": false, "bar": 7, "bpm": 138.54, "conf": 0.937, "kick_expected": false}
+{"type": "kick", "ts": 358347.476, "t": 358347.466, "strength": 0.72, "lat_ms": 9.9}
+{"type": "frame10", "ts": 358347.4770036, "bpm": 138.64, "state": "normal", "build": 0.0, "energy": 0.978, "conf": 0.932, "beat_phase": 0.041}
+{"type": "frame10", "ts": 358347.5768938, "bpm": 138.68, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.935, "beat_phase": 0.276}
+{"type": "frame10", "ts": 358347.684337, "bpm": 138.68, "state": "normal", "build": 0.0, "energy": 0.986, "conf": 0.946, "beat_phase": 0.527}
+{"type": "frame10", "ts": 358347.7848289, "bpm": 138.78, "state": "normal", "build": 0.0, "energy": 0.979, "conf": 0.953, "beat_phase": 0.763}
+{"type": "beat_commit", "ts": 358347.8376108, "index": 28, "t_beat": 358347.8866, "at": 358347.8866, "bar_beat": 2, "downbeat": false, "bar": 7, "bpm": 138.72, "conf": 0.958, "kick_expected": false}
+{"type": "frame10", "ts": 358347.8778632, "bpm": 138.75, "state": "normal", "build": 0.0, "energy": 0.972, "conf": 0.962, "beat_phase": 0.981}
+{"type": "kick", "ts": 358347.9142, "t": 358347.9033, "strength": 0.814, "lat_ms": 10.9}
+{"type": "frame10", "ts": 358347.9769718, "bpm": 138.78, "state": "normal", "build": 0.0, "energy": 0.986, "conf": 0.973, "beat_phase": 0.211}
+{"type": "frame10", "ts": 358348.0774237, "bpm": 138.68, "state": "normal", "build": 0.0, "energy": 0.984, "conf": 0.991, "beat_phase": 0.444}
+{"type": "frame10", "ts": 358348.1778791, "bpm": 138.57, "state": "normal", "build": 0.0, "energy": 0.977, "conf": 0.998, "beat_phase": 0.676}
+{"type": "beat_commit", "ts": 358348.2645967, "index": 29, "t_beat": 358348.3185, "at": 358348.3185, "bar_beat": 3, "downbeat": false, "bar": 7, "bpm": 138.55, "conf": 0.992, "kick_expected": false}
+{"type": "frame10", "ts": 358348.2849402, "bpm": 138.55, "state": "normal", "build": 0.0, "energy": 0.971, "conf": 0.992, "beat_phase": 0.922}
+{"energy": 0.969, "intensity": 0.618, "brightness": 0.772, "roughness": 0.705, "density": 0.741, "melodic": 0.13, "harmonic_ratio": 0.561, "acid": 0.855, "mood": "major", "mood_conf": 0.62, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.5, "flavor": "other", "flavor_conf": 0.78, "onset_rate": 3.04, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358348.3035}
+{"type": "kick", "ts": 358348.354, "t": 358348.3434, "strength": 0.807, "lat_ms": 10.7}
+{"type": "frame10", "ts": 358348.3772267, "bpm": 138.43, "state": "normal", "build": 0.0, "energy": 0.98, "conf": 0.982, "beat_phase": 0.135}
+{"type": "frame10", "ts": 358348.4842343, "bpm": 138.35, "state": "normal", "build": 0.0, "energy": 0.99, "conf": 0.967, "beat_phase": 0.379}
+{"type": "frame10", "ts": 358348.5843984, "bpm": 138.22, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.963, "beat_phase": 0.608}
+{"type": "frame10", "ts": 358348.6843991, "bpm": 138.16, "state": "normal", "build": 0.0, "energy": 0.989, "conf": 0.963, "beat_phase": 0.836}
+{"type": "phrase", "t": 358348.698, "t_beat": 358348.7558, "bars": 8, "bar": 8, "ts": 358348.7046, "at": 358348.7558}
+{"type": "beat_commit", "ts": 358348.7045786, "index": 30, "t_beat": 358348.7558, "at": 358348.7558, "bar_beat": 0, "downbeat": true, "bar": 8, "bpm": 138.13, "conf": 0.964, "kick_expected": false, "bar_in_phrase": 8}
+{"type": "change", "t": 358347.0325, "kind": "layer_in", "kinds": ["layer_in"], "magnitude": 0.4, "bar": 8, "ts": 358348.7459}
+{"type": "kick", "ts": 358348.7769, "t": 358348.773, "strength": 0.697, "lat_ms": 3.9}
+{"type": "frame10", "ts": 358348.7770535, "bpm": 138.03, "state": "normal", "build": 0.0, "energy": 0.984, "conf": 0.955, "beat_phase": 0.046}
+{"type": "frame10", "ts": 358348.8770079, "bpm": 137.94, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.94, "beat_phase": 0.273}
+{"type": "frame10", "ts": 358348.9839031, "bpm": 137.83, "state": "normal", "build": 0.0, "energy": 0.989, "conf": 0.943, "beat_phase": 0.515}
+{"type": "kick", "ts": 358348.9986, "t": 358348.9916, "strength": 0.604, "lat_ms": 7.0}
+{"type": "frame10", "ts": 358349.0769047, "bpm": 137.78, "state": "normal", "build": 0.0, "energy": 0.988, "conf": 0.954, "beat_phase": 0.725}
+{"type": "beat_commit", "ts": 358349.1482526, "index": 31, "t_beat": 358349.1972, "at": 358349.1972, "bar_beat": 1, "downbeat": false, "bar": 8, "bpm": 137.74, "conf": 0.96, "kick_expected": false}
+{"type": "frame10", "ts": 358349.1777926, "bpm": 137.71, "state": "normal", "build": 0.0, "energy": 0.983, "conf": 0.964, "beat_phase": 0.955}
+{"type": "kick", "ts": 358349.2173, "t": 358349.2101, "strength": 0.654, "lat_ms": 7.2}
+{"type": "frame10", "ts": 358349.2776134, "bpm": 137.72, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.97, "beat_phase": 0.182}
+{"energy": 0.991, "intensity": 0.843, "brightness": 0.504, "roughness": 0.089, "density": 0.799, "melodic": 0.0, "harmonic_ratio": 0.527, "acid": 0.522, "mood": "major", "mood_conf": 0.27, "key": "C#", "tempo_class": "psy-fast", "bpm": 137.7, "flavor": "other", "flavor_conf": 0.75, "onset_rate": 3.12, "state": "normal", "novelty": 0.339, "type": "descriptors", "ts": 358349.3122}
+{"type": "frame10", "ts": 358349.3771566, "bpm": 137.72, "state": "normal", "build": 0.0, "energy": 0.987, "conf": 0.973, "beat_phase": 0.409}
+{"type": "kick", "ts": 358349.4344, "t": 358349.4261, "strength": 0.621, "lat_ms": 8.2}
+{"type": "frame10", "ts": 358349.4840433, "bpm": 137.68, "state": "normal", "build": 0.0, "energy": 0.98, "conf": 0.979, "beat_phase": 0.653}
+{"type": "frame10", "ts": 358349.5768704, "bpm": 137.7, "state": "normal", "build": 0.0, "energy": 0.968, "conf": 0.984, "beat_phase": 0.865}
+{"type": "beat_commit", "ts": 358349.5858741, "index": 32, "t_beat": 358349.6358, "at": 358349.6358, "bar_beat": 2, "downbeat": false, "bar": 8, "bpm": 137.7, "conf": 0.986, "kick_expected": false}
+{"type": "kick", "ts": 358349.6451, "t": 358349.6368, "strength": 0.771, "lat_ms": 8.3}
+{"type": "teacher", "beats": [358342.6861126333, 358343.1261126333, 358343.5461126333, 358343.9861126333, 358344.4261126333, 358344.8661126333, 358345.2861126333], "downbeats": [358343.5461126333, 358345.2861126333], "until": 358345.3061126333, "sections": [], "bpm": 136.36363636291478, "run_ms": 281.0, "device": "cuda", "ts": 358349.6463}
+{"type": "frame10", "ts": 358349.6835773, "bpm": 137.69, "state": "normal", "build": 0.0, "energy": 0.965, "conf": 0.992, "beat_phase": 0.11}
+{"type": "frame10", "ts": 358349.7835901, "bpm": 137.75, "state": "normal", "build": 0.0, "energy": 0.962, "conf": 0.996, "beat_phase": 0.339}
+{"type": "frame10", "ts": 358349.8772548, "bpm": 137.75, "state": "normal", "build": 0.0, "energy": 0.953, "conf": 0.995, "beat_phase": 0.554}
+{"type": "frame10", "ts": 358349.9837452, "bpm": 137.8, "state": "normal", "build": 0.0, "energy": 0.944, "conf": 0.994, "beat_phase": 0.799}
+{"type": "beat_commit", "ts": 358350.0244915, "index": 33, "t_beat": 358350.071, "at": 358350.071, "bar_beat": 3, "downbeat": false, "bar": 8, "bpm": 137.81, "conf": 0.993, "kick_expected": true}
+{"type": "frame10", "ts": 358350.0770451, "bpm": 137.86, "state": "normal", "build": 0.0, "energy": 0.95, "conf": 0.99, "beat_phase": 0.014}
+{"type": "kick", "ts": 358350.085, "t": 358350.0741, "strength": 0.742, "lat_ms": 10.9}
+{"type": "frame10", "ts": 358350.1856301, "bpm": 137.94, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.97, "beat_phase": 0.266}
+{"type": "frame10", "ts": 358350.2771989, "bpm": 138.0, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.963, "beat_phase": 0.479}
+{"energy": 0.991, "intensity": 0.853, "brightness": 0.698, "roughness": 1.0, "density": 0.823, "melodic": 0.0, "harmonic_ratio": 0.501, "acid": 0.454, "mood": "major", "mood_conf": 0.26, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.0, "flavor": "other", "flavor_conf": 0.72, "onset_rate": 3.32, "state": "normal", "novelty": 0.339, "type": "descriptors", "ts": 358350.3198}
+{"type": "frame10", "ts": 358350.3841686, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.986, "conf": 0.968, "beat_phase": 0.727}
+{"type": "beat_commit", "ts": 358350.4573935, "index": 34, "t_beat": 358350.5024, "at": 358350.5024, "bar_beat": 0, "downbeat": true, "bar": 9, "bpm": 138.08, "conf": 0.971, "kick_expected": true, "bar_in_phrase": 9}
+{"type": "frame10", "ts": 358350.477145, "bpm": 138.09, "state": "normal", "build": 0.0, "energy": 0.974, "conf": 0.971, "beat_phase": 0.942}
+{"type": "kick", "ts": 358350.5241, "t": 358350.514, "strength": 0.635, "lat_ms": 10.0}
+{"type": "frame10", "ts": 358350.5775841, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.978, "beat_phase": 0.175}
+{"type": "frame10", "ts": 358350.6768722, "bpm": 138.12, "state": "normal", "build": 0.0, "energy": 0.999, "conf": 0.989, "beat_phase": 0.404}
+{"type": "frame10", "ts": 358350.7839974, "bpm": 138.12, "state": "normal", "build": 0.0, "energy": 0.996, "conf": 0.992, "beat_phase": 0.651}
+{"type": "frame10", "ts": 358350.8771366, "bpm": 138.13, "state": "normal", "build": 0.0, "energy": 0.989, "conf": 0.993, "beat_phase": 0.866}
+{"type": "beat_commit", "ts": 358350.8874545, "index": 35, "t_beat": 358350.9353, "at": 358350.9353, "bar_beat": 1, "downbeat": false, "bar": 9, "bpm": 138.13, "conf": 0.993, "kick_expected": true}
+{"type": "kick", "ts": 358350.9552, "t": 358350.9434, "strength": 0.662, "lat_ms": 11.8}
+{"type": "frame10", "ts": 358350.9770049, "bpm": 138.14, "state": "normal", "build": 0.0, "energy": 0.983, "conf": 0.988, "beat_phase": 0.097}
+{"type": "frame10", "ts": 358351.076836, "bpm": 138.18, "state": "normal", "build": 0.0, "energy": 0.99, "conf": 0.981, "beat_phase": 0.328}
+{"type": "frame10", "ts": 358351.1840738, "bpm": 138.2, "state": "normal", "build": 0.0, "energy": 0.985, "conf": 0.98, "beat_phase": 0.576}
+{"type": "frame10", "ts": 358351.2770759, "bpm": 138.2, "state": "normal", "build": 0.0, "energy": 0.978, "conf": 0.984, "beat_phase": 0.792}
+{"type": "beat_commit", "ts": 358351.3181995, "index": 36, "t_beat": 358351.3674, "at": 358351.3674, "bar_beat": 2, "downbeat": false, "bar": 9, "bpm": 138.21, "conf": 0.985, "kick_expected": true}
+{"energy": 0.974, "intensity": 0.693, "brightness": 0.842, "roughness": 1.0, "density": 0.866, "melodic": 0.0, "harmonic_ratio": 0.469, "acid": 0.574, "mood": "major", "mood_conf": 0.19, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.2, "flavor": "other", "flavor_conf": 0.69, "onset_rate": 3.54, "state": "normal", "novelty": 0.035, "type": "descriptors", "ts": 358351.3262}
+{"type": "frame10", "ts": 358351.3769814, "bpm": 138.22, "state": "normal", "build": 0.0, "energy": 0.966, "conf": 0.986, "beat_phase": 0.022}
+{"type": "kick", "ts": 358351.4051, "t": 358351.394, "strength": 0.672, "lat_ms": 11.1}
+{"type": "frame10", "ts": 358351.4847733, "bpm": 138.18, "state": "normal", "build": 0.0, "energy": 0.979, "conf": 0.987, "beat_phase": 0.27}
+{"type": "frame10", "ts": 358351.57705, "bpm": 138.15, "state": "normal", "build": 0.0, "energy": 0.975, "conf": 0.984, "beat_phase": 0.482}
+{"type": "frame10", "ts": 358351.6779769, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 0.967, "conf": 0.986, "beat_phase": 0.713}
+{"type": "beat_commit", "ts": 358351.7546677, "index": 37, "t_beat": 358351.8027, "at": 358351.8027, "bar_beat": 3, "downbeat": false, "bar": 9, "bpm": 138.09, "conf": 0.988, "kick_expected": true}
+{"type": "frame10", "ts": 358351.7858306, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.956, "conf": 0.989, "beat_phase": 0.961}
+{"type": "kick", "ts": 358351.8145, "t": 358351.8073, "strength": 0.69, "lat_ms": 7.2}
+{"type": "frame10", "ts": 358351.8850012, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.975, "conf": 0.991, "beat_phase": 0.189}
+{"type": "frame10", "ts": 358351.983876, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.981, "conf": 0.992, "beat_phase": 0.416}
+{"type": "frame10", "ts": 358352.0867558, "bpm": 138.04, "state": "normal", "build": 0.0, "energy": 0.976, "conf": 0.994, "beat_phase": 0.652}
+{"type": "frame10", "ts": 358352.1843642, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.977, "conf": 0.996, "beat_phase": 0.877}
+{"type": "beat_commit", "ts": 358352.1864196, "index": 38, "t_beat": 358352.238, "at": 358352.238, "bar_beat": 0, "downbeat": true, "bar": 10, "bpm": 138.07, "conf": 0.997, "kick_expected": true, "bar_in_phrase": 10}
+{"type": "kick", "ts": 358352.2564, "t": 358352.25, "strength": 0.591, "lat_ms": 6.4}
+{"type": "frame10", "ts": 358352.2773147, "bpm": 138.11, "state": "normal", "build": 0.0, "energy": 0.977, "conf": 0.998, "beat_phase": 0.09}
+{"energy": 0.978, "intensity": 0.876, "brightness": 0.689, "roughness": 1.0, "density": 0.841, "melodic": 0.027, "harmonic_ratio": 0.475, "acid": 0.712, "mood": "major", "mood_conf": 0.24, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.1, "flavor": "other", "flavor_conf": 0.65, "onset_rate": 3.42, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358352.3334}
+{"type": "frame10", "ts": 358352.3854436, "bpm": 138.13, "state": "normal", "build": 0.0, "energy": 0.977, "conf": 0.991, "beat_phase": 0.34}
+{"type": "frame10", "ts": 358352.4862535, "bpm": 138.15, "state": "normal", "build": 0.0, "energy": 0.966, "conf": 0.989, "beat_phase": 0.573}
+{"type": "frame10", "ts": 358352.5842047, "bpm": 138.18, "state": "normal", "build": 0.0, "energy": 0.966, "conf": 0.989, "beat_phase": 0.799}
+{"type": "beat_commit", "ts": 358352.6182657, "index": 39, "t_beat": 358352.6713, "at": 358352.6713, "bar_beat": 1, "downbeat": false, "bar": 10, "bpm": 138.18, "conf": 0.989, "kick_expected": true}
+{"type": "frame10", "ts": 358352.683905, "bpm": 138.2, "state": "normal", "build": 0.0, "energy": 0.963, "conf": 0.989, "beat_phase": 0.029}
+{"type": "kick", "ts": 358352.6954, "t": 358352.69, "strength": 0.612, "lat_ms": 5.4}
+{"type": "teacher", "beats": [358345.7139754334, 358346.1539754334, 358346.5939754334, 358347.01397543336, 358347.45397543337, 358347.89397543337], "downbeats": [358347.01397543336], "until": 358348.31397543335, "sections": [], "bpm": 136.36363636291478, "run_ms": 399.1, "device": "cuda", "ts": 358352.7701}
+{"type": "frame10", "ts": 358352.7850943, "bpm": 138.14, "state": "normal", "build": 0.0, "energy": 0.974, "conf": 0.978, "beat_phase": 0.261}
+{"type": "frame10", "ts": 358352.8840199, "bpm": 138.08, "state": "normal", "build": 0.0, "energy": 0.967, "conf": 0.97, "beat_phase": 0.487}
+{"type": "kick", "ts": 358352.9169, "t": 358352.9113, "strength": 0.581, "lat_ms": 5.6}
+{"type": "frame10", "ts": 358352.9847002, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.971, "conf": 0.977, "beat_phase": 0.717}
+{"type": "beat_commit", "ts": 358353.0556075, "index": 40, "t_beat": 358353.108, "at": 358353.108, "bar_beat": 2, "downbeat": false, "bar": 10, "bpm": 138.04, "conf": 0.982, "kick_expected": true}
+{"type": "frame10", "ts": 358353.084841, "bpm": 138.04, "state": "normal", "build": 0.0, "energy": 0.964, "conf": 0.983, "beat_phase": 0.947}
+{"type": "kick", "ts": 358353.1288, "t": 358353.122, "strength": 0.821, "lat_ms": 6.8}
+{"type": "frame10", "ts": 358353.1771016, "bpm": 138.05, "state": "normal", "build": 0.0, "energy": 0.986, "conf": 0.99, "beat_phase": 0.158}
+{"type": "frame10", "ts": 358353.276929, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.997, "beat_phase": 0.388}
+{"energy": 0.989, "intensity": 0.808, "brightness": 0.575, "roughness": 0.49, "density": 0.876, "melodic": 0.047, "harmonic_ratio": 0.479, "acid": 0.683, "mood": "major", "mood_conf": 0.3, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.1, "flavor": "other", "flavor_conf": 0.63, "onset_rate": 3.72, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358353.3407}
+{"type": "frame10", "ts": 358353.3852002, "bpm": 138.08, "state": "normal", "build": 0.0, "energy": 0.984, "conf": 0.997, "beat_phase": 0.637}
+{"type": "frame10", "ts": 358353.4858226, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 0.977, "conf": 0.996, "beat_phase": 0.869}
+{"type": "beat_commit", "ts": 358353.4942144, "index": 41, "t_beat": 358353.5426, "at": 358353.5426, "bar_beat": 3, "downbeat": false, "bar": 10, "bpm": 138.1, "conf": 0.996, "kick_expected": true}
+{"type": "kick", "ts": 358353.5657, "t": 358353.562, "strength": 0.625, "lat_ms": 3.7}
+{"type": "frame10", "ts": 358353.5851703, "bpm": 138.09, "state": "normal", "build": 0.0, "energy": 0.971, "conf": 0.993, "beat_phase": 0.098}
+{"type": "frame10", "ts": 358353.6847125, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.984, "beat_phase": 0.326}
+{"type": "frame10", "ts": 358353.7835827, "bpm": 138.03, "state": "normal", "build": 0.0, "energy": 0.991, "conf": 0.983, "beat_phase": 0.552}
+{"type": "frame10", "ts": 358353.8838094, "bpm": 138.02, "state": "normal", "build": 0.0, "energy": 0.978, "conf": 0.987, "beat_phase": 0.782}
+{"type": "beat_commit", "ts": 358353.9262089, "index": 42, "t_beat": 358353.9787, "at": 358353.9787, "bar_beat": 0, "downbeat": true, "bar": 11, "bpm": 138.01, "conf": 0.989, "kick_expected": true, "bar_in_phrase": 11}
+{"type": "frame10", "ts": 358353.9801657, "bpm": 138.0, "state": "normal", "build": 0.0, "energy": 0.962, "conf": 0.992, "beat_phase": 0.003}
+{"type": "kick", "ts": 358354.0059, "t": 358354.002, "strength": 0.664, "lat_ms": 3.9}
+{"type": "frame10", "ts": 358354.0770931, "bpm": 137.96, "state": "normal", "build": 0.0, "energy": 0.978, "conf": 0.982, "beat_phase": 0.225}
+{"type": "frame10", "ts": 358354.1864119, "bpm": 137.92, "state": "normal", "build": 0.0, "energy": 0.973, "conf": 0.972, "beat_phase": 0.474}
+{"type": "frame10", "ts": 358354.2769085, "bpm": 137.88, "state": "normal", "build": 0.0, "energy": 0.965, "conf": 0.975, "beat_phase": 0.681}
+{"energy": 0.957, "intensity": 0.544, "brightness": 0.844, "roughness": 0.077, "density": 0.87, "melodic": 0.0, "harmonic_ratio": 0.464, "acid": 0.517, "mood": "major", "mood_conf": 0.33, "key": "C#", "tempo_class": "psy-fast", "bpm": 137.9, "flavor": "other", "flavor_conf": 0.6, "onset_rate": 4.01, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358354.3472}
+{"type": "beat_commit", "ts": 358354.3645913, "index": 43, "t_beat": 358354.4163, "at": 358354.4163, "bar_beat": 1, "downbeat": false, "bar": 11, "bpm": 137.87, "conf": 0.982, "kick_expected": true}
+{"type": "frame10", "ts": 358354.3842232, "bpm": 137.87, "state": "normal", "build": 0.0, "energy": 0.952, "conf": 0.982, "beat_phase": 0.926}
+{"type": "kick", "ts": 358354.4339, "t": 358354.4234, "strength": 0.741, "lat_ms": 10.4}
+{"type": "frame10", "ts": 358354.4835793, "bpm": 137.85, "state": "normal", "build": 0.0, "energy": 0.97, "conf": 0.989, "beat_phase": 0.154}
+{"type": "frame10", "ts": 358354.5841574, "bpm": 137.89, "state": "normal", "build": 0.0, "energy": 0.968, "conf": 0.995, "beat_phase": 0.385}
+{"type": "frame10", "ts": 358354.6830242, "bpm": 137.93, "state": "normal", "build": 0.0, "energy": 0.963, "conf": 0.995, "beat_phase": 0.613}
+{"type": "frame10", "ts": 358354.7852549, "bpm": 137.95, "state": "normal", "build": 0.0, "energy": 0.953, "conf": 0.992, "beat_phase": 0.848}
+{"type": "beat_commit", "ts": 358354.8035734, "index": 44, "t_beat": 358354.8511, "at": 358354.8511, "bar_beat": 2, "downbeat": false, "bar": 11, "bpm": 137.95, "conf": 0.991, "kick_expected": true}
+{"type": "kick", "ts": 358354.8656, "t": 358354.8554, "strength": 0.589, "lat_ms": 10.2}
+{"type": "frame10", "ts": 358354.8843889, "bpm": 138.0, "state": "normal", "build": 0.0, "energy": 0.947, "conf": 0.988, "beat_phase": 0.077}
+{"type": "frame10", "ts": 358354.977046, "bpm": 138.04, "state": "normal", "build": 0.0, "energy": 0.974, "conf": 0.981, "beat_phase": 0.291}
+{"type": "frame10", "ts": 358355.0851146, "bpm": 138.09, "state": "normal", "build": 0.0, "energy": 0.969, "conf": 0.977, "beat_phase": 0.542}
+{"type": "frame10", "ts": 358355.1785007, "bpm": 138.16, "state": "normal", "build": 0.0, "energy": 0.96, "conf": 0.978, "beat_phase": 0.758}
+{"type": "beat_commit", "ts": 358355.2363461, "index": 45, "t_beat": 358355.2833, "at": 358355.2833, "bar_beat": 3, "downbeat": false, "bar": 11, "bpm": 138.18, "conf": 0.977, "kick_expected": true}
+{"type": "frame10", "ts": 358355.284807, "bpm": 138.21, "state": "normal", "build": 0.0, "energy": 0.944, "conf": 0.977, "beat_phase": 0.004}
+{"type": "kick", "ts": 358355.2863, "t": 358355.282, "strength": 0.679, "lat_ms": 4.3}
+{"energy": 0.994, "intensity": 0.933, "brightness": 1.0, "roughness": 0.046, "density": 0.873, "melodic": 0.0, "harmonic_ratio": 0.461, "acid": 0.351, "mood": "major", "mood_conf": 0.35, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.3, "flavor": "other", "flavor_conf": 0.55, "onset_rate": 4.31, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358355.3538}
+{"type": "frame10", "ts": 358355.3855041, "bpm": 138.33, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.959, "beat_phase": 0.239}
+{"type": "frame10", "ts": 358355.4855056, "bpm": 138.44, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.943, "beat_phase": 0.473}
+{"type": "frame10", "ts": 358355.5838468, "bpm": 138.54, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.95, "beat_phase": 0.704}
+{"type": "beat_commit", "ts": 358355.6560062, "index": 46, "t_beat": 358355.7114, "at": 358355.7114, "bar_beat": 0, "downbeat": true, "bar": 12, "bpm": 138.6, "conf": 0.954, "kick_expected": true, "bar_in_phrase": 12}
+{"type": "frame10", "ts": 358355.6835787, "bpm": 138.62, "state": "normal", "build": 0.0, "energy": 0.994, "conf": 0.955, "beat_phase": 0.936}
+{"type": "kick", "ts": 358355.7266, "t": 358355.722, "strength": 0.714, "lat_ms": 4.6}
+{"type": "frame10", "ts": 358355.7862436, "bpm": 138.67, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.962, "beat_phase": 0.176}
+{"type": "teacher", "beats": [358348.32200803334, 358348.76200803334, 358349.20200803335, 358349.62200803333, 358350.06200803333, 358350.50200803333, 358350.9220080333], "downbeats": [358348.76200803334, 358350.50200803333], "until": 358351.32200803334, "sections": [{"t": 358333.1285999, "kind": "lift"}, {"t": 358333.1287106, "kind": "lift"}], "bpm": 136.36363636291478, "run_ms": 434.6, "device": "cuda", "ts": 358355.8116}
+{"type": "frame10", "ts": 358355.8773924, "bpm": 138.69, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.967, "beat_phase": 0.389}
+{"type": "frame10", "ts": 358355.9842503, "bpm": 138.74, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.971, "beat_phase": 0.637}
+{"type": "frame10", "ts": 358356.0834457, "bpm": 138.77, "state": "normal", "build": 0.0, "energy": 0.994, "conf": 0.975, "beat_phase": 0.868}
+{"type": "beat_commit", "ts": 358356.0948807, "index": 47, "t_beat": 358356.1402, "at": 358356.1402, "bar_beat": 1, "downbeat": false, "bar": 12, "bpm": 138.78, "conf": 0.975, "kick_expected": true}
+{"type": "kick", "ts": 358356.1748, "t": 358356.1646, "strength": 0.688, "lat_ms": 10.1}
+{"type": "frame10", "ts": 358356.1772946, "bpm": 138.81, "state": "normal", "build": 0.0, "energy": 0.985, "conf": 0.978, "beat_phase": 0.087}
+{"type": "frame10", "ts": 358356.2831725, "bpm": 138.78, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.986, "beat_phase": 0.332}
+{"energy": 0.993, "intensity": 0.497, "brightness": 0.797, "roughness": 0.0, "density": 0.859, "melodic": 0.056, "harmonic_ratio": 0.473, "acid": 0.33, "mood": "major", "mood_conf": 0.12, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.8, "flavor": "techno", "flavor_conf": 0.47, "onset_rate": 4.38, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358356.3608}
+{"type": "frame10", "ts": 358356.3839707, "bpm": 138.74, "state": "normal", "build": 0.0, "energy": 0.991, "conf": 0.992, "beat_phase": 0.566}
+{"type": "kick", "ts": 358356.3857, "t": 358356.3806, "strength": 0.607, "lat_ms": 5.0}
+{"type": "frame10", "ts": 358356.4834468, "bpm": 138.75, "state": "normal", "build": 0.0, "energy": 0.983, "conf": 0.996, "beat_phase": 0.796}
+{"type": "beat_commit", "ts": 358356.5251325, "index": 48, "t_beat": 358356.5714, "at": 358356.5714, "bar_beat": 2, "downbeat": false, "bar": 12, "bpm": 138.75, "conf": 0.997, "kick_expected": true}
+{"type": "frame10", "ts": 358356.5850396, "bpm": 138.69, "state": "normal", "build": 0.0, "energy": 0.97, "conf": 0.997, "beat_phase": 0.032}
+{"type": "kick", "ts": 358356.6062, "t": 358356.5993, "strength": 0.627, "lat_ms": 6.8}
+{"type": "frame10", "ts": 358356.6851231, "bpm": 138.62, "state": "normal", "build": 0.0, "energy": 0.981, "conf": 0.976, "beat_phase": 0.261}
+{"type": "frame10", "ts": 358356.7837003, "bpm": 138.46, "state": "normal", "build": 0.0, "energy": 0.975, "conf": 0.948, "beat_phase": 0.485}
+{"type": "frame10", "ts": 358356.8860382, "bpm": 138.35, "state": "normal", "build": 0.0, "energy": 0.967, "conf": 0.953, "beat_phase": 0.718}
+{"type": "beat_commit", "ts": 358356.9644962, "index": 49, "t_beat": 358357.009, "at": 358357.009, "bar_beat": 3, "downbeat": false, "bar": 12, "bpm": 138.3, "conf": 0.957, "kick_expected": true}
+{"type": "frame10", "ts": 358356.9834553, "bpm": 138.28, "state": "normal", "build": 0.0, "energy": 0.978, "conf": 0.958, "beat_phase": 0.941}
+{"type": "kick", "ts": 358357.036, "t": 358357.026, "strength": 0.678, "lat_ms": 10.0}
+{"type": "frame10", "ts": 358357.0778254, "bpm": 138.2, "state": "normal", "build": 0.0, "energy": 0.995, "conf": 0.956, "beat_phase": 0.155}
+{"type": "frame10", "ts": 358357.1840874, "bpm": 138.13, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.958, "beat_phase": 0.398}
+{"type": "kick", "ts": 358357.2344, "t": 358357.2233, "strength": 0.643, "lat_ms": 11.1}
+{"type": "frame10", "ts": 358357.2837263, "bpm": 138.12, "state": "normal", "build": 0.0, "energy": 0.996, "conf": 0.968, "beat_phase": 0.625}
+{"energy": 0.989, "intensity": 0.547, "brightness": 0.633, "roughness": 0.655, "density": 0.835, "melodic": 0.108, "harmonic_ratio": 0.485, "acid": 0.57, "mood": "major", "mood_conf": 0.15, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.1, "flavor": "techno", "flavor_conf": 0.49, "onset_rate": 4.91, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358357.3668}
+{"type": "frame10", "ts": 358357.3863009, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.986, "conf": 0.974, "beat_phase": 0.86}
+{"type": "beat_commit", "ts": 358357.3986822, "index": 50, "t_beat": 358357.4474, "at": 358357.4474, "bar_beat": 0, "downbeat": true, "bar": 13, "bpm": 138.09, "conf": 0.976, "kick_expected": true, "bar_in_phrase": 13}
+{"type": "kick", "ts": 358357.4669, "t": 358357.458, "strength": 0.774, "lat_ms": 8.9}
+{"type": "frame10", "ts": 358357.4841863, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.977, "conf": 0.98, "beat_phase": 0.084}
+{"type": "frame10", "ts": 358357.5831673, "bpm": 138.08, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.983, "beat_phase": 0.31}
+{"type": "frame10", "ts": 358357.6774294, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.988, "beat_phase": 0.527}
+{"type": "frame10", "ts": 358357.7848581, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 0.996, "conf": 0.991, "beat_phase": 0.773}
+{"type": "beat_commit", "ts": 358357.8376273, "index": 51, "t_beat": 358357.8834, "at": 358357.8834, "bar_beat": 1, "downbeat": false, "bar": 13, "bpm": 138.09, "conf": 0.993, "kick_expected": true}
+{"type": "frame10", "ts": 358357.8848996, "bpm": 138.09, "state": "normal", "build": 0.0, "energy": 0.983, "conf": 0.994, "beat_phase": 0.003}
+{"type": "kick", "ts": 358357.9043, "t": 358357.8953, "strength": 0.771, "lat_ms": 9.0}
+{"type": "frame10", "ts": 358357.9769191, "bpm": 138.18, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.983, "beat_phase": 0.216}
+{"type": "frame10", "ts": 358358.0775138, "bpm": 138.26, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.972, "beat_phase": 0.45}
+{"type": "frame10", "ts": 358358.1848218, "bpm": 138.31, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.976, "beat_phase": 0.698}
+{"type": "beat_commit", "ts": 358358.2663835, "index": 52, "t_beat": 358358.3152, "at": 358358.3152, "bar_beat": 2, "downbeat": false, "bar": 13, "bpm": 138.35, "conf": 0.979, "kick_expected": true}
+{"type": "frame10", "ts": 358358.2770606, "bpm": 138.35, "state": "normal", "build": 0.0, "energy": 0.989, "conf": 0.979, "beat_phase": 0.912}
+{"type": "kick", "ts": 358358.3384, "t": 358358.3326, "strength": 0.67, "lat_ms": 5.8}
+{"energy": 0.988, "intensity": 0.994, "brightness": 0.89, "roughness": 1.0, "density": 0.884, "melodic": 0.093, "harmonic_ratio": 0.482, "acid": 0.583, "mood": "major", "mood_conf": 0.03, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.4, "flavor": "techno", "flavor_conf": 0.53, "onset_rate": 5.35, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358358.3737}
+{"type": "frame10", "ts": 358358.3769548, "bpm": 138.38, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.982, "beat_phase": 0.144}
+{"type": "frame10", "ts": 358358.4775213, "bpm": 138.39, "state": "normal", "build": 0.0, "energy": 0.999, "conf": 0.984, "beat_phase": 0.376}
+{"type": "frame10", "ts": 358358.5853603, "bpm": 138.42, "state": "normal", "build": 0.0, "energy": 0.994, "conf": 0.987, "beat_phase": 0.626}
+{"type": "frame10", "ts": 358358.6849267, "bpm": 138.41, "state": "normal", "build": 0.0, "energy": 0.982, "conf": 0.991, "beat_phase": 0.856}
+{"type": "beat_commit", "ts": 358358.696276, "index": 53, "t_beat": 358358.7472, "at": 358358.7472, "bar_beat": 3, "downbeat": false, "bar": 13, "bpm": 138.42, "conf": 0.992, "kick_expected": true}
+{"type": "teacher", "beats": [358351.3699353333, 358351.78993533336, 358352.16993533337, 358352.66993533337, 358353.10993533337, 358353.5499353333, 358353.96993533336], "downbeats": [358352.16993533337, 358353.96993533336], "until": 358354.32993533334, "sections": [], "bpm": 136.36363636291478, "run_ms": 350.2, "device": "cuda", "ts": 358358.7322}
+{"type": "frame10", "ts": 358358.7836063, "bpm": 138.4, "state": "normal", "build": 0.0, "energy": 0.968, "conf": 0.993, "beat_phase": 0.084}
+{"type": "kick", "ts": 358358.7851, "t": 358358.7779, "strength": 0.69, "lat_ms": 7.2}
+{"type": "frame10", "ts": 358358.8846916, "bpm": 138.36, "state": "normal", "build": 0.0, "energy": 0.988, "conf": 0.986, "beat_phase": 0.316}
+{"type": "frame10", "ts": 358358.9774034, "bpm": 138.3, "state": "normal", "build": 0.0, "energy": 0.99, "conf": 0.978, "beat_phase": 0.529}
+{"type": "frame10", "ts": 358359.085532, "bpm": 138.26, "state": "normal", "build": 0.0, "energy": 0.986, "conf": 0.98, "beat_phase": 0.776}
+{"type": "beat_commit", "ts": 358359.134953, "index": 54, "t_beat": 358359.1828, "at": 358359.1828, "bar_beat": 0, "downbeat": true, "bar": 14, "bpm": 138.23, "conf": 0.98, "kick_expected": true, "bar_in_phrase": 14}
+{"type": "frame10", "ts": 358359.1776231, "bpm": 138.22, "state": "normal", "build": 0.0, "energy": 0.982, "conf": 0.981, "beat_phase": 0.988}
+{"type": "kick", "ts": 358359.2155, "t": 358359.2103, "strength": 0.611, "lat_ms": 5.2}
+{"type": "frame10", "ts": 358359.2768842, "bpm": 138.11, "state": "normal", "build": 0.0, "energy": 0.993, "conf": 0.96, "beat_phase": 0.213}
+{"energy": 0.995, "intensity": 0.841, "brightness": 0.949, "roughness": 1.0, "density": 0.839, "melodic": 0.098, "harmonic_ratio": 0.483, "acid": 0.721, "mood": "major", "mood_conf": 0.05, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.0, "flavor": "techno", "flavor_conf": 0.55, "onset_rate": 5.35, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358359.3803}
+{"type": "frame10", "ts": 358359.3819961, "bpm": 138.0, "state": "normal", "build": 0.0, "energy": 0.994, "conf": 0.938, "beat_phase": 0.452}
+{"type": "kick", "ts": 358359.4353, "t": 358359.426, "strength": 0.661, "lat_ms": 9.2}
+{"type": "frame10", "ts": 358359.4844585, "bpm": 137.92, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.943, "beat_phase": 0.683}
+{"type": "beat_commit", "ts": 358359.5748825, "index": 55, "t_beat": 358359.6236, "at": 358359.6236, "bar_beat": 1, "downbeat": false, "bar": 14, "bpm": 137.83, "conf": 0.953, "kick_expected": true}
+{"type": "frame10", "ts": 358359.583261, "bpm": 137.83, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.953, "beat_phase": 0.907}
+{"type": "kick", "ts": 358359.6641, "t": 358359.6554, "strength": 0.763, "lat_ms": 8.7}
+{"type": "frame10", "ts": 358359.6772657, "bpm": 137.77, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.953, "beat_phase": 0.12}
+{"type": "frame10", "ts": 358359.7850094, "bpm": 137.7, "state": "normal", "build": 0.0, "energy": 0.999, "conf": 0.935, "beat_phase": 0.362}
+{"type": "frame10", "ts": 358359.883704, "bpm": 137.61, "state": "normal", "build": 0.0, "energy": 0.996, "conf": 0.939, "beat_phase": 0.586}
+{"type": "frame10", "ts": 358359.9775514, "bpm": 137.6, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.952, "beat_phase": 0.798}
+{"type": "beat_commit", "ts": 358360.0162261, "index": 56, "t_beat": 358360.0662, "at": 358360.0662, "bar_beat": 2, "downbeat": false, "bar": 14, "bpm": 137.57, "conf": 0.956, "kick_expected": true}
+{"type": "frame10", "ts": 358360.0847941, "bpm": 137.53, "state": "normal", "build": 0.0, "energy": 0.99, "conf": 0.962, "beat_phase": 0.041}
+{"type": "kick", "ts": 358360.0937, "t": 358360.0847, "strength": 0.669, "lat_ms": 9.0}
+{"type": "frame10", "ts": 358360.1864748, "bpm": 137.56, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.965, "beat_phase": 0.272}
+{"type": "frame10", "ts": 358360.27725, "bpm": 137.5, "state": "normal", "build": 0.0, "energy": 0.985, "conf": 0.97, "beat_phase": 0.478}
+{"type": "frame10", "ts": 358360.3768841, "bpm": 137.56, "state": "normal", "build": 0.0, "energy": 0.97, "conf": 0.981, "beat_phase": 0.705}
+{"energy": 0.97, "intensity": 0.568, "brightness": 0.548, "roughness": 0.538, "density": 0.861, "melodic": 0.226, "harmonic_ratio": 0.511, "acid": 0.346, "mood": "major", "mood_conf": 0.15, "key": "C#", "tempo_class": "psy-fast", "bpm": 137.6, "flavor": "techno", "flavor_conf": 0.56, "onset_rate": 5.42, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358360.3893}
+{"type": "beat_commit", "ts": 358360.4566062, "index": 57, "t_beat": 358360.5057, "at": 358360.5057, "bar_beat": 3, "downbeat": false, "bar": 14, "bpm": 137.54, "conf": 0.985, "kick_expected": true}
+{"type": "frame10", "ts": 358360.4769888, "bpm": 137.63, "state": "normal", "build": 0.0, "energy": 0.956, "conf": 0.986, "beat_phase": 0.934}
+{"type": "kick", "ts": 358360.5176, "t": 358360.5113, "strength": 0.862, "lat_ms": 6.3}
+{"type": "frame10", "ts": 358360.5855278, "bpm": 137.64, "state": "normal", "build": 0.0, "energy": 0.965, "conf": 0.99, "beat_phase": 0.183}
+{"type": "frame10", "ts": 358360.677462, "bpm": 137.74, "state": "normal", "build": 0.0, "energy": 0.959, "conf": 0.985, "beat_phase": 0.395}
+{"type": "frame10", "ts": 358360.7773318, "bpm": 137.77, "state": "normal", "build": 0.0, "energy": 0.948, "conf": 0.982, "beat_phase": 0.625}
+{"type": "frame10", "ts": 358360.8771671, "bpm": 137.86, "state": "normal", "build": 0.0, "energy": 0.933, "conf": 0.98, "beat_phase": 0.856}
+{"type": "beat_commit", "ts": 358360.8949927, "index": 58, "t_beat": 358360.9399, "at": 358360.9399, "bar_beat": 0, "downbeat": true, "bar": 15, "bpm": 137.87, "conf": 0.98, "kick_expected": true, "bar_in_phrase": 15}
+{"type": "kick", "ts": 358360.9643, "t": 358360.954, "strength": 0.798, "lat_ms": 10.3}
+{"type": "frame10", "ts": 358360.9773188, "bpm": 137.89, "state": "normal", "build": 0.0, "energy": 0.923, "conf": 0.98, "beat_phase": 0.087}
+{"type": "frame10", "ts": 358361.0773979, "bpm": 137.93, "state": "normal", "build": 0.0, "energy": 0.958, "conf": 0.99, "beat_phase": 0.317}
+{"type": "frame10", "ts": 358361.1770853, "bpm": 137.96, "state": "normal", "build": 0.0, "energy": 0.947, "conf": 0.993, "beat_phase": 0.547}
+{"type": "frame10", "ts": 358361.2770357, "bpm": 137.98, "state": "normal", "build": 0.0, "energy": 0.94, "conf": 0.992, "beat_phase": 0.777}
+{"type": "beat_commit", "ts": 358361.3242804, "index": 59, "t_beat": 358361.374, "at": 358361.374, "bar_beat": 1, "downbeat": false, "bar": 15, "bpm": 137.99, "conf": 0.993, "kick_expected": true}
+{"type": "frame10", "ts": 358361.3774707, "bpm": 138.0, "state": "normal", "build": 0.0, "energy": 0.928, "conf": 0.993, "beat_phase": 0.008}
+{"energy": 0.927, "intensity": 0.854, "brightness": 0.406, "roughness": 0.048, "density": 0.856, "melodic": 0.183, "harmonic_ratio": 0.502, "acid": 0.3, "mood": "major", "mood_conf": 0.32, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.0, "flavor": "techno", "flavor_conf": 0.6, "onset_rate": 5.27, "state": "normal", "novelty": 0.11, "type": "descriptors", "ts": 358361.3978}
+{"type": "kick", "ts": 358361.3984, "t": 358361.3834, "strength": 0.623, "lat_ms": 15.0}
+{"type": "teacher", "beats": [358354.39804473333, 358354.83804473333, 358355.27804473334, 358355.71804473334, 358356.15804473334, 358356.5780447333, 358357.0180447333], "downbeats": [358355.71804473334], "until": 358357.33804473333, "sections": [], "bpm": 136.36363636291478, "run_ms": 45.2, "device": "cuda", "ts": 358361.4297}
+{"type": "frame10", "ts": 358361.4845918, "bpm": 138.05, "state": "normal", "build": 0.0, "energy": 0.976, "conf": 0.982, "beat_phase": 0.256}
+{"type": "frame10", "ts": 358361.5771724, "bpm": 138.12, "state": "normal", "build": 0.0, "energy": 0.97, "conf": 0.97, "beat_phase": 0.471}
+{"type": "frame10", "ts": 358361.6770739, "bpm": 138.16, "state": "normal", "build": 0.0, "energy": 0.962, "conf": 0.971, "beat_phase": 0.703}
+{"type": "beat_commit", "ts": 358361.7557231, "index": 60, "t_beat": 358361.8056, "at": 358361.8056, "bar_beat": 2, "downbeat": false, "bar": 15, "bpm": 138.2, "conf": 0.975, "kick_expected": true}
+{"type": "frame10", "ts": 358361.7842485, "bpm": 138.21, "state": "normal", "build": 0.0, "energy": 0.95, "conf": 0.975, "beat_phase": 0.951}
+{"type": "kick", "ts": 358361.8244, "t": 358361.8207, "strength": 0.739, "lat_ms": 3.7}
+{"type": "frame10", "ts": 358361.8773533, "bpm": 138.24, "state": "normal", "build": 0.0, "energy": 0.975, "conf": 0.979, "beat_phase": 0.167}
+{"type": "frame10", "ts": 358361.9773322, "bpm": 138.28, "state": "normal", "build": 0.0, "energy": 0.967, "conf": 0.982, "beat_phase": 0.398}
+{"type": "frame10", "ts": 358362.0845212, "bpm": 138.26, "state": "normal", "build": 0.0, "energy": 0.954, "conf": 0.985, "beat_phase": 0.646}
+{"type": "frame10", "ts": 358362.1771207, "bpm": 138.25, "state": "normal", "build": 0.0, "energy": 0.943, "conf": 0.989, "beat_phase": 0.86}
+{"type": "beat_commit", "ts": 358362.1862066, "index": 61, "t_beat": 358362.2377, "at": 358362.2377, "bar_beat": 3, "downbeat": false, "bar": 15, "bpm": 138.25, "conf": 0.989, "kick_expected": true}
+{"type": "kick", "ts": 358362.2638, "t": 358362.2554, "strength": 0.571, "lat_ms": 8.4}
+{"type": "frame10", "ts": 358362.2769783, "bpm": 138.25, "state": "normal", "build": 0.0, "energy": 0.936, "conf": 0.991, "beat_phase": 0.091}
+{"type": "frame10", "ts": 358362.3769482, "bpm": 138.18, "state": "normal", "build": 0.0, "energy": 0.957, "conf": 0.99, "beat_phase": 0.321}
+{"energy": 0.956, "intensity": 0.738, "brightness": 0.673, "roughness": 0.0, "density": 0.898, "melodic": 0.0, "harmonic_ratio": 0.413, "acid": 0.154, "mood": "major", "mood_conf": 0.59, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.2, "flavor": "techno", "flavor_conf": 0.63, "onset_rate": 5.34, "state": "normal", "novelty": 0.11, "type": "descriptors", "ts": 358362.4053}
+{"type": "frame10", "ts": 358362.47725, "bpm": 138.15, "state": "normal", "build": 0.0, "energy": 0.955, "conf": 0.988, "beat_phase": 0.551}
+{"type": "frame10", "ts": 358362.5852051, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.952, "conf": 0.988, "beat_phase": 0.798}
+{"type": "phrase", "t": 358362.6181, "t_beat": 358362.6729, "bars": 16, "bar": 16, "ts": 358362.6278, "at": 358362.6729}
+{"type": "beat_commit", "ts": 358362.6277711, "index": 62, "t_beat": 358362.6729, "at": 358362.6729, "bar_beat": 0, "downbeat": true, "bar": 16, "bpm": 138.06, "conf": 0.989, "kick_expected": true, "bar_in_phrase": 16}
+{"type": "frame10", "ts": 358362.6771436, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.947, "conf": 0.989, "beat_phase": 0.009}
+{"type": "kick", "ts": 358362.6954, "t": 358362.6874, "strength": 0.697, "lat_ms": 8.0}
+{"type": "frame10", "ts": 358362.7771597, "bpm": 138.0, "state": "normal", "build": 0.0, "energy": 0.969, "conf": 0.995, "beat_phase": 0.24}
+{"type": "frame10", "ts": 358362.8770165, "bpm": 137.93, "state": "normal", "build": 0.0, "energy": 0.959, "conf": 0.996, "beat_phase": 0.469}
+{"type": "kick", "ts": 358362.925, "t": 358362.9168, "strength": 0.618, "lat_ms": 8.2}
+{"type": "frame10", "ts": 358362.9851914, "bpm": 137.91, "state": "normal", "build": 0.0, "energy": 0.96, "conf": 0.992, "beat_phase": 0.717}
+{"type": "beat_commit", "ts": 358363.0556261, "index": 63, "t_beat": 358363.1084, "at": 358363.1084, "bar_beat": 1, "downbeat": false, "bar": 16, "bpm": 137.9, "conf": 0.992, "kick_expected": true}
+{"type": "frame10", "ts": 358363.0769665, "bpm": 137.89, "state": "normal", "build": 0.0, "energy": 0.954, "conf": 0.992, "beat_phase": 0.928}
+{"type": "kick", "ts": 358363.1373, "t": 358363.1301, "strength": 0.678, "lat_ms": 7.2}
+{"type": "frame10", "ts": 358363.1853683, "bpm": 137.87, "state": "normal", "build": 0.0, "energy": 0.977, "conf": 0.989, "beat_phase": 0.176}
+{"type": "frame10", "ts": 358363.2852832, "bpm": 137.81, "state": "normal", "build": 0.0, "energy": 0.972, "conf": 0.98, "beat_phase": 0.404}
+{"type": "frame10", "ts": 358363.3844003, "bpm": 137.76, "state": "normal", "build": 0.0, "energy": 0.964, "conf": 0.977, "beat_phase": 0.631}
+{"energy": 0.962, "intensity": 0.747, "brightness": 0.849, "roughness": 0.0, "density": 0.909, "melodic": 0.0, "harmonic_ratio": 0.411, "acid": 0.08, "mood": "major", "mood_conf": 0.69, "key": "C#", "tempo_class": "psy-fast", "bpm": 137.7, "flavor": "techno", "flavor_conf": 0.63, "onset_rate": 5.64, "state": "normal", "novelty": 0.197, "type": "descriptors", "ts": 358363.4133}
+{"type": "frame10", "ts": 358363.4841716, "bpm": 137.71, "state": "normal", "build": 0.0, "energy": 0.957, "conf": 0.978, "beat_phase": 0.858}
+{"type": "beat_commit", "ts": 358363.4975559, "index": 64, "t_beat": 358363.5461, "at": 358363.5461, "bar_beat": 2, "downbeat": false, "bar": 16, "bpm": 137.71, "conf": 0.979, "kick_expected": true}
+{"type": "kick", "ts": 358363.5677, "t": 358363.5621, "strength": 0.695, "lat_ms": 5.6}
+{"type": "frame10", "ts": 358363.5773186, "bpm": 137.67, "state": "normal", "build": 0.0, "energy": 0.954, "conf": 0.981, "beat_phase": 0.071}
+{"type": "frame10", "ts": 358363.6772907, "bpm": 137.65, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.984, "beat_phase": 0.299}
+{"type": "frame10", "ts": 358363.786026, "bpm": 137.61, "state": "normal", "build": 0.0, "energy": 0.984, "conf": 0.985, "beat_phase": 0.548}
+{"type": "frame10", "ts": 358363.8781699, "bpm": 137.6, "state": "normal", "build": 0.0, "energy": 0.976, "conf": 0.986, "beat_phase": 0.758}
+{"type": "beat_commit", "ts": 358363.934261, "index": 65, "t_beat": 358363.9837, "at": 358363.9837, "bar_beat": 3, "downbeat": false, "bar": 16, "bpm": 137.59, "conf": 0.987, "kick_expected": true}
+{"type": "frame10", "ts": 358363.9843982, "bpm": 137.58, "state": "normal", "build": 0.0, "energy": 0.967, "conf": 0.988, "beat_phase": 0.001}
+{"type": "kick", "ts": 358364.0061, "t": 358363.9993, "strength": 0.773, "lat_ms": 6.8}
+{"type": "frame10", "ts": 358364.0770518, "bpm": 137.5, "state": "normal", "build": 0.0, "energy": 0.993, "conf": 0.989, "beat_phase": 0.213}
+{"type": "frame10", "ts": 358364.1844488, "bpm": 137.47, "state": "normal", "build": 0.0, "energy": 0.986, "conf": 0.988, "beat_phase": 0.459}
+{"type": "frame10", "ts": 358364.2845751, "bpm": 137.5, "state": "normal", "build": 0.0, "energy": 0.978, "conf": 0.989, "beat_phase": 0.687}
+{"type": "beat_commit", "ts": 358364.3674111, "index": 66, "t_beat": 358364.4212, "at": 358364.4212, "bar_beat": 0, "downbeat": true, "bar": 17, "bpm": 137.49, "conf": 0.992, "kick_expected": true, "bar_in_phrase": 17}
+{"type": "frame10", "ts": 358364.3776453, "bpm": 137.49, "state": "normal", "build": 0.0, "energy": 0.968, "conf": 0.992, "beat_phase": 0.9}
+{"energy": 0.965, "intensity": 0.717, "brightness": 0.86, "roughness": 0.073, "density": 0.859, "melodic": 0.036, "harmonic_ratio": 0.42, "acid": 0.307, "mood": "major", "mood_conf": 0.77, "key": "C#", "tempo_class": "psy-fast", "bpm": 137.5, "flavor": "techno", "flavor_conf": 0.65, "onset_rate": 5.34, "state": "normal", "novelty": 0.135, "type": "descriptors", "ts": 358364.4222}
+{"type": "kick", "ts": 358364.4368, "t": 358364.4286, "strength": 0.509, "lat_ms": 8.2}
+{"type": "frame10", "ts": 358364.4769847, "bpm": 137.52, "state": "normal", "build": 0.0, "energy": 0.991, "conf": 0.995, "beat_phase": 0.127}
+{"type": "frame10", "ts": 358364.5861342, "bpm": 137.57, "state": "normal", "build": 0.0, "energy": 0.991, "conf": 0.994, "beat_phase": 0.377}
+{"type": "frame10", "ts": 358364.686259, "bpm": 137.56, "state": "normal", "build": 0.0, "energy": 0.984, "conf": 0.995, "beat_phase": 0.606}
+{"type": "frame10", "ts": 358364.783181, "bpm": 137.6, "state": "normal", "build": 0.0, "energy": 0.977, "conf": 0.998, "beat_phase": 0.828}
+{"type": "beat_commit", "ts": 358364.8061178, "index": 67, "t_beat": 358364.8581, "at": 358364.8581, "bar_beat": 1, "downbeat": false, "bar": 17, "bpm": 137.6, "conf": 0.998, "kick_expected": true}
+{"type": "kick", "ts": 358364.8753, "t": 358364.8659, "strength": 0.718, "lat_ms": 9.4}
+{"type": "frame10", "ts": 358364.8851523, "bpm": 137.61, "state": "normal", "build": 0.0, "energy": 0.97, "conf": 0.999, "beat_phase": 0.062}
+{"type": "frame10", "ts": 358364.9843687, "bpm": 137.7, "state": "normal", "build": 0.0, "energy": 0.999, "conf": 0.987, "beat_phase": 0.291}
+{"type": "frame10", "ts": 358365.0774708, "bpm": 137.78, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.978, "beat_phase": 0.505}
+{"type": "frame10", "ts": 358365.1775253, "bpm": 137.82, "state": "normal", "build": 0.0, "energy": 0.984, "conf": 0.98, "beat_phase": 0.737}
+{"type": "beat_commit", "ts": 358365.2470418, "index": 68, "t_beat": 358365.2918, "at": 358365.2918, "bar_beat": 2, "downbeat": false, "bar": 17, "bpm": 137.86, "conf": 0.981, "kick_expected": true}
+{"type": "frame10", "ts": 358365.2768784, "bpm": 137.87, "state": "normal", "build": 0.0, "energy": 0.975, "conf": 0.981, "beat_phase": 0.966}
+{"type": "teacher", "beats": [358357.4352634667, 358357.8752634667, 358358.3152634666, 358358.7552634666, 358359.1952634666, 358359.61526346667, 358360.05526346667], "downbeats": [358357.4352634667, 358359.1952634666], "until": 358360.09526346665, "sections": [], "bpm": 136.36363636291478, "run_ms": 899.9, "device": "cuda", "ts": 358365.277}
+{"type": "kick", "ts": 358365.3044, "t": 358365.2953, "strength": 0.58, "lat_ms": 9.0}
+{"type": "frame10", "ts": 358365.3773372, "bpm": 137.92, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.977, "beat_phase": 0.198}
+{"energy": 0.997, "intensity": 0.585, "brightness": 0.807, "roughness": 0.109, "density": 0.841, "melodic": 0.0, "harmonic_ratio": 0.407, "acid": 0.222, "mood": "major", "mood_conf": 0.89, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.0, "flavor": "techno", "flavor_conf": 0.66, "onset_rate": 5.26, "state": "normal", "novelty": 0.135, "type": "descriptors", "ts": 358365.4316}
+{"type": "frame10", "ts": 358365.4788346, "bpm": 137.99, "state": "normal", "build": 0.0, "energy": 0.99, "conf": 0.972, "beat_phase": 0.433}
+{"type": "frame10", "ts": 358365.5834375, "bpm": 138.03, "state": "normal", "build": 0.0, "energy": 0.98, "conf": 0.975, "beat_phase": 0.675}
+{"type": "beat_commit", "ts": 358365.6755824, "index": 69, "t_beat": 358365.724, "at": 358365.724, "bar_beat": 3, "downbeat": false, "bar": 17, "bpm": 138.08, "conf": 0.979, "kick_expected": true}
+{"type": "frame10", "ts": 358365.684709, "bpm": 138.08, "state": "normal", "build": 0.0, "energy": 0.969, "conf": 0.979, "beat_phase": 0.91}
+{"type": "kick", "ts": 358365.7373, "t": 358365.7327, "strength": 0.865, "lat_ms": 4.6}
+{"type": "frame10", "ts": 358365.7771096, "bpm": 138.12, "state": "normal", "build": 0.0, "energy": 0.991, "conf": 0.979, "beat_phase": 0.124}
+{"type": "frame10", "ts": 358365.8833783, "bpm": 138.15, "state": "normal", "build": 0.0, "energy": 0.998, "conf": 0.979, "beat_phase": 0.369}
+{"type": "frame10", "ts": 358365.9831854, "bpm": 138.18, "state": "normal", "build": 0.0, "energy": 0.987, "conf": 0.981, "beat_phase": 0.6}
+{"type": "frame10", "ts": 358366.0849362, "bpm": 138.21, "state": "normal", "build": 0.0, "energy": 0.98, "conf": 0.984, "beat_phase": 0.836}
+{"type": "beat_commit", "ts": 358366.1047747, "index": 70, "t_beat": 358366.1561, "at": 358366.1561, "bar_beat": 0, "downbeat": true, "bar": 18, "bpm": 138.2, "conf": 0.985, "kick_expected": true, "bar_in_phrase": 18}
+{"type": "kick", "ts": 358366.1758, "t": 358366.17, "strength": 0.718, "lat_ms": 5.7}
+{"type": "frame10", "ts": 358366.1859513, "bpm": 138.21, "state": "normal", "build": 0.0, "energy": 0.973, "conf": 0.988, "beat_phase": 0.069}
+{"type": "frame10", "ts": 358366.2835598, "bpm": 138.18, "state": "normal", "build": 0.0, "energy": 0.987, "conf": 0.991, "beat_phase": 0.294}
+{"type": "frame10", "ts": 358366.3774394, "bpm": 138.16, "state": "normal", "build": 0.0, "energy": 0.978, "conf": 0.992, "beat_phase": 0.509}
+{"energy": 0.983, "intensity": 0.863, "brightness": 0.814, "roughness": 0.105, "density": 0.869, "melodic": 0.03, "harmonic_ratio": 0.414, "acid": 0.121, "mood": "major", "mood_conf": 0.98, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.2, "flavor": "techno", "flavor_conf": 0.67, "onset_rate": 5.41, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358366.4391}
+{"type": "frame10", "ts": 358366.4775778, "bpm": 138.13, "state": "normal", "build": 0.0, "energy": 0.984, "conf": 0.992, "beat_phase": 0.74}
+{"type": "beat_commit", "ts": 358366.5354553, "index": 71, "t_beat": 358366.5909, "at": 358366.5909, "bar_beat": 1, "downbeat": false, "bar": 18, "bpm": 138.12, "conf": 0.992, "kick_expected": true}
+{"type": "frame10", "ts": 358366.5768497, "bpm": 138.12, "state": "normal", "build": 0.0, "energy": 0.977, "conf": 0.992, "beat_phase": 0.968}
+{"type": "kick", "ts": 358366.6045, "t": 358366.5994, "strength": 0.616, "lat_ms": 5.1}
+{"type": "frame10", "ts": 358366.6850014, "bpm": 138.12, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.993, "beat_phase": 0.217}
+{"type": "frame10", "ts": 358366.7778752, "bpm": 138.13, "state": "normal", "build": 0.0, "energy": 0.98, "conf": 0.992, "beat_phase": 0.431}
+{"type": "frame10", "ts": 358366.884596, "bpm": 138.14, "state": "normal", "build": 0.0, "energy": 0.973, "conf": 0.993, "beat_phase": 0.677}
+{"type": "beat_commit", "ts": 358366.977264, "index": 72, "t_beat": 358367.0246, "at": 358367.0246, "bar_beat": 2, "downbeat": false, "bar": 18, "bpm": 138.15, "conf": 0.994, "kick_expected": true}
+{"type": "frame10", "ts": 358366.9775033, "bpm": 138.15, "state": "normal", "build": 0.0, "energy": 0.969, "conf": 0.994, "beat_phase": 0.891}
+{"type": "kick", "ts": 358367.0387, "t": 358367.0313, "strength": 0.708, "lat_ms": 7.4}
+{"type": "frame10", "ts": 358367.0772951, "bpm": 138.15, "state": "normal", "build": 0.0, "energy": 0.998, "conf": 0.996, "beat_phase": 0.121}
+{"type": "frame10", "ts": 358367.1839195, "bpm": 138.15, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.999, "beat_phase": 0.367}
+{"type": "frame10", "ts": 358367.2771958, "bpm": 138.15, "state": "normal", "build": 0.0, "energy": 0.988, "conf": 0.999, "beat_phase": 0.582}
+{"type": "frame10", "ts": 358367.384476, "bpm": 138.14, "state": "normal", "build": 0.0, "energy": 0.98, "conf": 0.999, "beat_phase": 0.829}
+{"type": "beat_commit", "ts": 358367.4076407, "index": 73, "t_beat": 358367.4589, "at": 358367.4589, "bar_beat": 3, "downbeat": false, "bar": 18, "bpm": 138.14, "conf": 0.999, "kick_expected": true}
+{"energy": 0.976, "intensity": 0.59, "brightness": 0.854, "roughness": 0.141, "density": 0.873, "melodic": 0.065, "harmonic_ratio": 0.423, "acid": 0.24, "mood": "major", "mood_conf": 1.0, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.1, "flavor": "techno", "flavor_conf": 0.66, "onset_rate": 5.34, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358367.447}
+{"type": "kick", "ts": 358367.4752, "t": 358367.4686, "strength": 0.604, "lat_ms": 6.6}
+{"type": "frame10", "ts": 358367.4850658, "bpm": 138.14, "state": "normal", "build": 0.0, "energy": 0.972, "conf": 0.999, "beat_phase": 0.06}
+{"type": "teacher", "beats": [358360.50326106674, 358360.94326106674, 358361.3632610667, 358361.8032610667, 358362.24326106673, 358362.68326106673], "downbeats": [358360.94326106674, 358362.68326106673], "until": 358363.1032610667, "sections": [], "bpm": 136.36363636291478, "run_ms": 190.0, "device": "cuda", "ts": 358367.5709}
+{"type": "frame10", "ts": 358367.5841929, "bpm": 138.14, "state": "normal", "build": 0.0, "energy": 0.999, "conf": 0.998, "beat_phase": 0.289}
+{"type": "frame10", "ts": 358367.6769429, "bpm": 138.14, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.998, "beat_phase": 0.502}
+{"type": "frame10", "ts": 358367.7850002, "bpm": 138.14, "state": "normal", "build": 0.0, "energy": 0.984, "conf": 0.999, "beat_phase": 0.751}
+{"type": "beat_commit", "ts": 358367.8440845, "index": 74, "t_beat": 358367.8931, "at": 358367.8931, "bar_beat": 0, "downbeat": true, "bar": 19, "bpm": 138.13, "conf": 0.999, "kick_expected": true, "bar_in_phrase": 19}
+{"type": "frame10", "ts": 358367.8839819, "bpm": 138.13, "state": "normal", "build": 0.0, "energy": 0.976, "conf": 0.999, "beat_phase": 0.979}
+{"type": "kick", "ts": 358367.9168, "t": 358367.9113, "strength": 0.699, "lat_ms": 5.5}
+{"type": "frame10", "ts": 358367.9772771, "bpm": 138.13, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.998, "beat_phase": 0.194}
+{"type": "frame10", "ts": 358368.085824, "bpm": 138.12, "state": "normal", "build": 0.0, "energy": 0.994, "conf": 0.997, "beat_phase": 0.443}
+{"type": "frame10", "ts": 358368.1843455, "bpm": 138.11, "state": "normal", "build": 0.0, "energy": 0.989, "conf": 0.997, "beat_phase": 0.67}
+{"type": "beat_commit", "ts": 358368.2769405, "index": 75, "t_beat": 358368.3278, "at": 358368.3278, "bar_beat": 1, "downbeat": false, "bar": 19, "bpm": 138.11, "conf": 0.997, "kick_expected": true}
+{"type": "frame10", "ts": 358368.2772522, "bpm": 138.11, "state": "normal", "build": 0.0, "energy": 0.984, "conf": 0.997, "beat_phase": 0.884}
+{"type": "kick", "ts": 358368.3547, "t": 358368.3459, "strength": 0.641, "lat_ms": 8.8}
+{"type": "frame10", "ts": 358368.3774657, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.991, "conf": 0.986, "beat_phase": 0.113}
+{"energy": 0.999, "intensity": 0.856, "brightness": 0.823, "roughness": 0.177, "density": 0.795, "melodic": 0.062, "harmonic_ratio": 0.423, "acid": 0.478, "mood": "major", "mood_conf": 1.0, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.0, "flavor": "techno", "flavor_conf": 0.68, "onset_rate": 5.05, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358368.4552}
+{"type": "frame10", "ts": 358368.4771761, "bpm": 138.0, "state": "normal", "build": 0.0, "energy": 0.998, "conf": 0.967, "beat_phase": 0.34}
+{"type": "frame10", "ts": 358368.5769123, "bpm": 137.94, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.964, "beat_phase": 0.567}
+{"type": "frame10", "ts": 358368.6849426, "bpm": 137.92, "state": "normal", "build": 0.0, "energy": 0.984, "conf": 0.971, "beat_phase": 0.814}
+{"type": "beat_commit", "ts": 358368.7161964, "index": 76, "t_beat": 358368.7661, "at": 358368.7661, "bar_beat": 2, "downbeat": false, "bar": 19, "bpm": 137.91, "conf": 0.972, "kick_expected": true}
+{"type": "frame10", "ts": 358368.7845918, "bpm": 137.88, "state": "normal", "build": 0.0, "energy": 0.976, "conf": 0.975, "beat_phase": 0.042}
+{"type": "kick", "ts": 358368.7867, "t": 358368.7806, "strength": 0.641, "lat_ms": 6.1}
+{"type": "frame10", "ts": 358368.8777492, "bpm": 137.82, "state": "normal", "build": 0.0, "energy": 0.999, "conf": 0.961, "beat_phase": 0.252}
+{"type": "frame10", "ts": 358368.9770899, "bpm": 137.76, "state": "normal", "build": 0.0, "energy": 0.99, "conf": 0.958, "beat_phase": 0.479}
+{"type": "frame10", "ts": 358369.0841285, "bpm": 137.75, "state": "normal", "build": 0.0, "energy": 0.979, "conf": 0.967, "beat_phase": 0.722}
+{"type": "beat_commit", "ts": 358369.1582615, "index": 77, "t_beat": 358369.2058, "at": 358369.2058, "bar_beat": 3, "downbeat": false, "bar": 19, "bpm": 137.71, "conf": 0.973, "kick_expected": true}
+{"type": "frame10", "ts": 358369.184495, "bpm": 137.76, "state": "normal", "build": 0.0, "energy": 0.974, "conf": 0.975, "beat_phase": 0.95}
+{"type": "kick", "ts": 358369.2245, "t": 358369.2153, "strength": 0.62, "lat_ms": 9.2}
+{"type": "frame10", "ts": 358369.2773483, "bpm": 137.73, "state": "normal", "build": 0.0, "energy": 0.995, "conf": 0.982, "beat_phase": 0.163}
+{"type": "frame10", "ts": 358369.3770135, "bpm": 137.76, "state": "normal", "build": 0.0, "energy": 0.987, "conf": 0.986, "beat_phase": 0.39}
+{"energy": 0.983, "intensity": 0.872, "brightness": 0.763, "roughness": 0.054, "density": 0.823, "melodic": 0.126, "harmonic_ratio": 0.439, "acid": 0.306, "mood": "major", "mood_conf": 1.0, "key": "C#", "tempo_class": "psy-fast", "bpm": 137.7, "flavor": "techno", "flavor_conf": 0.69, "onset_rate": 4.97, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358369.4639}
+{"type": "frame10", "ts": 358369.4840293, "bpm": 137.75, "state": "normal", "build": 0.0, "energy": 0.983, "conf": 0.99, "beat_phase": 0.636}
+{"type": "frame10", "ts": 358369.5844566, "bpm": 137.78, "state": "normal", "build": 0.0, "energy": 0.977, "conf": 0.994, "beat_phase": 0.866}
+{"type": "beat_commit", "ts": 358369.5945657, "index": 78, "t_beat": 358369.6429, "at": 358369.6429, "bar_beat": 0, "downbeat": true, "bar": 20, "bpm": 137.78, "conf": 0.994, "kick_expected": true, "bar_in_phrase": 20}
+{"type": "kick", "ts": 358369.6557, "t": 358369.6473, "strength": 0.648, "lat_ms": 8.5}
+{"type": "frame10", "ts": 358369.6852657, "bpm": 137.82, "state": "normal", "build": 0.0, "energy": 0.982, "conf": 0.996, "beat_phase": 0.097}
+{"type": "frame10", "ts": 358369.7851417, "bpm": 137.83, "state": "normal", "build": 0.0, "energy": 0.987, "conf": 0.995, "beat_phase": 0.327}
+{"type": "frame10", "ts": 358369.8868373, "bpm": 137.88, "state": "normal", "build": 0.0, "energy": 0.976, "conf": 0.994, "beat_phase": 0.561}
+{"type": "frame10", "ts": 358369.9768391, "bpm": 137.9, "state": "normal", "build": 0.0, "energy": 0.98, "conf": 0.993, "beat_phase": 0.768}
+{"type": "beat_commit", "ts": 358370.0274264, "index": 79, "t_beat": 358370.0777, "at": 358370.0777, "bar_beat": 1, "downbeat": false, "bar": 20, "bpm": 137.93, "conf": 0.993, "kick_expected": true}
+{"type": "frame10", "ts": 358370.0846699, "bpm": 137.94, "state": "normal", "build": 0.0, "energy": 0.972, "conf": 0.993, "beat_phase": 0.016}
+{"type": "kick", "ts": 358370.0949, "t": 358370.0847, "strength": 0.683, "lat_ms": 10.2}
+{"type": "frame10", "ts": 358370.184372, "bpm": 137.96, "state": "normal", "build": 0.0, "energy": 0.998, "conf": 0.991, "beat_phase": 0.246}
+{"type": "frame10", "ts": 358370.2841449, "bpm": 137.99, "state": "normal", "build": 0.0, "energy": 0.988, "conf": 0.99, "beat_phase": 0.476}
+{"type": "frame10", "ts": 358370.3770623, "bpm": 138.01, "state": "normal", "build": 0.0, "energy": 0.982, "conf": 0.991, "beat_phase": 0.69}
+{"type": "beat_commit", "ts": 358370.4551044, "index": 80, "t_beat": 358370.5116, "at": 358370.5116, "bar_beat": 2, "downbeat": false, "bar": 20, "bpm": 138.03, "conf": 0.992, "kick_expected": true}
+{"energy": 0.974, "intensity": 0.702, "brightness": 0.863, "roughness": 0.005, "density": 0.877, "melodic": 0.049, "harmonic_ratio": 0.42, "acid": 0.095, "mood": "major", "mood_conf": 1.0, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.0, "flavor": "techno", "flavor_conf": 0.69, "onset_rate": 5.18, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358370.4713}
+{"type": "frame10", "ts": 358370.4842341, "bpm": 138.03, "state": "normal", "build": 0.0, "energy": 0.973, "conf": 0.992, "beat_phase": 0.937}
+{"type": "kick", "ts": 358370.5281, "t": 358370.522, "strength": 0.811, "lat_ms": 6.1}
+{"type": "teacher", "beats": [358363.1114100666, 358363.5514100666, 358363.9714100666, 358364.4114100666, 358364.8514100666, 358365.2914100666, 358365.7314100666], "downbeats": [358364.4114100666], "until": 358366.1114100666, "sections": [], "bpm": 136.36363636291478, "run_ms": 194.4, "device": "cuda", "ts": 358370.5735}
+{"type": "frame10", "ts": 358370.5778494, "bpm": 138.04, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.993, "beat_phase": 0.153}
+{"type": "frame10", "ts": 358370.6851055, "bpm": 138.05, "state": "normal", "build": 0.0, "energy": 0.994, "conf": 0.994, "beat_phase": 0.4}
+{"type": "frame10", "ts": 358370.7776523, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.988, "conf": 0.995, "beat_phase": 0.613}
+{"type": "frame10", "ts": 358370.877444, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.979, "conf": 0.996, "beat_phase": 0.843}
+{"type": "beat_commit", "ts": 358370.896052, "index": 81, "t_beat": 358370.9456, "at": 358370.9456, "bar_beat": 3, "downbeat": false, "bar": 20, "bpm": 138.07, "conf": 0.996, "kick_expected": true}
+{"type": "kick", "ts": 358370.9563, "t": 358370.9513, "strength": 0.738, "lat_ms": 4.9}
+{"type": "frame10", "ts": 358370.9839119, "bpm": 138.08, "state": "normal", "build": 0.0, "energy": 0.991, "conf": 0.994, "beat_phase": 0.089}
+{"type": "frame10", "ts": 358371.0849839, "bpm": 138.09, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.99, "beat_phase": 0.322}
+{"type": "frame10", "ts": 358371.176851, "bpm": 138.11, "state": "normal", "build": 0.0, "energy": 0.988, "conf": 0.99, "beat_phase": 0.534}
+{"type": "frame10", "ts": 358371.2854981, "bpm": 138.12, "state": "normal", "build": 0.0, "energy": 0.979, "conf": 0.992, "beat_phase": 0.785}
+{"type": "beat_commit", "ts": 358371.3281173, "index": 82, "t_beat": 358371.379, "at": 358371.379, "bar_beat": 0, "downbeat": true, "bar": 21, "bpm": 138.12, "conf": 0.993, "kick_expected": true, "bar_in_phrase": 21}
+{"type": "frame10", "ts": 358371.3850305, "bpm": 138.13, "state": "normal", "build": 0.0, "energy": 0.968, "conf": 0.993, "beat_phase": 0.014}
+{"type": "kick", "ts": 358371.3956, "t": 358371.3886, "strength": 0.706, "lat_ms": 7.0}
+{"energy": 1.0, "intensity": 0.703, "brightness": 0.983, "roughness": 0.038, "density": 0.807, "melodic": 0.0, "harmonic_ratio": 0.405, "acid": 0.148, "mood": "major", "mood_conf": 1.0, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.1, "flavor": "techno", "flavor_conf": 0.68, "onset_rate": 4.82, "state": "normal", "novelty": 0.005, "type": "descriptors", "ts": 358371.4781}
+{"type": "frame10", "ts": 358371.4801681, "bpm": 138.1, "state": "normal", "build": 0.0, "energy": 0.999, "conf": 0.993, "beat_phase": 0.233}
+{"type": "frame10", "ts": 358371.5849503, "bpm": 138.08, "state": "normal", "build": 0.0, "energy": 0.989, "conf": 0.992, "beat_phase": 0.473}
+{"type": "frame10", "ts": 358371.6837554, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.98, "conf": 0.992, "beat_phase": 0.7}
+{"type": "beat_commit", "ts": 358371.7662263, "index": 83, "t_beat": 358371.8141, "at": 358371.8141, "bar_beat": 1, "downbeat": false, "bar": 21, "bpm": 138.05, "conf": 0.993, "kick_expected": true}
+{"type": "frame10", "ts": 358371.7851866, "bpm": 138.04, "state": "normal", "build": 0.0, "energy": 0.97, "conf": 0.993, "beat_phase": 0.933}
+{"type": "kick", "ts": 358371.8249, "t": 358371.8179, "strength": 0.579, "lat_ms": 7.0}
+{"type": "frame10", "ts": 358371.8839653, "bpm": 138.05, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.994, "beat_phase": 0.161}
+{"type": "frame10", "ts": 358371.9859195, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.996, "conf": 0.994, "beat_phase": 0.396}
+{"type": "frame10", "ts": 358372.0768577, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.99, "conf": 0.995, "beat_phase": 0.605}
+{"type": "frame10", "ts": 358372.1838189, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.981, "conf": 0.996, "beat_phase": 0.852}
+{"type": "beat_commit", "ts": 358372.197691, "index": 84, "t_beat": 358372.2483, "at": 358372.2483, "bar_beat": 2, "downbeat": false, "bar": 21, "bpm": 138.07, "conf": 0.996, "kick_expected": true}
+{"type": "kick", "ts": 358372.2672, "t": 358372.258, "strength": 0.585, "lat_ms": 9.2}
+{"type": "frame10", "ts": 358372.2839525, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.974, "conf": 0.997, "beat_phase": 0.082}
+{"type": "frame10", "ts": 358372.3845758, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.998, "conf": 0.998, "beat_phase": 0.314}
+{"energy": 0.989, "intensity": 0.754, "brightness": 0.932, "roughness": 0.0, "density": 0.778, "melodic": 0.01, "harmonic_ratio": 0.408, "acid": 0.419, "mood": "major", "mood_conf": 1.0, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.1, "flavor": "techno", "flavor_conf": 0.69, "onset_rate": 4.59, "state": "normal", "novelty": 0.005, "type": "descriptors", "ts": 358372.4853}
+{"type": "frame10", "ts": 358372.4863105, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.989, "conf": 0.999, "beat_phase": 0.548}
+{"type": "frame10", "ts": 358372.5878545, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.978, "conf": 0.999, "beat_phase": 0.782}
+{"type": "beat_commit", "ts": 358372.6349205, "index": 85, "t_beat": 358372.6827, "at": 358372.6827, "bar_beat": 3, "downbeat": false, "bar": 21, "bpm": 138.07, "conf": 0.999, "kick_expected": true}
+{"type": "frame10", "ts": 358372.677278, "bpm": 138.07, "state": "normal", "build": 0.0, "energy": 0.971, "conf": 0.999, "beat_phase": 0.987}
+{"type": "kick", "ts": 358372.6966, "t": 358372.6927, "strength": 0.709, "lat_ms": 3.9}
+{"type": "frame10", "ts": 358372.785334, "bpm": 138.04, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.993, "beat_phase": 0.235}
+{"type": "frame10", "ts": 358372.885309, "bpm": 138.02, "state": "normal", "build": 0.0, "energy": 0.994, "conf": 0.988, "beat_phase": 0.465}
+{"type": "kick", "ts": 358372.9263, "t": 358372.9193, "strength": 0.589, "lat_ms": 7.0}
+{"type": "frame10", "ts": 358372.9837457, "bpm": 138.01, "state": "normal", "build": 0.0, "energy": 0.988, "conf": 0.989, "beat_phase": 0.691}
+{"type": "beat_commit", "ts": 358373.0654847, "index": 86, "t_beat": 358373.1185, "at": 358373.1185, "bar_beat": 0, "downbeat": true, "bar": 22, "bpm": 137.99, "conf": 0.991, "kick_expected": true, "bar_in_phrase": 22}
+{"type": "frame10", "ts": 358373.084175, "bpm": 137.99, "state": "normal", "build": 0.0, "energy": 0.98, "conf": 0.991, "beat_phase": 0.921}
+{"type": "kick", "ts": 358373.1353, "t": 358373.1274, "strength": 0.704, "lat_ms": 7.9}
+{"type": "frame10", "ts": 358373.1843679, "bpm": 137.99, "state": "normal", "build": 0.0, "energy": 0.99, "conf": 0.994, "beat_phase": 0.151}
+{"type": "frame10", "ts": 358373.2861485, "bpm": 137.99, "state": "normal", "build": 0.0, "energy": 0.98, "conf": 0.995, "beat_phase": 0.385}
+{"type": "kick", "ts": 358373.3564, "t": 358373.3487, "strength": 0.566, "lat_ms": 7.6}
+{"type": "frame10", "ts": 358373.3769308, "bpm": 137.99, "state": "normal", "build": 0.0, "energy": 0.973, "conf": 0.997, "beat_phase": 0.593}
+{"type": "frame10", "ts": 358373.4834204, "bpm": 137.99, "state": "normal", "build": 0.0, "energy": 0.971, "conf": 0.997, "beat_phase": 0.838}
+{"energy": 0.97, "intensity": 0.637, "brightness": 0.921, "roughness": 0.0, "density": 0.808, "melodic": 0.031, "harmonic_ratio": 0.413, "acid": 0.195, "mood": "major", "mood_conf": 1.0, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.0, "flavor": "techno", "flavor_conf": 0.68, "onset_rate": 4.67, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358373.4924}
+{"type": "beat_commit", "ts": 358373.5057651, "index": 87, "t_beat": 358373.5538, "at": 358373.5538, "bar_beat": 1, "downbeat": false, "bar": 22, "bpm": 137.99, "conf": 0.998, "kick_expected": true}
+{"type": "kick", "ts": 358373.5765, "t": 358373.5674, "strength": 0.798, "lat_ms": 9.1}
+{"type": "frame10", "ts": 358373.5770416, "bpm": 137.98, "state": "normal", "build": 0.0, "energy": 0.962, "conf": 0.998, "beat_phase": 0.053}
+{"type": "teacher", "beats": [358366.15939206665, 358366.59939206665, 358367.03939206665, 358367.4593920667, 358367.8993920667, 358368.33939206664, 358368.77939206664], "downbeats": [358366.15939206665, 358367.8993920667], "until": 358369.11939206667, "sections": [], "bpm": 136.36363636291478, "run_ms": 231.6, "device": "cuda", "ts": 358373.6196}
+{"type": "frame10", "ts": 358373.6839554, "bpm": 137.98, "state": "normal", "build": 0.0, "energy": 0.982, "conf": 0.998, "beat_phase": 0.299}
+{"type": "frame10", "ts": 358373.7776984, "bpm": 137.99, "state": "normal", "build": 0.0, "energy": 0.972, "conf": 0.998, "beat_phase": 0.514}
+{"type": "frame10", "ts": 358373.8773322, "bpm": 137.98, "state": "normal", "build": 0.0, "energy": 0.995, "conf": 0.998, "beat_phase": 0.743}
+{"type": "beat_commit", "ts": 358373.9378953, "index": 88, "t_beat": 358373.9889, "at": 358373.9889, "bar_beat": 2, "downbeat": false, "bar": 22, "bpm": 137.98, "conf": 0.998, "kick_expected": true}
+{"type": "frame10", "ts": 358373.9778746, "bpm": 137.99, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.999, "beat_phase": 0.974}
+{"type": "kick", "ts": 358374.0048, "t": 358373.9967, "strength": 0.731, "lat_ms": 8.1}
+{"type": "frame10", "ts": 358374.0768658, "bpm": 137.99, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.999, "beat_phase": 0.202}
+{"type": "frame10", "ts": 358374.1775513, "bpm": 138.0, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.999, "beat_phase": 0.434}
+{"type": "frame10", "ts": 358374.2858033, "bpm": 138.0, "state": "normal", "build": 0.0, "energy": 0.989, "conf": 0.999, "beat_phase": 0.683}
+{"type": "beat_commit", "ts": 358374.3752347, "index": 89, "t_beat": 358374.4237, "at": 358374.4237, "bar_beat": 3, "downbeat": false, "bar": 22, "bpm": 138.01, "conf": 0.999, "kick_expected": true}
+{"type": "frame10", "ts": 358374.3851899, "bpm": 138.01, "state": "normal", "build": 0.0, "energy": 0.98, "conf": 0.999, "beat_phase": 0.911}
+{"type": "kick", "ts": 358374.4439, "t": 358374.4341, "strength": 0.719, "lat_ms": 9.8}
+{"type": "frame10", "ts": 358374.4860142, "bpm": 138.01, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.997, "beat_phase": 0.143}
+{"energy": 1.0, "intensity": 0.916, "brightness": 1.0, "roughness": 0.331, "density": 0.917, "melodic": 0.098, "harmonic_ratio": 0.429, "acid": 0.139, "mood": "major", "mood_conf": 1.0, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.0, "flavor": "techno", "flavor_conf": 0.67, "onset_rate": 5.19, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358374.4986}
+{"type": "frame10", "ts": 358374.5769444, "bpm": 137.99, "state": "normal", "build": 0.0, "energy": 0.998, "conf": 0.993, "beat_phase": 0.352}
+{"type": "frame10", "ts": 358374.6771235, "bpm": 137.99, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.992, "beat_phase": 0.582}
+{"type": "frame10", "ts": 358374.777099, "bpm": 137.98, "state": "normal", "build": 0.0, "energy": 0.992, "conf": 0.994, "beat_phase": 0.811}
+{"type": "beat_commit", "ts": 358374.8086445, "index": 90, "t_beat": 358374.8592, "at": 358374.8592, "bar_beat": 0, "downbeat": true, "bar": 23, "bpm": 137.99, "conf": 0.994, "kick_expected": true, "bar_in_phrase": 23}
+{"type": "change", "t": 358373.1185, "kind": "layer_in", "kinds": ["layer_in", "layer_out"], "magnitude": 0.4, "bar": 23, "ts": 358374.8484}
+{"type": "kick", "ts": 358374.8765, "t": 358374.8687, "strength": 0.78, "lat_ms": 7.8}
+{"type": "frame10", "ts": 358374.8770822, "bpm": 137.98, "state": "normal", "build": 0.0, "energy": 0.994, "conf": 0.995, "beat_phase": 0.041}
+{"type": "frame10", "ts": 358374.9845713, "bpm": 137.97, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.991, "beat_phase": 0.287}
+{"type": "frame10", "ts": 358375.0776036, "bpm": 137.95, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.99, "beat_phase": 0.501}
+{"type": "frame10", "ts": 358375.1849068, "bpm": 137.95, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.992, "beat_phase": 0.747}
+{"type": "beat_commit", "ts": 358375.2462043, "index": 91, "t_beat": 358375.2951, "at": 358375.2951, "bar_beat": 1, "downbeat": false, "bar": 23, "bpm": 137.94, "conf": 0.993, "kick_expected": true}
+{"type": "frame10", "ts": 358375.2870035, "bpm": 137.94, "state": "normal", "build": 0.0, "energy": 0.997, "conf": 0.994, "beat_phase": 0.981}
+{"type": "kick", "ts": 358375.3061, "t": 358375.3007, "strength": 0.687, "lat_ms": 5.4}
+{"type": "frame10", "ts": 358375.3843482, "bpm": 137.96, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.995, "beat_phase": 0.205}
+{"type": "frame10", "ts": 358375.4831172, "bpm": 137.97, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.993, "beat_phase": 0.433}
+{"energy": 0.999, "intensity": 0.976, "brightness": 1.0, "roughness": 0.423, "density": 0.813, "melodic": 0.263, "harmonic_ratio": 0.468, "acid": 0.571, "mood": "major", "mood_conf": 0.9, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.0, "flavor": "techno", "flavor_conf": 0.69, "onset_rate": 5.19, "state": "normal", "novelty": 0.293, "type": "descriptors", "ts": 358375.505}
+{"type": "frame10", "ts": 358375.5832364, "bpm": 137.99, "state": "normal", "build": 0.0, "energy": 0.996, "conf": 0.993, "beat_phase": 0.663}
+{"type": "frame10", "ts": 358375.6770036, "bpm": 138.01, "state": "normal", "build": 0.0, "energy": 0.991, "conf": 0.993, "beat_phase": 0.879}
+{"type": "beat_commit", "ts": 358375.6851712, "index": 92, "t_beat": 358375.7294, "at": 358375.7294, "bar_beat": 2, "downbeat": false, "bar": 23, "bpm": 138.01, "conf": 0.993, "kick_expected": true}
+{"type": "kick", "ts": 358375.7361, "t": 358375.7327, "strength": 0.64, "lat_ms": 3.4}
+{"type": "frame10", "ts": 358375.7857083, "bpm": 138.03, "state": "normal", "build": 0.0, "energy": 1.0, "conf": 0.992, "beat_phase": 0.13}
+{"type": "frame10", "ts": 358375.8840775, "bpm": 138.04, "state": "normal", "build": 0.0, "energy": 0.996, "conf": 0.992, "beat_phase": 0.357}
+{"type": "frame10", "ts": 358375.9843073, "bpm": 138.05, "state": "normal", "build": 0.0, "energy": 0.987, "conf": 0.995, "beat_phase": 0.588}
+{"type": "frame10", "ts": 358376.083884, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.978, "conf": 0.995, "beat_phase": 0.817}
+{"type": "beat_commit", "ts": 358376.1153342, "index": 93, "t_beat": 358376.1634, "at": 358376.1634, "bar_beat": 3, "downbeat": false, "bar": 23, "bpm": 138.06, "conf": 0.995, "kick_expected": true}
+{"type": "kick", "ts": 358376.1674, "t": 358376.1621, "strength": 0.543, "lat_ms": 5.4}
+{"type": "frame10", "ts": 358376.1855134, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.967, "conf": 0.995, "beat_phase": 0.051}
+{"type": "frame10", "ts": 358376.2831962, "bpm": 138.11, "state": "normal", "build": 0.0, "energy": 0.981, "conf": 0.982, "beat_phase": 0.278}
+{"type": "frame10", "ts": 358376.3768766, "bpm": 138.15, "state": "normal", "build": 0.0, "energy": 0.969, "conf": 0.977, "beat_phase": 0.495}
+{"type": "teacher", "beats": [358369.2073997667, 358369.6473997667, 358370.0873997667, 358370.5073997667, 358370.9473997667, 358371.3673997667, 358371.8073997667], "downbeats": [358369.6473997667, 358371.3673997667], "until": 358372.1273997667, "sections": [], "bpm": 136.36363636291478, "run_ms": 40.9, "device": "cuda", "ts": 358376.426}
+{"type": "frame10", "ts": 358376.4770029, "bpm": 138.18, "state": "normal", "build": 0.0, "energy": 0.963, "conf": 0.98, "beat_phase": 0.726}
+{"energy": 0.963, "intensity": 0.954, "brightness": 0.859, "roughness": 0.251, "density": 0.837, "melodic": 0.352, "harmonic_ratio": 0.489, "acid": 0.272, "mood": "major", "mood_conf": 0.91, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.2, "flavor": "techno", "flavor_conf": 0.68, "onset_rate": 5.04, "state": "normal", "novelty": 0.293, "type": "descriptors", "ts": 358376.5116}
+{"type": "phrase", "t": 358376.5381, "t_beat": 358376.5955, "bars": 8, "bar": 24, "ts": 358376.5451, "at": 358376.5955}
+{"type": "beat_commit", "ts": 358376.5450694, "index": 94, "t_beat": 358376.5955, "at": 358376.5955, "bar_beat": 0, "downbeat": true, "bar": 24, "bpm": 138.18, "conf": 0.982, "kick_expected": true, "bar_in_phrase": 24}
+{"type": "frame10", "ts": 358376.5771414, "bpm": 138.19, "state": "normal", "build": 0.0, "energy": 0.962, "conf": 0.984, "beat_phase": 0.958}
+{"type": "kick", "ts": 358376.6135, "t": 358376.6047, "strength": 0.812, "lat_ms": 8.7}
+{"type": "frame10", "ts": 358376.6775688, "bpm": 138.19, "state": "normal", "build": 0.0, "energy": 0.975, "conf": 0.987, "beat_phase": 0.19}
+{"type": "frame10", "ts": 358376.7842344, "bpm": 138.21, "state": "normal", "build": 0.0, "energy": 0.969, "conf": 0.989, "beat_phase": 0.436}
+{"type": "frame10", "ts": 358376.8769176, "bpm": 138.2, "state": "normal", "build": 0.0, "energy": 0.969, "conf": 0.991, "beat_phase": 0.651}
+{"type": "beat_commit", "ts": 358376.9765568, "index": 95, "t_beat": 358377.0285, "at": 358377.0285, "bar_beat": 1, "downbeat": false, "bar": 24, "bpm": 138.21, "conf": 0.994, "kick_expected": true}
+{"type": "frame10", "ts": 358376.9771409, "bpm": 138.21, "state": "normal", "build": 0.0, "energy": 0.967, "conf": 0.994, "beat_phase": 0.882}
+{"type": "kick", "ts": 358377.0456, "t": 358377.0341, "strength": 0.651, "lat_ms": 11.6}
+{"type": "frame10", "ts": 358377.0833738, "bpm": 138.2, "state": "normal", "build": 0.0, "energy": 0.971, "conf": 0.993, "beat_phase": 0.127}
+{"type": "frame10", "ts": 358377.1861356, "bpm": 138.23, "state": "normal", "build": 0.0, "energy": 0.965, "conf": 0.986, "beat_phase": 0.365}
+{"type": "frame10", "ts": 358377.2848406, "bpm": 138.23, "state": "normal", "build": 0.0, "energy": 0.955, "conf": 0.987, "beat_phase": 0.593}
+{"type": "frame10", "ts": 358377.3861763, "bpm": 138.22, "state": "normal", "build": 0.0, "energy": 0.947, "conf": 0.991, "beat_phase": 0.827}
+{"type": "beat_commit", "ts": 358377.406173, "index": 96, "t_beat": 358377.4612, "at": 358377.4612, "bar_beat": 2, "downbeat": false, "bar": 24, "bpm": 138.22, "conf": 0.992, "kick_expected": true}
+{"type": "kick", "ts": 358377.4739, "t": 358377.4635, "strength": 0.554, "lat_ms": 10.4}
+{"type": "frame10", "ts": 358377.4842862, "bpm": 138.22, "state": "normal", "build": 0.0, "energy": 0.936, "conf": 0.994, "beat_phase": 0.053}
+{"energy": 0.948, "intensity": 0.97, "brightness": 0.893, "roughness": 0.5, "density": 0.805, "melodic": 0.263, "harmonic_ratio": 0.469, "acid": 0.256, "mood": "major", "mood_conf": 1.0, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.2, "flavor": "techno", "flavor_conf": 0.66, "onset_rate": 4.82, "state": "normal", "novelty": 0.229, "type": "descriptors", "ts": 358377.5183}
+{"type": "frame10", "ts": 358377.5772191, "bpm": 138.25, "state": "normal", "build": 0.0, "energy": 0.949, "conf": 0.983, "beat_phase": 0.269}
+{"type": "frame10", "ts": 358377.6849445, "bpm": 138.3, "state": "normal", "build": 0.0, "energy": 0.937, "conf": 0.978, "beat_phase": 0.519}
+{"type": "frame10", "ts": 358377.7840284, "bpm": 138.29, "state": "normal", "build": 0.0, "energy": 0.935, "conf": 0.983, "beat_phase": 0.748}
+{"type": "beat_commit", "ts": 358377.8443495, "index": 97, "t_beat": 358377.8931, "at": 358377.8931, "bar_beat": 3, "downbeat": false, "bar": 24, "bpm": 138.31, "conf": 0.986, "kick_expected": true}
+{"type": "frame10", "ts": 358377.8769718, "bpm": 138.29, "state": "normal", "build": 0.0, "energy": 0.936, "conf": 0.988, "beat_phase": 0.963}
+{"type": "kick", "ts": 358377.9148, "t": 358377.9033, "strength": 0.689, "lat_ms": 11.5}
+{"type": "frame10", "ts": 358377.977151, "bpm": 138.27, "state": "normal", "build": 0.0, "energy": 0.973, "conf": 0.987, "beat_phase": 0.194}
+{"type": "frame10", "ts": 358378.0846348, "bpm": 138.22, "state": "normal", "build": 0.0, "energy": 0.968, "conf": 0.983, "beat_phase": 0.44}
+{"type": "frame10", "ts": 358378.1847002, "bpm": 138.19, "state": "normal", "build": 0.0, "energy": 0.961, "conf": 0.985, "beat_phase": 0.67}
+{"type": "beat_commit", "ts": 358378.2764509, "index": 98, "t_beat": 358378.3285, "at": 358378.3285, "bar_beat": 0, "downbeat": true, "bar": 25, "bpm": 138.15, "conf": 0.986, "kick_expected": true, "bar_in_phrase": 25}
+{"type": "frame10", "ts": 358378.2832268, "bpm": 138.15, "state": "normal", "build": 0.0, "energy": 0.948, "conf": 0.986, "beat_phase": 0.896}
+{"type": "kick", "ts": 358378.3545, "t": 358378.346, "strength": 0.754, "lat_ms": 8.5}
+{"type": "frame10", "ts": 358378.3768832, "bpm": 138.13, "state": "normal", "build": 0.0, "energy": 0.955, "conf": 0.987, "beat_phase": 0.111}
+{"type": "frame10", "ts": 358378.4768823, "bpm": 138.09, "state": "normal", "build": 0.0, "energy": 0.978, "conf": 0.988, "beat_phase": 0.34}
+{"energy": 0.976, "intensity": 0.894, "brightness": 1.0, "roughness": 1.0, "density": 0.79, "melodic": 0.163, "harmonic_ratio": 0.445, "acid": 0.39, "mood": "major", "mood_conf": 0.91, "key": "C#", "tempo_class": "psy-fast", "bpm": 138.1, "flavor": "techno", "flavor_conf": 0.65, "onset_rate": 4.9, "state": "normal", "novelty": 0.0, "type": "descriptors", "ts": 358378.5248}
+{"type": "frame10", "ts": 358378.5842816, "bpm": 138.06, "state": "normal", "build": 0.0, "energy": 0.97, "conf": 0.989, "beat_phase": 0.587}
+{"type": "frame10", "ts": 358378.6836153, "bpm": 138.04, "state": "normal", "build": 0.0, "energy": 0.956, "conf": 0.988, "beat_phase": 0.815}
+{"type": "beat_commit", "ts": 358378.7172918, "index": 99, "t_beat": 358378.7643, "at": 358378.7643, "bar_beat": 1, "downbeat": false, "bar": 25, "bpm": 138.03, "conf": 0.988, "kick_expected": true}
+{"type": "frame10", "ts": 358378.7853659, "bpm": 138.01, "state": "normal", "build": 0.0, "energy": 0.939, "conf": 0.988, "beat_phase": 0.048}
+{"type": "frame10", "ts": 358378.8773663, "bpm": 138.0, "state": "normal", "build": 0.0, "energy": 0.923, "conf": 0.99, "beat_phase": 0.259}
+{"type": "frame10", "ts": 358378.9848892, "bpm": 137.98, "state": "normal", "build": 0.0, "energy": 0.904, "conf": 0.992, "beat_phase": 0.506}
+{"type": "frame10", "ts": 358379.0843922, "bpm": 137.97, "state": "normal", "build": 0.0, "energy": 0.887, "conf": 0.991, "beat_phase": 0.734}
+{"type": "state", "t": 358379.1247, "state": "silence", "ts": 358379.1355}
+{"type": "silence", "t": 358379.1247, "ts": 358379.1355}
+{"type": "frame10", "ts": 358379.1833767, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.961}
+{"type": "frame10", "ts": 358379.2845083, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.194}
+{"type": "frame10", "ts": 358379.3856242, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.426}
+{"type": "frame10", "ts": 358379.4850929, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.655}
+{"silence": true, "type": "descriptors", "ts": 358379.5256}
+{"type": "frame10", "ts": 358379.5846508, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.884}
+{"type": "teacher", "beats": [358372.2553467667, 358372.67534676666, 358373.11534676666, 358373.55534676666, 358373.99534676666, 358374.4153467667, 358374.85534676665], "downbeats": [358373.11534676666, 358374.85534676665], "until": 358375.1353467667, "sections": [], "bpm": 136.36363636291478, "run_ms": 228.7, "device": "cuda", "ts": 358379.6192}
+{"type": "frame10", "ts": 358379.6772261, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.097}
+{"type": "frame10", "ts": 358379.7844664, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.343}
+{"type": "frame10", "ts": 358379.8769915, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.556}
+{"type": "frame10", "ts": 358379.977422, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.787}
+{"type": "frame10", "ts": 358380.0776177, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.018}
+{"type": "frame10", "ts": 358380.1769516, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.246}
+{"type": "frame10", "ts": 358380.2853098, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.495}
+{"type": "frame10", "ts": 358380.3773933, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.707}
+{"type": "frame10", "ts": 358380.4854882, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.955}
+{"silence": true, "type": "descriptors", "ts": 358380.5269}
+{"type": "frame10", "ts": 358380.5772802, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.166}
+{"type": "frame10", "ts": 358380.6772969, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.396}
+{"type": "frame10", "ts": 358380.7770913, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.626}
+{"type": "frame10", "ts": 358380.8771822, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.856}
+{"type": "frame10", "ts": 358380.9777777, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.087}
+{"type": "frame10", "ts": 358381.0777149, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.317}
+{"type": "frame10", "ts": 358381.1777172, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.547}
+{"type": "frame10", "ts": 358381.2774224, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.776}
+{"type": "frame10", "ts": 358381.385678, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.025}
+{"type": "frame10", "ts": 358381.4774039, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.236}
+{"silence": true, "type": "descriptors", "ts": 358381.5277}
+{"type": "frame10", "ts": 358381.5770827, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.465}
+{"type": "frame10", "ts": 358381.6768811, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.695}
+{"type": "frame10", "ts": 358381.7770217, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.925}
+{"type": "frame10", "ts": 358381.8772107, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.156}
+{"type": "frame10", "ts": 358381.9769412, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.385}
+{"type": "frame10", "ts": 358382.0771176, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.615}
+{"type": "frame10", "ts": 358382.1768835, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.845}
+{"type": "frame10", "ts": 358382.2772967, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.075}
+{"type": "frame10", "ts": 358382.3779569, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.307}
+{"type": "frame10", "ts": 358382.4775603, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.536}
+{"silence": true, "type": "descriptors", "ts": 358382.5282}
+{"type": "frame10", "ts": 358382.5776249, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.766}
+{"type": "teacher", "beats": [358375.2834951667, 358375.7234951667, 358376.1634951667, 358376.5834951667, 358377.0234951667, 358377.4634951667, 358377.9034951667], "downbeats": [358376.5834951667], "until": 358378.1434951667, "sections": [], "bpm": 136.36363636291478, "run_ms": 275.1, "device": "cuda", "ts": 358382.6767}
+{"type": "frame10", "ts": 358382.6773477, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.995}
+{"type": "frame10", "ts": 358382.7771418, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.225}
+{"type": "frame10", "ts": 358382.8773525, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.455}
+{"type": "frame10", "ts": 358382.9771617, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.685}
+{"type": "frame10", "ts": 358383.0783154, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.917}
+{"type": "frame10", "ts": 358383.1776535, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.146}
+{"type": "frame10", "ts": 358383.2772718, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.375}
+{"type": "frame10", "ts": 358383.3775956, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.606}
+{"type": "frame10", "ts": 358383.4769869, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.834}
+{"silence": true, "type": "descriptors", "ts": 358383.5288}
+{"type": "frame10", "ts": 358383.5777813, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.066}
+{"type": "frame10", "ts": 358383.6777191, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.296}
+{"type": "frame10", "ts": 358383.7778135, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.526}
+{"type": "frame10", "ts": 358383.8771617, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.754}
+{"type": "frame10", "ts": 358383.9776642, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.985}
+{"type": "frame10", "ts": 358384.0770149, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.214}
+{"type": "frame10", "ts": 358384.1777859, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.445}
+{"type": "frame10", "ts": 358384.2774981, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.675}
+{"type": "frame10", "ts": 358384.3776705, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.905}
+{"type": "frame10", "ts": 358384.4769266, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.133}
+{"silence": true, "type": "descriptors", "ts": 358384.5298}
+{"type": "frame10", "ts": 358384.5778407, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.365}
+{"type": "frame10", "ts": 358384.6778132, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.595}
+{"type": "frame10", "ts": 358384.7768827, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.823}
+{"type": "frame10", "ts": 358384.8844928, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.071}
+{"type": "frame10", "ts": 358384.9770248, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.283}
+{"type": "frame10", "ts": 358385.0841929, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.53}
+{"type": "frame10", "ts": 358385.1861215, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.764}
+{"type": "frame10", "ts": 358385.2770528, "bpm": 137.96, "state": "silence", "build": 0.0, "energy": 0.0, "conf": 0.99, "beat_phase": 0.973}
+{"type": "session_stop", "ts": 358385.3760904}

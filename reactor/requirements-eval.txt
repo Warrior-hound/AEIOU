@@ -1,0 +1,5 @@
+beat_this>=1.0
+mir_eval>=0.7
+soxr
+mirdata
+transformers>=4.40

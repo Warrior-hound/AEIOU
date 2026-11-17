@@ -1,0 +1,34 @@
+const KA = Math.PI * .56, KB = Math.PI * 1.56;
+const koiFish = (F, th0, ph) => [
+  { name: F, parent: 'pond', pivot: koiBend(th0, 0, 0), anim: [A('wave', .05, 'beat', 'time', ph, null, { k: .9 })] },
+  { name: F + 'tail', parent: F, pivot: koiBend(th0, 0, -1.22), anim: [A('sway', .25, 'half', 'hat', ph)] },
+  { name: F + 'pecR', parent: F, pivot: koiBend(th0, 0.165, -0.32), anim: [A('flap', .35, 'beat', 'kick', ph)] },
+  { name: F + 'pecL', parent: F, pivot: koiBend(th0, -0.165, -0.32), anim: [A('flap', -.35, 'beat', 'kick', ph + .5)] } ];
+const wings = (fwP, hwP, amp) => [
+  { name: 'fwR', pivot: fwP, anim: [A('flap', amp, 'beat', 'time', 0), A('pulse', -.3, 'beat', 'time', .75, [1, 0])] }, { name: 'fwL', mirror: 'fwR', pivot: [-fwP[0], fwP[1]] },
+  { name: 'hwR', pivot: hwP, anim: [A('flap', amp * .8, 'beat', 'time', .08), A('pulse', -.25, 'beat', 'time', .83, [1, 0])] }, { name: 'hwL', mirror: 'hwR', pivot: [-hwP[0], hwP[1]] } ];
+export default [
+  { name: 'jellyfish', tags: ['creature', 'organic', 'psy'], build: jellyfish, rig: { parts: [
+    { name: 'bell', pivot: [0, 0.22], anim: [A('pulse', -.1, 'beat', 'kick', 0, [1, 0]), A('pulse', .05, 'beat', 'kick', 0, [0, 1]), A('bob', .04, '2bar', 'time')] },
+    { name: 'gonads', parent: 'bell', pivot: [0, 0.45], anim: [A('pulse', .12, 'beat', 'bass')] },
+    { name: 'dots', parent: 'bell', pivot: [0, 0.6], anim: [A('flicker', 1, 'half', 'hat')] },
+    ...['t1R', 't2R', 't3R', 't1L', 't2L', 't3L'].map((n, i) => ({ name: n, parent: 'bell', pivot: [[0.6, 0.44, 0.27, -0.6, -0.44, -0.27][i], 0.2], anim: [A('wave', .07, 'bar', 'mid', i * .17, [1, 0], { k: 1.2 })] })),
+    ...[0, 1, 2].map(i => ({ name: 'arm' + i, parent: 'bell', pivot: [[-0.1, 0.1, 0][i], 0.2], anim: [A('wave', .06, '2bar', 'time', i * .33, [1, 0], { k: .8 })] })) ] } },
+  { name: 'octopus', tags: ['creature', 'organic', 'psy'], build: octopus, opt: { budget: 690 }, rig: { parts: [
+    { name: 'head', pivot: [0, 0.0], anim: [A('pulse', .05, 'beat', 'kick', 0, [0, 1]), A('sway', .04, '2bar', 'time')] },
+    { name: 'eyeR', parent: 'head', pivot: [0.17, 0.3], anim: [A('blink', 1, 'bar', 'snare')] }, { name: 'eyeL', parent: 'head', pivot: [-0.17, 0.3], anim: [A('blink', 1, 'bar', 'snare')] },
+    { name: 'browR', parent: 'head', pivot: [0.17, 0.44], anim: [A('bob', .025, 'beat', 'kick', 0, [0, 1])] }, { name: 'browL', parent: 'head', pivot: [-0.17, 0.44], anim: [A('bob', .025, 'beat', 'kick', .1, [0, 1])] },
+    ...[['arm1R', [0.3, 0.06], 0], ['arm1L', [-0.3, 0.06], .5], ['arm2R', [0.24, -0.04], .25], ['arm2L', [-0.24, -0.04], .75], ['arm3R', [0.1, -0.06], .6], ['arm3L', [-0.1, -0.06], .1], ['armC', [0.02, -0.05], .35]]
+      .map(([n, p, ph], i) => ({ name: n, pivot: p, anim: [A('wave', .07, 'bar', i % 2 ? 'mid' : 'time', ph, null, { k: .9 })] })) ] } },
+  { name: 'koi-pair', tags: ['creature', 'organic', 'symbol'], build: koi, rig: { parts: [
+    { name: 'pond', pivot: [0, 0], anim: [A('spin', -6.28, 16)] }, ...koiFish('koiA', KA, 0), ...koiFish('koiB', KB, .5) ] } },
+  { name: 'moth', tags: ['creature', 'organic', 'psy'], build: moth, rig: { parts: [
+    ...wings([0.06, 0.2], [0.06, 0.0], .14),
+    { name: 'antR', pivot: [0.03, 0.33], anim: [A('sway', .12, 'half', 'hat', 0)] }, { name: 'antL', mirror: 'antR', pivot: [-0.03, 0.33] },
+    { name: 'abdomen', pivot: [0, 0.06], anim: [A('wave', .03, 'bar', 'time', 0, [1, 0], { k: .7 })] },
+    { name: 'thorax', pivot: [0, 0.2], anim: [A('pulse', .06, 'beat', 'kick')] } ] } },
+  { name: 'butterfly', tags: ['creature', 'organic'], build: butterfly, rig: { parts: [
+    ...wings([0.05, 0.1], [0.05, 0.0], .16),
+    { name: 'antR', pivot: [0.02, 0.36], anim: [A('sway', .1, 'half', 'hat', 0), A('wave', .03, 'bar', 'mid', 0)] }, { name: 'antL', mirror: 'antR', pivot: [-0.02, 0.36] },
+    { name: 'body', pivot: [0, 0.0], anim: [A('pulse', .05, 'beat', 'kick', 0, [0, 1])] } ] } },
+];

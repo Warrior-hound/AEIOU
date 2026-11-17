@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aeiou label tool</title>
+<style>
+:root{--bg:#0b0c10;--panel:#14161d;--fg:#e8e9ee;--dim:#8a8fa3;--acc:#7cf2c4;--drop:#ff3df0;--build:#ff9f1c;--bd:#3a86ff;--lift:#c77dff}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px system-ui,Segoe UI,sans-serif;padding:16px;max-width:1100px}
+h1{font-size:18px;letter-spacing:.06em}
+.panel{background:var(--panel);border-radius:8px;padding:12px;margin:10px 0}
+button{background:#232736;color:var(--fg);border:1px solid #333a4d;border-radius:5px;padding:5px 10px;cursor:pointer}
+canvas{width:100%;height:120px;background:#0d0f14;border-radius:4px;display:block}
+table{border-collapse:collapse;width:100%}td,th{padding:3px 6px;border-bottom:1px solid #222;text-align:left}
+.flag{color:#ffd166}small{color:var(--dim)}
+</style>
+</head>
+<body>
+<h1>aeiou · label tool (optional)</h1>
+<div class="panel">
+  <div>1. Audio file (local, e.g. a free track from <code>eval/music</code>): <input type="file" id="audio" accept="audio/*"></div>
+  <div style="margin-top:6px">2. Optional teacher labels JSON (<code>eval/labels/*.json</code>): <input type="file" id="teacher" accept=".json"></div>
+  <small>Keys while playing: <b>D</b> drop · <b>B</b> build start · <b>K</b> breakdown · <b>L</b> lift · <b>Space</b> play/pause · <b>←/→</b> ±5 s.
+  Each mark snaps to the nearest teacher downbeat within ±150 ms. Disagreements (no downbeat nearby) are flagged.
+  Candidate drops/lifts/breakdowns from the teacher's heuristic are pre-filled as "candidate". Click a row to confirm, or press Delete to remove it.</small>
+</div>
+<div class="panel"><audio id="player" controls style="width:100%"></audio><canvas id="tl"></canvas></div>
+<div class="panel">
+  <button id="export">export JSON</button> <small id="info"></small>
+  <table id="tab"><thead><tr><th>time</th><th>kind</th><th>status</th><th>snap</th></tr></thead><tbody></tbody></table>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), player = $('player');
+let teacher = null, marks = [], sel = -1, fileName = '';
+$('audio').onchange = e => { const f = e.target.files[0]; if(!f) return; fileName = f.name; player.src = URL.createObjectURL(f); };
+$('teacher').onchange = async e => { const f = e.target.files[0]; if(!f) return; teacher = JSON.parse(await f.text());
+  for(const s of (teacher.structure || [])) marks.push({t: s.t, kind: s.kind, status: 'candidate', snapped: true});
+  render(); };
+function snap(t){
+  if(!teacher || !teacher.downbeats || !teacher.downbeats.length) return {t, ok: null};
+  const d = teacher.downbeats.reduce((a, c) => Math.abs(c - t) < Math.abs(a - t) ? c : a);
+  return Math.abs(d - t) <= 0.15 ? {t: d, ok: true} : {t, ok: false};
+}
+document.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase(), kinds = {d:'drop', b:'build', k:'breakdown', l:'lift'};
+  if(k === ' '){ e.preventDefault(); player.paused ? player.play() : player.pause(); return; }
+  if(k === 'arrowleft'){ player.currentTime -= 5; return; } if(k === 'arrowright'){ player.currentTime += 5; return; }
+  if(k === 'delete' && sel >= 0){ marks.splice(sel, 1); sel = -1; render(); return; }
+  if(kinds[k]){ const s = snap(player.currentTime); marks.push({t: s.t, kind: kinds[k], status: 'user', snapped: s.ok, tap: player.currentTime}); render(); }
+});
+function render(){
+  marks.sort((a, b) => a.t - b.t);
+  $('tab').tBodies[0].innerHTML = marks.map((m, i) => `<tr data-i="${i}" style="${i===sel?'background:#222':''}"><td>${m.t.toFixed(2)}</td><td>${m.kind}</td><td>${m.status}</td>
+    <td class="${m.snapped===false?'flag':''}">${m.snapped===null?'-':m.snapped?'downbeat':'NO downbeat ±150 ms'}</td></tr>`).join('');
+  [...$('tab').tBodies[0].rows].forEach(r => r.onclick = () => { sel = +r.dataset.i; if(marks[sel].status === 'candidate') marks[sel].status = 'confirmed'; render(); });
+  $('info').textContent = `${marks.length} marks, ${marks.filter(m=>m.snapped===false).length} flagged`;
+}
+$('export').onclick = () => {
+  const out = {file: fileName, teacher: teacher ? teacher.file : null, level: 'user-verified',
+    marks: marks.filter(m => m.status !== 'candidate'), unconfirmed_candidates: marks.filter(m => m.status === 'candidate')};
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], {type:'application/json'}));
+  a.download = (fileName || 'labels') + '.labels.json'; a.click();
+};
+const c = $('tl'), g = c.getContext('2d');
+function draw(){
+  const W = c.width = c.clientWidth * devicePixelRatio, H = c.height = 120 * devicePixelRatio, d = player.duration || 1;
+  g.clearRect(0, 0, W, H);
+  if(teacher) for(const t of teacher.downbeats || []){ g.fillStyle = '#333'; g.fillRect(t / d * W, 0, 1, H); }
+  const col = {drop:'#ff3df0', build:'#ff9f1c', breakdown:'#3a86ff', lift:'#c77dff'};
+  for(const m of marks){ g.fillStyle = col[m.kind] || '#fff'; g.globalAlpha = m.status === 'candidate' ? 0.4 : 1; g.fillRect(m.t / d * W - 2, 10, 4, H - 20); }
+  g.globalAlpha = 1; g.fillStyle = '#7cf2c4'; g.fillRect(player.currentTime / d * W, 0, 2, H);
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

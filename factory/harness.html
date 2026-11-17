@@ -1,0 +1,139 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>aeiou factory harness</title>
+<style>html,body{margin:0;background:#000}</style></head>
+<body>
+<canvas id="c"></canvas>
+<script src="../js/scenes.js"></script>
+<script>
+// Compiles one candidate generator with the REAL shared GLSL prelude (AEIOU.COMMON + AEIOU.GEN_MAIN),
+// renders it under several fake music states, and returns pixels + simple image statistics.
+const A = window.AEIOU;
+const cv = document.getElementById('c');
+const gl = cv.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+const VS = `#version 300 es
+void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
+// display pass: same spirit as the real final pass (ACES-ish tonemap)
+const DISP = `#version 300 es
+precision highp float; uniform sampler2D t; uniform vec2 r; uniform vec2 off; out vec4 o;
+vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
+void main(){ vec3 c = texture(t, (gl_FragCoord.xy - off) / r).rgb; o = vec4(pow(aces(c), vec3(.92)), 1.); }`;
+
+function sh(type, src){ const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){ const l = gl.getShaderInfoLog(s); gl.deleteShader(s); throw new Error(l); } return s; }
+function prog(fs){ const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
+const dispP = prog(DISP);
+
+// fake audio textures
+function tex(w, h, internal, fmt, type, data){ const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, fmt, type, data);
+  for(const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  return t; }
+function fftData(k){ const d = new Uint8Array(256); for(let i = 0; i < 256; i++){ const x = i / 255; d[i] = Math.min(255, 255 * (Math.exp(-x * 3.5) * (0.6 + 0.4 * k) + 0.15 * Math.abs(Math.sin(i * 0.37)) * (1 - x))); } return d; }
+function waveData(){ const d = new Uint8Array(1024 * 64 * 4); for(let r = 0; r < 64; r++) for(let i = 0; i < 1024; i++){ const t = i / 1024 * Math.PI * 2;
+  const v = 0.55 * Math.sin(t * 3 + r * 0.2) + 0.25 * Math.sin(t * 11 + r) + 0.1 * Math.sin(t * 37); const b = (r * 1024 + i) * 4;
+  d[b] = d[b + 1] = d[b + 2] = Math.round((v * 0.5 + 0.5) * 255); d[b + 3] = 128; } return d; }
+gl.getExtension('EXT_color_buffer_float');
+const fftTex = tex(256, 1, gl.R8, gl.RED, gl.UNSIGNED_BYTE, fftData(0.5));
+const waveTex = tex(1024, 64, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, waveData());
+const textTex = tex(1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+
+// neon palettes (cosine palette a + b*cos(2pi(c t + d))) - representative of the director's palettes
+const PALS = [
+  [[0.5, 0.2, 0.5], [0.5, 0.3, 0.5], [1, 1, 1], [0.0, 0.33, 0.67]],     // magenta/cyan
+  [[0.45, 0.35, 0.1], [0.55, 0.4, 0.15], [1, 1, 1], [0.0, 0.1, 0.2]],   // amber/gold
+  [[0.25, 0.5, 0.4], [0.35, 0.5, 0.45], [1, 1, 1], [0.5, 0.2, 0.25]],   // acid green/teal
+];
+// music states: rest / kick hit / drop
+const STATES = {
+  rest: { beat: .55, kick: .05, bass: .3, mid: .3, high: .25, snare: 0, hat: .2, energy: .45, drop: 0, build: 0, calm: 0, fftk: .4 },
+  kick: { beat: .02, kick: 1, bass: .9, mid: .5, high: .4, snare: .2, hat: .5, energy: .7, drop: 0, build: .2, calm: 0, fftk: 1 },
+  drop: { beat: .05, kick: 1, bass: 1, mid: .9, high: .8, snare: .8, hat: .8, energy: 1, drop: 1, build: 0, calm: 0, fftk: 1 },
+};
+let fbo = null, fboTex = null, fw = 0, fh = 0;
+function target(w, h){
+  if(fbo && fw === w && fh === h) return;
+  if(fbo){ gl.deleteFramebuffer(fbo); gl.deleteTexture(fboTex); }
+  fboTex = tex(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, null);
+  fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0); fw = w; fh = h;
+}
+function setU(P, n, v){ const l = gl.getUniformLocation(P, n); if(l === null) return;
+  if(typeof v === 'number') gl.uniform1f(l, v); else if(v.length === 2) gl.uniform2fv(l, v); else if(v.length === 3) gl.uniform3fv(l, v); else gl.uniform4fv(l, v); }
+function draw(P, st, w, h, t, pal, xf, xn){
+  gl.disable(gl.SCISSOR_TEST);                     // never clip the offscreen render with a display scissor
+  target(w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, w, h); gl.useProgram(P);
+  const s = STATES[st];
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fftTex);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 1, gl.RED, gl.UNSIGNED_BYTE, fftData(s.fftk));
+  gl.uniform1i(gl.getUniformLocation(P, 'u_fft'), 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, textTex); gl.uniform1i(gl.getUniformLocation(P, 'u_text'), 1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, waveTex); gl.uniform1i(gl.getUniformLocation(P, 'u_wave'), 2);
+  setU(P, 'u_res', [w, h]); setU(P, 'u_view', [0, 0, 1, 1]); setU(P, 'u_aspect', w / h);
+  setU(P, 'u_time', t); setU(P, 'u_mtime', t * 1.1); setU(P, 'u_beat', s.beat); setU(P, 'u_beatCount', 37); setU(P, 'u_beatPos', 37 + s.beat);
+  for(const k of ['kick', 'bass', 'mid', 'high', 'snare', 'hat', 'energy', 'drop', 'build', 'calm']) setU(P, 'u_' + k, s[k]);
+  setU(P, 'u_level', s.energy); setU(P, 'u_seed', (window.SEED != null ? window.SEED : 0.37)); setU(P, 'u_gene', (window.SEED != null ? window.SEED : 0.37)); setU(P, 'u_bpm', 140); setU(P, 'u_waveRow', 63);
+  setU(P, 'u_palA', pal[0]); setU(P, 'u_palB', pal[1]); setU(P, 'u_palC', pal[2]); setU(P, 'u_palD', pal[3]);
+  const il = gl.getUniformLocation(P, 'u_xf'); if(il) gl.uniform1i(il, xf || 0);
+  setU(P, 'u_xn', xn || 6); setU(P, 'u_xrot', 0); setU(P, 'u_xzoom', 1); setU(P, 'u_punch', s.kick * .5);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function display(w, h, ox, oy, cw, ch){
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(ox, oy, w, h); gl.useProgram(dispP);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fboTex);
+  gl.uniform1i(gl.getUniformLocation(dispP, 't'), 0); gl.uniform2f(gl.getUniformLocation(dispP, 'r'), w, h);
+  // gl_FragCoord is in canvas space -> offset handled by sampling with viewport-relative coords
+  gl.uniform2f(gl.getUniformLocation(dispP, 'r'), w, h);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function stats(x, y, w, h){
+  const px = new Uint8Array(w * h * 4); gl.readPixels(x, y, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  let sum = 0, black = 0, sat = 0, mx = 0, bright = 0; const n = w * h;
+  for(let i = 0; i < px.length; i += 4){
+    const r = px[i] / 255, g = px[i + 1] / 255, b = px[i + 2] / 255, l = .2126 * r + .7152 * g + .0722 * b;
+    const M = Math.max(r, g, b), m = Math.min(r, g, b);
+    sum += l; if(l < .04) black++; if(l > .85) bright++; if(M > .1) sat += (M - m) / M; if(l > mx) mx = l;
+  }
+  return { meanLum: sum / n, blackFrac: black / n, whiteFrac: bright / n, satMean: sat / n, maxLum: mx, px };
+}
+// Render a candidate: 3 states stacked vertically into one canvas image (each W x H, 32:9 like the real wall)
+window.renderCandidate = function(src, opt){
+  opt = opt || {};
+  const W = opt.w || 768, H = opt.h || 216, palI = opt.pal || 0, xf = opt.xf || 0;
+  cv.width = W; cv.height = H * 3;
+  let P;
+  try { P = prog('#version 300 es\n' + A.COMMON + src + A.GEN_MAIN); }
+  catch(e){ return { ok: false, error: String(e.message || e).slice(0, 4000) }; }
+  const order = ['drop', 'kick', 'rest'];   // bottom-up in GL coords -> rest on top in the image
+  const out = { ok: true, states: {} };
+  order.forEach((st, i) => {
+    draw(P, st, W, H, 12.3 + i * .21, PALS[palI], xf, 6);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, i * H, W, H); gl.scissor(0, i * H, W, H); gl.useProgram(dispP);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    gl.uniform1i(gl.getUniformLocation(dispP, 't'), 0);
+    gl.uniform2f(gl.getUniformLocation(dispP, 'r'), W, H);
+    gl.uniform2f(gl.getUniformLocation(dispP, 'off'), 0, i * H);   // band offset inside the stacked canvas
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  });
+  gl.disable(gl.SCISSOR_TEST);
+  const per = {};
+  order.forEach((st, i) => { const s = stats(0, i * H, W, H); per[st] = s; });
+  // reaction: mean abs pixel difference rest vs kick / rest vs drop
+  const diff = (a, b) => { let d = 0; for(let i = 0; i < a.length; i += 4) d += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return d / (a.length / 4) / 765; };
+  out.react = { kick: diff(per.rest.px, per.kick.px), drop: diff(per.rest.px, per.drop.px) };
+  for(const k in per){ delete per[k].px; out.states[k] = per[k]; }
+  out.image = cv.toDataURL('image/png');
+  // timing at a realistic size (1920x540 = a quarter of 3840x1080): render N frames, finish, measure
+  target(1920, 540);
+  draw(P, 'kick', 1920, 540, 3, PALS[palI], xf, 6); gl.finish();
+  const t0 = performance.now(), N = 20;
+  for(let i = 0; i < N; i++) draw(P, i % 2 ? 'kick' : 'drop', 1920, 540, 3 + i * .016, PALS[palI], xf, 6);
+  const px1 = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px1);
+  out.msQuarter = (performance.now() - t0) / N;
+  gl.deleteProgram(P);
+  return out;
+};
+window.harnessReady = true;
+</script>
+</body></html>

@@ -1,0 +1,80 @@
+﻿<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}</style></head><body>
+<canvas id="c"></canvas>
+<script src="http://localhost:8000/js/scenes.js"></script>
+<script src="http://localhost:8000/js/strokes.js"></script>
+<script>window.__v = Date.now();</script>
+<script>document.write('<script src="http://localhost:8000/js/physics3d.js?v=' + __v + '"><\/script>');</script>
+<script>
+const PALS = [
+ [[.5,.5,.5],[.5,.5,.5],[1,1,1],[0,.33,.67]],
+ [[.5,.5,.5],[.5,.5,.5],[1,1,.5],[.8,.9,.3]],
+ [[.5,.5,.5],[.5,.5,.5],[1,.7,.4],[0,.15,.2]],
+ [[.6,.4,.5],[.5,.4,.5],[.8,.8,.8],[.6,.1,.3]]];
+const BPM = 140, SPB = 60 / BPM, TD = 33 * SPB;          // drop on beat 33 (after an 8 s build)
+const hash = x => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const FFT = new Uint8Array(256);
+// synthetic music: 140 bpm four-on-the-floor, snare on 2/4, 8th hats, build 8..TD s, drop at TD, optional calm window
+function music(t, palI, calmFrom){
+  const bp = t / SPB, bc = Math.floor(bp), beat = bp - bc, ts = beat * SPB;
+  const kick = Math.exp(-ts * 9), snare = bc % 2 ? Math.exp(-ts * 9) : 0, p8 = (bp * 2) % 1, hat = Math.exp(-p8 * SPB / 2 * 14) * .9;
+  const build = t > 8 && t < TD ? Math.min(1, (t - 8) / (TD - 8)) : 0, drop = t >= TD ? Math.exp(-(t - TD) / 2.8) : 0;
+  const calm = calmFrom && t > calmFrom ? Math.min(1, (t - calmFrom) / 1.5) : 0;
+  const bass = (.5 + .45 * Math.exp(-ts * 3)) * (1 - .7 * calm), mid = .35 + .3 * Math.sin(t * .7) + .2 * build, energy = .62 + .3 * build + .25 * drop - .4 * calm;
+  for(let i = 0; i < 256; i++){ const u = i / 255; let v = bass * Math.exp(-u * 9) * 1.1 + mid * .7 * Math.exp(-(((u - .42) / .16) ** 2)) + (hat * .6 + .15) * Math.exp(-(((u - .8) / .12) ** 2)) * .8;
+    v *= .75 + .5 * hash(i * 1.37 + Math.floor(t * 20) * .71); FFT[i] = Math.max(0, Math.min(255, v * 255)); }
+  return { t, mt: t, beat, beatCount: bc, kick: kick * (1 - .8 * calm), snare: snare * (1 - .8 * calm), hat: hat * (1 - .5 * calm), level: .7, energy, drop, build, calm, bpm: BPM, pal: PALS[palI || 0], fft: FFT,
+           L: { kick: kick * (1 - .8 * calm), bass, mid, high: .4 + .3 * hat } };
+}
+function gl0(W, H){
+  const c = document.getElementById('c'); if(c.width !== W || c.height !== H){ c.width = W; c.height = H; }
+  const gl = window.__gl || (window.__gl = c.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false }));
+  if(!AEIOU.STROKES.P) AEIOU.STROKES.init(gl);
+  return { c, gl };
+}
+function frame(g, st, W, H){ AEIOU.STROKES.drawGen(null, g, st.L, st, [0, 0, 1, 1], W / H, { f: null, w: W, h: H }); }
+function reset(name){ const s = AEIOU.PHYS3D.states.get(name); if(s){ AEIOU.PHYS3D.states.delete(name); } }
+// run the timeline and grab frames at the given times; returns canvases
+function runCaps(name, W, H, caps, palI, calmFrom){
+  const { c, gl } = gl0(W, H), g = AEIOU.GENS.find(x => x.name === name); if(!g) throw new Error('nogen ' + name);
+  reset(name);
+  const out = [], tEnd = Math.max(...caps); let ci = 0; const sorted = caps.map((t, i) => [t, i]).sort((a, b) => a[0] - b[0]);
+  let cpuMax = 0, cpuSum = 0, nF = 0, segMax = 0;
+  for(let f = 0; ; f++){
+    const t = f / 60; if(t > tEnd + .02) break;
+    frame(g, music(t, palI, calmFrom), W, H);
+    const S = AEIOU.PHYS3D.stats; cpuMax = Math.max(cpuMax, S.cpu); cpuSum += S.cpu; nF++; segMax = Math.max(segMax, S.segs);
+    while(ci < sorted.length && Math.abs(sorted[ci][0] - t) < 1 / 120 + 1e-6){ gl.finish(); const k = document.createElement('canvas'); k.width = W; k.height = H; k.getContext('2d').drawImage(c, 0, 0); out[sorted[ci][1]] = k; ci++; }
+  }
+  return { out, cpuMax, cpuAvg: cpuSum / nF, segMax };
+}
+const CAPS = [13.55 * SPB, 14.05 * SPB, 32.6 * SPB, TD + .3, 21.0, 21.1, 21.2, 21.3];
+window.renderTest = (name, W, H, palI) => {
+  const r = runCaps(name, W, H, CAPS, palI);
+  const k = document.createElement('canvas'); k.width = W; k.height = H * 5; const x = k.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, k.width, k.height);
+  for(let i = 0; i < 4; i++) x.drawImage(r.out[i], 0, i * H);
+  for(let i = 0; i < 4; i++) x.drawImage(r.out[4 + i], (i % 2) * W / 2, 4 * H + Math.floor(i / 2) * H / 2, W / 2, H / 2);
+  x.fillStyle = '#333'; x.fillRect(0, 4 * H - 1, W, 2);
+  return { img: k.toDataURL('image/png'), cpuMax: r.cpuMax, cpuAvg: r.cpuAvg, segs: r.segMax };
+};
+// single frames at arbitrary times (for close inspection), stacked
+window.renderTimes = (name, W, H, times, palI, calmFrom) => { AEIOU.P3DBG = palI === 9;
+  const r = runCaps(name, W, H, times, palI, calmFrom);
+  const k = document.createElement('canvas'); k.width = W; k.height = H * times.length; const x = k.getContext('2d');
+  r.out.forEach((o, i) => x.drawImage(o, 0, i * H));
+  return { img: k.toDataURL('image/png'), cpuMax: r.cpuMax, cpuAvg: r.cpuAvg, segs: r.segMax };
+};
+window.renderSheet = (names, tw, th) => {
+  const k = document.createElement('canvas'); k.width = tw * 4; k.height = th * names.length; const x = k.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, k.width, k.height);
+  names.forEach((n, j) => { const r = runCaps(n, 1920, 540, CAPS.slice(0, 4), j % 4); r.out.forEach((o, i) => x.drawImage(o, i * tw, j * th, tw, th)); });
+  return { img: k.toDataURL('image/png') };
+};
+// timing at the real wall size: groove + a drop, gl.finish per frame
+window.timeIt = (name, W, H, n) => {
+  const { gl } = gl0(W, H), g = AEIOU.GENS.find(x => x.name === name); reset(name);
+  const t0 = TD - 2; let cpu = [], wall = [], segs = 0;
+  for(let f = 0; f < n; f++){ const t = t0 + f / 60, a = performance.now(); frame(g, music(t), W, H); gl.finish(); wall.push(performance.now() - a); cpu.push(AEIOU.PHYS3D.stats.cpu); segs = Math.max(segs, AEIOU.PHYS3D.stats.segs); }
+  cpu = cpu.slice(10); wall = wall.slice(10); const avg = a => a.reduce((p, q) => p + q, 0) / a.length, p95 = a => a.slice().sort((p, q) => p - q)[Math.floor(a.length * .95)];
+  return { cpuAvg: avg(cpu), cpuP95: p95(cpu), cpuMax: Math.max(...cpu), wallAvg: avg(wall), wallP95: p95(wall), segs };
+};
+window.ready = true;
+</script></body></html>

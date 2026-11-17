@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aeiou voice monitor</title>
+<style>
+:root { --bg:#0d0f14; --panel:#161a22; --ink:#e7eaf0; --dim:#8a93a6; --line:#262c38;
+  --A:#ff4d4d; --E:#ffc23d; --I:#3dff9e; --O:#3db8ff; --U:#b36bff; --pres:#f2f2f2; --loud:#ff8a3d; --pitch:#56e0ff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:13px/1.4 system-ui, Segoe UI, sans-serif; }
+header { display:flex; gap:16px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+header h1 { font-size:15px; margin:0; letter-spacing:.08em; }
+.pill { padding:2px 8px; border-radius:10px; background:var(--panel); color:var(--dim); }
+.ok { color:#5dff9a } .bad { color:#ff6b6b }
+main { display:grid; grid-template-columns: 2fr 1fr; gap:12px; padding:12px 16px; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+section h2 { font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--dim); margin:0 0 8px; }
+canvas { width:100%; display:block; }
+.vowels { display:flex; gap:10px; align-items:flex-end; height:160px; }
+.vcol { flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; }
+.vbar { width:100%; border-radius:4px 4px 0 0; transition:height .03s linear; }
+.vlab { font-weight:700; font-size:18px; margin-top:4px; }
+.vcol.cur .vlab { text-decoration: underline; }
+#bigv { font-size:90px; font-weight:800; text-align:center; height:110px; line-height:110px; }
+.row { display:flex; justify-content:space-between; gap:8px; }
+.num { font-variant-numeric: tabular-nums; }
+.theme { display:grid; grid-template-columns: 110px 1fr 44px; gap:6px; align-items:center; margin:3px 0; }
+.tbar { height:10px; background:#232937; border-radius:5px; overflow:hidden; }
+.tbar > div { height:100%; background:linear-gradient(90deg,#6b8cff,#ff6bd6); }
+#debug { display:none; }
+#debug.on { display:block; }
+#words { font-family: Consolas, monospace; white-space:pre-wrap; max-height:240px; overflow:auto; color:#cfd6e4; }
+.warn { color:#ffb347; font-size:12px; }
+label { color:var(--dim); cursor:pointer; }
+#stat { font-family:Consolas, monospace; font-size:12px; color:var(--dim); white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>aeiou · VOICE</h1>
+  <span id="conn" class="pill bad">disconnected</span>
+  <span class="pill" id="dev">–</span>
+  <span class="pill" id="mode">–</span>
+  <label><input type="checkbox" id="dbg"> operator debug: show recognised words</label>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>presence (white) · loudness (orange) · pitch (cyan) · last 10 s</h2>
+      <canvas id="tl" height="220"></canvas>
+      <div class="row num"><span>presence <b id="pres">0</b></span><span>loudness <b id="loud">0</b></span>
+        <span>f0 <b id="f0">–</b></span><span>note <b id="note">–</b></span><span>voiced <b id="voiced">–</b></span>
+        <span>phrases <b id="nphr">0</b></span></div>
+    </section>
+    <section style="margin-top:12px">
+      <h2>vowels</h2>
+      <div style="display:grid; grid-template-columns: 1fr 160px; gap:12px; align-items:end">
+        <div class="vowels" id="vowels"></div>
+        <div id="bigv">·</div>
+      </div>
+    </section>
+    <section style="margin-top:12px" id="debug">
+      <h2>recognised words (operator only, never sent to projectors)</h2>
+      <div class="warn" id="dbgmsg"></div>
+      <div id="words"></div>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>themes</h2>
+      <div class="row"><span>confidence <b id="tconf" class="num">0</b></span><span>top <b id="ttop">–</b></span></div>
+      <div id="themes"></div>
+    </section>
+    <section style="margin-top:12px">
+      <h2>status</h2>
+      <div id="stat">–</div>
+    </section>
+  </div>
+</main>
+<script>
+const VOW = ["A","E","I","O","U"];
+const css = getComputedStyle(document.documentElement);
+const col = v => css.getPropertyValue("--" + v).trim();
+const vowEl = document.getElementById("vowels");
+const bars = {};
+for (const v of VOW) {
+  const c = document.createElement("div"); c.className = "vcol";
+  const b = document.createElement("div"); b.className = "vbar"; b.style.background = col(v); b.style.height = "0%";
+  const l = document.createElement("div"); l.className = "vlab"; l.textContent = v; l.style.color = col(v);
+  c.append(b, l); vowEl.append(c); bars[v] = { c, b };
+}
+const N = 1000; const hist = [];   // 10 s at 100 Hz
+const tl = document.getElementById("tl"); const g = tl.getContext("2d");
+function resize() { tl.width = tl.clientWidth * devicePixelRatio; tl.height = 220 * devicePixelRatio; }
+addEventListener("resize", resize); resize();
+let last = null, nphr = 0, ws = null, debugOn = false, partyMode = true;
+const $ = id => document.getElementById(id);
+
+function draw() {
+  const W = tl.width, H = tl.height;
+  g.fillStyle = "#11141b"; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "#232937"; g.lineWidth = 1;
+  for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, H*i/4); g.lineTo(W, H*i/4); g.stroke(); }
+  const n = hist.length; if (!n) return requestAnimationFrame(draw);
+  const x = i => W - (n - 1 - i) * W / N;
+  // vowel ribbon at the bottom
+  for (let i = 0; i < n; i++) { const h = hist[i]; if (h.vowel) { g.fillStyle = col(h.vowel); g.fillRect(x(i), H - 10*devicePixelRatio, W/N + 1, 10*devicePixelRatio); } }
+  for (let i = 0; i < n; i++) if (hist[i].onset) { g.fillStyle = "#ffffff55"; g.fillRect(x(i) - 1, 0, 2*devicePixelRatio, H); }
+  const line = (key, color, f) => { g.strokeStyle = color; g.lineWidth = 2*devicePixelRatio; g.beginPath(); let pen = false;
+    for (let i = 0; i < n; i++) { const v = f(hist[i]); if (v == null) { pen = false; continue; }
+      const y = H - 12*devicePixelRatio - v * (H - 16*devicePixelRatio); if (pen) g.lineTo(x(i), y); else g.moveTo(x(i), y); pen = true; } g.stroke(); };
+  line("loud", col("loud"), h => h.loudness);
+  line("pres", col("pres"), h => h.presence);
+  line("pitch", col("pitch"), h => h.pitch);
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+function onVoice(m) {
+  hist.push(m); if (hist.length > N) hist.shift();
+  if (m.onset) nphr++;
+  last = m;
+}
+setInterval(() => {   // DOM at 30 Hz
+  if (!last) return; const m = last;
+  $("pres").textContent = m.presence.toFixed(2); $("loud").textContent = m.loudness.toFixed(2);
+  $("f0").textContent = m.f0 ? m.f0.toFixed(0) + " Hz" : "–"; $("note").textContent = m.note != null ? m.note.toFixed(1) : "–";
+  $("voiced").textContent = m.voiced ? "yes" : "no"; $("nphr").textContent = nphr;
+  for (const v of VOW) { bars[v].b.style.height = (100 * m.vowels[v]) + "%"; bars[v].b.style.opacity = m.voiced ? 1 : .35; bars[v].c.classList.toggle("cur", m.vowel === v); }
+  $("bigv").textContent = m.vowel || "·"; $("bigv").style.color = m.vowel ? col(m.vowel) : "#444";
+}, 33);
+
+function onTheme(m) {
+  $("tconf").textContent = (m.confidence || 0).toFixed(2);
+  $("ttop").textContent = (m.top || []).join(", ") || "–";
+  const el = $("themes"); el.innerHTML = "";
+  for (const [k, v] of Object.entries(m.scores)) {
+    const r = document.createElement("div"); r.className = "theme";
+    r.innerHTML = `<span>${k}</span><div class="tbar"><div style="width:${(100*v).toFixed(1)}%"></div></div><span class="num">${v.toFixed(2)}</span>`;
+    el.append(r);
+  }
+}
+function onAsr(m) {
+  const el = $("words");
+  const t = new Date().toLocaleTimeString();
+  const hits = m.themes_hit && m.themes_hit.length ? "  -> " + m.themes_hit.join(", ") : "";
+  if (m.text) el.textContent = `[${t}] ${m.text}  (conf ${m.confidence})${hits}\n` + el.textContent;
+  el.textContent = el.textContent.slice(0, 6000);
+}
+function onStatus(m) {
+  const keys = ["cpu_pct","rss_mb","vram_self_mb","vram_used_mb","gpu_util","proc_ms_p50","proc_ms_p99","capture_to_send_ms_p50","capture_to_send_ms_p99","queue","presence_model"];
+  let s = keys.filter(k => m[k] !== undefined).map(k => `${k.padEnd(24)} ${m[k]}`).join("\n");
+  if (m.asr) s += "\n" + Object.entries(m.asr).map(([k, v]) => `asr.${k}`.padEnd(25) + JSON.stringify(v)).join("\n");
+  $("stat").textContent = s;
+}
+function subscribe() {
+  if (!ws || ws.readyState !== 1) return;
+  const streams = ["voice", "theme", "status"]; if (debugOn) streams.push("asr");
+  ws.send(JSON.stringify({ type: "subscribe", streams }));
+}
+$("dbg").onchange = e => { debugOn = e.target.checked; $("debug").classList.toggle("on", debugOn);
+  $("dbgmsg").textContent = partyMode ? "Service is in party mode: text is disabled. Restart with run_voice.bat --debug-text to see words." : ""; subscribe(); };
+function connect() {
+  ws = new WebSocket(`ws://${location.hostname || "localhost"}:${location.port || 8768}`);
+  ws.onopen = () => { $("conn").textContent = "connected"; $("conn").className = "pill ok"; subscribe(); };
+  ws.onclose = () => { $("conn").textContent = "disconnected"; $("conn").className = "pill bad"; setTimeout(connect, 1000); };
+  ws.onmessage = e => { const m = JSON.parse(e.data);
+    if (m.type === "voice") onVoice(m); else if (m.type === "theme") onTheme(m); else if (m.type === "status") onStatus(m);
+    else if (m.type === "asr") onAsr(m);
+    else if (m.type === "hello") { $("dev").textContent = m.device; partyMode = m.party_mode; $("mode").textContent = m.party_mode ? "party mode (no text)" : "DEBUG TEXT"; }
+  };
+}
+connect();
+</script>
+</body>
+</html>

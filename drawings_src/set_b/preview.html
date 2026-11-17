@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}</style></head><body>
+<canvas id="c"></canvas>
+<script>window.AEIOU = { GENS: [] };</script>
+<script src="../../js/strokes.js"></script>
+<script src="anim_preview.js"></script>
+<script>
+// renderOne(drawing, W, H): left = real look (one colour), right = tier debug colours. sheet(drawings, cols, cell)
+const COLS = [[0, 1, 1], [1, .25, .85], [1, .85, .2]];
+function gl(){ const c = document.getElementById('c'); const g = window.__gl || (window.__gl = c.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false })); if(!AEIOU.STROKES.P) AEIOU.STROKES.init(g); return g; }
+function addSub(d, tier){
+  const S = AEIOU.STROKES, n0 = S.lib.length;
+  const strokes = tier === undefined ? d.strokes : d.strokes.filter((_, i) => d.tiers[i] === tier);
+  if(!strokes.length) return -1;
+  S._add(tier === undefined ? { name: 'tmp', strokes, parts: d.parts, idle: d.idle } : { name: 'tmp', strokes }); return S.lib.length > n0 ? S.lib.length - 1 : -1;
+}
+window.renderOne = (d, W, H) => {
+  const c = document.getElementById('c'); c.width = W; c.height = H; const g = gl(); const S = AEIOU.STROKES;
+  S.lib.length = 0; S.cache.clear();
+  S.begin(null, W, H, [0, 0, 1, 1], W / H, true);
+  const i = addSub(d); S.draw(i, { x: -W / H / 4, y: 0, s: .46, col: [1, .3, .8], core: 2.4, glow: 5, still: true });
+  [0, 1, 2].forEach(t => { const j = addSub(d, t); if(j >= 0) S.draw(j, { x: W / H / 4, y: 0, s: .46, col: COLS[t], core: 2.4, glow: 5, still: true }); });
+  S.end(null); g.finish();
+  return c.toDataURL('image/png');
+};
+window.sheet = (ds, cols, cell, t) => {
+  if(t !== undefined){ const S0 = AEIOU.STROKES; S0.manual = true; S0.poseBudgetMs = 1e9; }
+  const rows = Math.ceil(ds.length / cols), W = cols * cell, H = rows * cell;
+  const c = document.getElementById('c'); c.width = W; c.height = H; const g = gl(); const S = AEIOU.STROKES;
+  S.lib.length = 0; S.cache.clear();
+  S.begin(null, W, H, [0, 0, 1, 1], W / H, true);
+  const PAL = [[0, 1, 1], [1, .3, .8], [1, .8, .2], [.5, 1, .3], [.6, .5, 1]];
+  if(t !== undefined){ const b = t * 2, fr = b % 1; S.tick({ t, beatPos: b, bpm: 120, kick: Math.exp(-6 * fr), snare: Math.floor(b) % 2 ? Math.exp(-5 * fr) : 0, hat: Math.exp(-9 * ((b + .5) % 1)), level: .7, energy: .7 }); }
+  ds.forEach((d, k) => { const i = addSub(d), cx = k % cols, cy = Math.floor(k / cols);
+    S.draw(i, { x: ((cx + .5) / cols - .5) * W / H, y: .5 - (cy + .5) / rows, s: .45 / rows, col: PAL[k % 5], core: 2.4 * 1080 / H * (cell / 400), glow: 5 * 1080 / H * (cell / 400), still: t === undefined }); });
+  S.end(null); g.finish();
+  return c.toDataURL('image/png');
+};
+// strip(d, times, cell): one row of frames of the rigged drawing
+window.strip = (d, times, cell) => {   // uses the REAL rig runtime in js/strokes.js (manual clock, 120 bpm)
+  const W = times.length * cell, H = cell, c = document.getElementById('c'); c.width = W; c.height = H; const g = gl(); const S = AEIOU.STROKES;
+  S.lib.length = 0; S.cache.clear(); S.manual = true; S.poseBudgetMs = 1e9;
+  S._add(d); const i = S.lib.length - 1;
+  S.begin(null, W, H, [0, 0, 1, 1], W / H, true);
+  times.forEach((t, k) => {
+    const b = t * 2, fr = b - Math.floor(b), kick = Math.exp(-6 * fr), snare = Math.floor(b) % 2 ? Math.exp(-5 * fr) : 0, hat = Math.exp(-9 * ((b + .5) % 1));
+    S.tick({ t, beatPos: b, bpm: 120, kick, snare, hat, level: .5 + .5 * kick, energy: .7 });
+    S.draw(i, { x: ((k + .5) / times.length - .5) * W / H, y: 0, s: .44, col: [0, 1, 1], core: 2.4 * 1080 / H * (cell / 400), glow: 4 * 1080 / H * (cell / 400) });
+  });
+  S.end(null); g.finish();
+  return c.toDataURL('image/png');
+};
+window.ready = true;
+</script></body></html>
