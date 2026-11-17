@@ -494,7 +494,7 @@ class AudioEngine {
       this.lvSlow += (lv - this.lvSlow) * (1 - Math.exp(-dt / 20));
       this.energy = clamp(.55 + 2.2 * (this.lvFast - this.lvSlow) + .25 * (this.env.bass - .6), 0, 1);
     }
-    if(L.build !== undefined) this.build = clamp(L.build, 0, 1);
+    if(L.build !== undefined) this.build = clamp((L.build - .45) / .4, 0, 1);   // the reactor's build sits ~.4-.6 half the song: only a strong build counts
     if(L.bpm !== undefined && L.bpm > 40 && L.bpm < 220 && !this.tapLock){ this.bpm = L.bpm; this.bpmConf = 1; }
     // real bar grid from the reactor: anchor beat indices of a downbeat and of a phrase start
     // The grid we act on is HELD: the reactor's estimate replaces it only when the reactor is at least as sure as what we

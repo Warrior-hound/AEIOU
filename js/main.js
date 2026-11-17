@@ -414,7 +414,7 @@ function layerPack(L, F, I){
   const nt = performance.now() / 1000 - NIGHT0, gd = L.g * 1.7;
   return {
     g: L.g, seed: L.seed + nt / 3600 * .13, speed: L.speed * (1 - .4 * calm) * (1 + .18 * Math.sin(nt / 700 + gd)), xf: L.xf, xn: L.xn,
-    xrot: L.xrot0 + L.xrotSpd * mt * (1 + 2 * F.build) + .25 * Math.sin(nt / 1500 + gd), xzoom: L.xzoom * (1 - .25 * F.build) * (1 + .1 * Math.sin(nt / 1100 + gd)),
+    xrot: L.xrot0 + L.xrotSpd * mt * (1 + F.build) + .25 * Math.sin(nt / 1500 + gd), xzoom: L.xzoom * (1 - .25 * F.build) * (1 + .1 * Math.sin(nt / 1100 + gd)),
     punch: clamp(F.kick * I * L.punch, 0, 1.3),
     kick: r('kick'), bass: r('bass'), mid: r('mid'), high: r('high')
   };
@@ -429,8 +429,10 @@ function buildState(dt){
   const sk = S.smart ? 1 : 0;
   calm += ((F.breakdown ? 1 : 0) - calm) * (1 - Math.exp(-dt / 1.5));
   // the bass groove pushes motion on every hit (instant); the energy / build level glides, so speed never jumps on its own
-  mtLvl += ((0.5 * F.energy + 1.8 * F.build) * (1 - .45 * calm) - mtLvl) * (1 - Math.exp(-dt / 2.5));
-  mt += dt * ((0.45 + 0.9 * F.bass * I + 1.4 * F.drop) * (1 - .45 * calm) + mtLvl) * (1 + sk * (SD[0] - .5) * .7);
+  // motion pushes on every KICK (on the beat - the raw bass level is too jittery and made motion lurch at random);
+  // the energy / build level glides, so the pace only changes with the music's real sections
+  mtLvl += ((0.4 * F.energy + 1.0 * F.build) * (1 - .45 * calm) - mtLvl) * (1 - Math.exp(-dt / 2.5));
+  mt += dt * ((0.6 + 0.9 * F.kick * I + 1.0 * F.drop) * (1 - .45 * calm) + mtLvl) * (1 + sk * (SD[0] - .5) * .5);
   if(palMix < 1) palMix = Math.min(1, palMix + dt / 2.5);
   const cA = D.A, cB = D.B, m = cB ? D.mix * D.mix * (3 - 2 * D.mix) : 0;
   const ref = cB && m > .5 ? cB : cA;
