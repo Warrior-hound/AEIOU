@@ -35,9 +35,9 @@ const CVJ = {
     else if(m.type === 'direction'){ if(this.enabled) this.direction(m); }
     else if(m.type === 'cues'){ if(this.enabled) this.onCues(m); }
     else if(m.type === 'song'){ this.onSong(m); }
-    else if(m.type === 'plan'){ if(this.enabled && A.ctl) A.ctl.setPlan(m); }
-    else if(m.type === 'songpos'){ if(A.ctl) A.ctl.setSongPos(m.pos, m.playing); }
-    else if(m.type === 'plan_clear'){ if(A.ctl) A.ctl.clearPlan(); }
+    else if(m.type === 'plan'){ if(this.enabled && A.ctl && A.ctl.setPlan) A.ctl.setPlan(m); }
+    else if(m.type === 'songpos'){ if(A.ctl && A.ctl.setSongPos) A.ctl.setSongPos(m.pos, m.playing); }
+    else if(m.type === 'plan_clear'){ if(A.ctl && A.ctl.clearPlan) A.ctl.clearPlan(); }
   },
 
   // ------------------------------------------------------------ context

@@ -237,8 +237,8 @@ class Renderer {
   _renderView(pipe, fr){
     const gl = this.gl, st = fr.st;
     const viewW = fr.split ? fr.rect[2] / 2 : fr.rect[2], viewH = fr.rect[3];
-    // allow full resolution for two spanned 1080p projectors (3840 wide); auto-quality still lowers it if the GPU can't keep up
-    const cap = Math.min(1, 1200 / viewH, 4096 / viewW);
+    // yesterday's cap: 2400 px wide max (full 3840-wide rendering cost ~2.5x the pixels and caused stutters)
+    const cap = Math.min(1, 1080 / viewH, 2400 / viewW);
     const s = fr.scale * Math.max(cap, 0.25);
     this._ensurePipe(pipe, viewW * s, viewH * s);
     const T = pipe.T;
