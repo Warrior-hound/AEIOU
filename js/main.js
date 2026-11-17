@@ -474,7 +474,7 @@ function buildState(dt){
     ca: 0.003 + 0.016 * F.kick * I + 0.02 * F.drop + 0.015 * F.build,
     bloom: (0.8 + 0.6 * F.bass * I + 0.5 * F.drop + 0.4 * F.build) * (1 - .2 * calm),
     flash: Math.min(flash, 0.9), flashCol, strobe, master: (master < 0.002 ? 0 : master) * midiMaster,
-    exposure: (1.0 + 0.15 * F.kick * I + 0.3 * F.build - 0.15 * calm) * S.bright, vib: S.vib,
+    exposure: (1.0 + 0.3 * F.kick * I + 0.08 * F.snare * I + 0.3 * F.build - 0.15 * calm) * S.bright, vib: S.vib,   // K thumps the whole picture, S adds an accent
     // average-luminance cap (GPU side): mostly dark outside drops / peaks
     lumCap: 50,
     ember: S.ember && !blackout ? (1 - master) * .14 * (.55 + .45 * Math.sin(performance.now() / 1000 * 1.1)) : 0,

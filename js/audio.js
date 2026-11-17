@@ -487,13 +487,13 @@ class AudioEngine {
     this._env(tgt, dt);
     // the reactor's energy is normalised per song (~0.96 nearly always): derive a RELATIVE energy from the level instead -
     // the music now vs the last ~20 s (breakdowns read low, drops high, a steady groove sits in the middle)
-    if(L.level !== undefined && !L.silence){
-      const lv = clamp(L.level, 0, 1.5);
+    if(L.level !== undefined){
+      const lv = L.silence ? 0 : clamp(L.level, 0, 1.5);
       if(this.lvSlow === undefined){ this.lvSlow = lv; this.lvFast = lv; }
       this.lvFast += (lv - this.lvFast) * (1 - Math.exp(-dt / 1.2));
       this.lvSlow += (lv - this.lvSlow) * (1 - Math.exp(-dt / 20));
       if(!isFinite(this.lvFast) || !isFinite(this.lvSlow)){ this.lvFast = this.lvSlow = lv; }
-      this.energy = clamp(.55 + 2.2 * (this.lvFast - this.lvSlow) + .25 * ((this.env.bass || 0) - .6), 0, 1);
+      this.energy = clamp(this.lvFast * (.7 + 2.2 * (this.lvFast - this.lvSlow)), 0, 1);   // how loud it is now x how much louder than the last 20 s; silence = 0
       if(!isFinite(this.energy)) this.energy = .55;
     }
     if(isFinite(L.build)) this.build = clamp((L.build - .45) / .4, 0, 1);   // the reactor's build sits ~.4-.6 half the song: only a strong build counts
