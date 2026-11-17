@@ -27,18 +27,18 @@ const PALETTES = [
   { name: 'RAVE',    p: [[.5, .5, .5], [.5, .5, .5], [2, 1, 0], [.5, .2, .25]] },
   { name: 'BLACKLIGHT', p: [[.5, .5, .5], [.5, .5, .5], [1, 1, 1], [.75, .5, .0625]] },
   duo('UV/LIME', [.5, .05, 1], 0, [.55, 1, 0]),
-  duo('UV', [.45, .05, 1], .55),
+  duo('UV', [.45, .05, 1], .3),
   duo('MAGENTA/CYAN', [1, 0, .7], 0, [0, .85, 1]),
   duo('TECHNO WHITE', [.92, .94, 1], 1),
   duo('TECHNO RED', [1, .03, .02], .25),
-  duo('TECHNO ICE', [.55, .8, 1], .6),
+  duo('TECHNO ICE', [.55, .8, 1], .3),
   duo('TECHNO AMBER', [1, .45, 0], .3)
 ];
 function duo(name, acc, hiMix, acc2){
   const hi = acc2 || acc.map(v => v + (1 - v) * hiMix);
   return { name, p: [acc.map((v, i) => (v + hi[i]) / 2), acc.map((v, i) => (hi[i] - v) / 2), [1, 1, 1], [.5, .5, .5]] };
 }
-const FLAVOR_PALS = { psy: [10, 11, 12, 13, 6, 7, 2], techno: [14, 15, 16, 17], peak: [0, 9, 3, 1, 5, 8, 13] };
+const FLAVOR_PALS = { psy: [10, 11, 12, 13, 6, 7, 2], techno: [15, 16, 17, 12, 11, 13], peak: [0, 9, 3, 1, 5, 8, 13] };
 // ------------------------------------------------------------------ FLAVOR (psy / techno / peak)
 const FL = { score: .5, cur: 'techno', lastChange: 0 };
 function flavorUpdate(dt){
@@ -172,7 +172,7 @@ const D = {
           sort: Math.random() < .1 ? rnd(.4, .8) : 0, sortAng: pick([Math.PI / 2, -Math.PI / 2, 0, Math.PI]),
           glitch: Math.random() < .2 ? rnd(.3, .6) : 0, sparkle: rnd(.5, 1), invertOnDrop: Math.random() < .35   /* glitch slices: a rare spice, not on every snare of every scene */
         },
-        pal: S.smart ? A.SMART.pick([...PALETTES.keys()], i => A.SMART.score(A.SMART.PAL[PALETTES[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + (FLAVOR_PALS[flavor].indexOf(i) >= 0 ? .4 : -.8), .15, 4).i
+        pal: S.smart ? A.SMART.pick([...PALETTES.keys()], i => A.SMART.score(A.SMART.PAL[PALETTES[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + (FLAVOR_PALS[flavor].indexOf(i) >= 0 ? .4 : -.8) + (PALETTES[i].name === 'TECHNO WHITE' ? -9 : 0), .15, 4).i
              : wpick([...PALETTES.keys()], i => FLAVOR_PALS[flavor].indexOf(i) >= 0 ? 4 : ((mood === 'calm' ? CALM_PALS : HARD_PALS).indexOf(i) >= 0 && flavor === 'peak' ? 2 : .05)),
         mood, flavor, show: S.show, score: this.lastScore || 0
       };
@@ -408,6 +408,7 @@ function triggerDrop(auto){
   flashCol = [1, 1, 1];
   if(!auto) audio.drop = 1;
   const c = D.make('hard', undefined, chooseFlavor(true));
+  if(Math.random() < .35) c.pal = 14;                  // white is rare: some drops only
   if(S.auto || !auto){ D.cut(c); if(Math.random() < .7) roomStart('drop', 16); }
   if(A.AI && S.show === 'party') A.AI.onBigDrop(S.aiEvery);
   if(c.fx.invertOnDrop || !auto) invertPulse = 1;
