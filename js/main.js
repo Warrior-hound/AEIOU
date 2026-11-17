@@ -435,7 +435,7 @@ function handleEvents(){
       else triggerDrop(true);
     } else if(ev === 'breakdown'){
       planConfirm('breakdown');
-      CH.kickAway = true; CH.tension = true; DR.armed = true;
+      CH.kickAway = true; CH.tension = true;
       const riser = audio.reactor && audio.reactor.latest && audio.reactor.latest.state === 'build';
       if(S.auto && audio.lastBeatInt >= D.hold && !riser){
         cpAdd(.6, 'breakdown');                            // the pressure model answers it on a bar "1" (calm scene: newScene reads the breakdown)
@@ -444,7 +444,7 @@ function handleEvents(){
     } else if(ev === 'return'){
       if(!blackout) master = 1;                       // punch back in
       const qd = F.lastQuietDur || 0;
-      if(qd > .4 && qd <= 2.5){ CH.tension = true; DR.armed = true; }          // a short stop-time before a drop: the next drop may slam
+      if(qd > .4 && qd <= 2.5) CH.tension = true;          // a short stop-time before a drop: the next drop may slam
       if(S.show === 'gathering'){ if(S.auto && qd > 2.5) D.cut(D.make('mid')); }
       else if(qd > 2.5 && S.auto){
         // music back after a real pause = ONE beat-locked slam into a new scene; it holds 4 bars,
@@ -713,7 +713,7 @@ function onChange(c){
   if(!S.auto || b < D.hold){ CH.note('change: ' + label + ' (manual hold)'); return; }
   // every musical change adds pressure in proportion to its size; the pressure model decides what (if anything) happens
   const size = clamp((c.mag - 1) / 4, 0, .6);
-  if(c.kind === 'kick_out'){ DR.armed = true; if(!CH.kickAway){ CH.kickAway = true; CH.kickAwayT = performance.now() / 1000; } cpAdd(size * .5, label); }
+  if(c.kind === 'kick_out'){ if(!CH.kickAway){ CH.kickAway = true; CH.kickAwayT = performance.now() / 1000; } cpAdd(size * .5, label); }
   else if(c.kind === 'kick_return' || c.kind === 'kick_in'){
     const away = CH.kickAway ? performance.now() / 1000 - (CH.kickAwayT || 0) : 0; CH.kickAway = false;
     cpAdd(size * .5 + clamp(away / 12, 0, .45), label);                       // the longer it was gone, the bigger its return
@@ -833,7 +833,9 @@ function planAhead(){
   return dt > 0 && dt <= beatSec() * 4 ? secStrength(PLAN.secs[PLAN.cur], nx) : 0;
 }
 function cpTick(dt){
-  if((audio.F.build || 0) > .35) DR.armed = true;                          // a build arms the next drop
+  // the next drop is armed by ~2 bars of the music really pulling back (build, breakdown, silence) - blips inside a drop don't count
+  if((audio.F.build || 0) > .35 || audio.F.breakdown || audio.F.silent || (audio.F.quiet || 0) > 0) DR.pull += dt;
+  if(DR.pull >= 8 * beatSec()) DR.armed = true;
   if(!S.auto || S.show !== 'party' || !D.A || W.active || audio.lastBeatInt < D.hold){ CP.p = Math.min(CP.p, .2); CP.urgent = false; return; }
   const bs = beatSec(), now = performance.now() / 1000, age = now - CP.t0;
   CP.p *= Math.exp(-dt / (8 * bs));                                        // an unanswered moment passes (~2 bars)
@@ -878,7 +880,7 @@ function doHit(manual, p){
 // (Waiting for our beat clock was 0.1-0.4 s late after a kick-less build - the hit landed on beat 2.)
 // A drop only exists after the music pulled back (a build, a breakdown, the kick going away, a pause): that pull-back
 // ARMS the next hit; a hit disarms. Re-detections inside the same drop section can't fire again.
-const DR = { armed: true };
+const DR = { armed: true, pull: 99 };
 function onsetHit(why, pause){
   if(audio.anchorBar) audio.anchorBar();
   if(!pause && !DR.armed) return;
@@ -886,7 +888,7 @@ function onsetHit(why, pause){
   const now = performance.now() / 1000;
   if(now - (CH.lastOnsetT || -99) < 8 * beatSec()) return;                 // the same moment (drop + music back) is hit once
   CH.lastOnsetT = now; CP.p = 0; CP.urgent = false; CP.t0 = now; CP.why = why; D.cq = null;
-  DR.armed = false; CH.onsetNow = true; try { doHit(false, 1); } finally { CH.onsetNow = false; }
+  DR.armed = false; DR.pull = 0; CH.onsetNow = true; try { doHit(false, 1); } finally { CH.onsetNow = false; }
 }
 function triggerDrop(auto){ planConfirm('drop'); if(!auto){ if(audio.anchorBar) audio.anchorBar(); audio.drop = 1; doHit(true); return; } onsetHit('drop'); }
 function triggerLift(){ cpAdd(.75, 'lift'); }
