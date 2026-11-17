@@ -316,7 +316,7 @@ class Renderer {
     this._bind(0, T.fx.t); this._bind(1, T.q4a.t); this._bind(2, T.q8a.t); this._bind(3, T.lum.t);
     this._i(P, 'u_img', 0); this._i(P, 'u_bl1', 1); this._i(P, 'u_bl2', 2); this._i(P, 'u_lum', 3);
     this._f(P, 'u_lumCap', st.lumCap === undefined ? 50 : st.lumCap);
-    this._f(P, 'u_vib', st.vib === undefined ? 1 : st.vib);
+    this._f(P, 'u_vib', st.vib === undefined ? 1 : st.vib); this._f(P, 'u_proj', st.proj || 0);
     this._i(P, 'u_split', fr.split | 0);
     this._i(P, 'u_flip', fr.flip ? 1 : 0);
     this._f(P, 'u_ca', st.ca); this._f(P, 'u_bloom', st.bloom);

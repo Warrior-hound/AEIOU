@@ -262,6 +262,7 @@ uniform float u_hueKeep;   // 1 = bright areas keep their colour (neon cores sta
 uniform sampler2D u_lum;
 uniform float u_lumCap;
 uniform float u_vib;
+uniform float u_proj;     // projector mode 0..1: near-black haze -> true zero, deeper curve (a projector can't show black)
 out vec4 o;
 float h21(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
@@ -283,7 +284,9 @@ void main(){
   { vec3 x = col * u_exposure; float m = max(max(x.r, x.g), x.b);
     vec3 hp = m > 1e-4 ? x * (aces(vec3(m)).r / m) : vec3(0.);        // hue-preserving: tonemap the peak channel, keep the colour
     col = pow(mix(aces(x), hp, clamp(u_hueKeep, 0., 1.)), vec3(.92)); }
-  { float l = dot(col, vec3(.299, .587, .114)); col = clamp(mix(vec3(l), col, u_vib), 0., 1.); }
+  { float l = dot(col, vec3(.299, .587, .114)); col = clamp(mix(vec3(l), col, u_vib * (1. + .3 * u_proj)), 0., 1.); }
+  if(u_proj > 0.){ const float bc = .045;                                   // faint glow/haze sends NO light; contrast curve keeps neon bright
+    col = mix(col, pow(max(col - bc, 0.) / (1. - bc), vec3(1.3)), u_proj); }
   col += u_flashCol * u_flash;
   col = mix(col, vec3(1.), clamp(u_strobe, 0., 1.));
   col += (h21(gl_FragCoord.xy + fract(u_time * 7.13) * 400.) - .5) * .02;

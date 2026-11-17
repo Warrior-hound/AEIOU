@@ -632,7 +632,7 @@ function buildState(dt){
     ca: 0.003 + 0.016 * F.kick * I * (.3 + .7 * hype) + 0.02 * F.drop + 0.015 * F.build,
     bloom: (0.6 + 0.5 * F.bass * I + 0.5 * F.drop + 0.4 * F.build) * (1 - .2 * calm),
     flash: Math.min(flash, 0.9), flashCol, strobe, master: (master < 0.002 ? 0 : master) * midiMaster,
-    exposure: (1.0 + (0.15 + 0.2 * hype) * F.kick * I + 0.08 * hype * F.snare * I + 0.3 * F.build - 0.15 * calm) * S.bright, vib: S.vib,   // K thumps the whole picture, S adds an accent
+    exposure: (1.0 + (0.15 + 0.2 * hype) * F.kick * I + 0.08 * hype * F.snare * I + 0.3 * F.build - 0.15 * calm) * S.bright, vib: S.vib, proj: S.proj === false ? 0 : 1,   // K thumps the whole picture, S adds an accent; projector mode (' key)
     // average-luminance cap (GPU side): mostly dark outside drops / peaks
     hueKeep: window.AE_HUEKEEP !== undefined ? window.AE_HUEKEEP : .9 - .5 * hype,   /* neon stays coloured; drops may go white */
     hype,
@@ -859,6 +859,7 @@ function onKey(e, remoteKey){
     case 'KeyN': D.vary(); return true;
     case 'KeyJ': toast(A.AI && A.AI.burst(8) ? 'AI burst (8 bars)' : 'AI layer not connected'); return true;
     case 'Backquote': { const sc = showpieceScene(); if(sc){ D.cut(sc); D.hold = audio.lastBeatInt + 32; toast('SHOWPIECE: ' + G[sc.L[0].g].name); } else toast('showpieces not ready yet'); return true; }
+    case 'Quote': S.proj = S.proj === false; save(); toast('Projector mode ' + (S.proj ? 'ON (deep blacks, punchier colour)' : 'OFF')); return true;
     case 'KeyR': roomStart(RS.amt > .1 ? 'change' : 'drop', 32); toast('Room effect: ' + ROOM_MODES[RS.mode]); return true;
     case 'KeyK': S.smart = !S.smart; setUi('smart', S.smart); save(); toast(S.smart ? 'SMART: choices follow the music' : 'smart off (classic weighting)'); return true;
     case 'ArrowUp': S.intensity = clamp(S.intensity + .1, .2, 2); save(); setUi('intensity', S.intensity); toast('Intensity ' + S.intensity.toFixed(1)); return true;
