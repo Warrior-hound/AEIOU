@@ -165,7 +165,7 @@ const D = {
         fx: {
           edge: Math.random() < (mood === 'hard' ? .15 : .08) && pg.name !== 'AEIOU' ? rnd(.5, .9) : 0,
           sort: Math.random() < .1 ? rnd(.4, .8) : 0, sortAng: pick([Math.PI / 2, -Math.PI / 2, 0, Math.PI]),
-          glitch: rnd(.6, 1), sparkle: rnd(.5, 1), invertOnDrop: Math.random() < .35
+          glitch: Math.random() < .2 ? rnd(.3, .6) : 0, sparkle: rnd(.5, 1), invertOnDrop: Math.random() < .35   /* glitch slices: a rare spice, not on every snare of every scene */
         },
         pal: S.smart ? A.SMART.pick([...PALETTES.keys()], i => A.SMART.score(A.SMART.PAL[PALETTES[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + (FLAVOR_PALS[flavor].indexOf(i) >= 0 ? .4 : -.8), .15, 4).i
              : wpick([...PALETTES.keys()], i => FLAVOR_PALS[flavor].indexOf(i) >= 0 ? 4 : ((mood === 'calm' ? CALM_PALS : HARD_PALS).indexOf(i) >= 0 && flavor === 'peak' ? 2 : .05)),
@@ -567,7 +567,7 @@ function buildState(dt){
     fbRot: lerp(cA.fbRot, cB ? cB.fbRot : cA.fbRot, m) * (1 + 2 * F.build),
     fbHue: lerp(cA.fbHue, cB ? cB.fbHue : cA.fbHue, m) + midiHue,
     fx: {
-      glitch: clamp(F.snare * I * fx.glitch * midiGlitch * (1 - .8 * calm) * (1 + sk * (SD[2] * .8 + SD[6] * .4 - .6)) + F.drop * .3, 0, 1.2),
+      glitch: clamp(F.snare * I * fx.glitch * midiGlitch * (1 - .8 * calm) * (1 + sk * (SD[2] * .8 + SD[6] * .4 - .6)) + F.drop * .15 * (fx.glitch > 0 ? 1 : 0), 0, 1.2),
       sort: fx.sort, sortDir: [Math.cos(ang), Math.sin(ang)],
       edge: midiEdge >= 0 ? midiEdge : fx.edge,
       sparkle: clamp((F.hat + .5 * F.high) * I * fx.sparkle + F.build * .5, 0, 1.2),   /* h + H: sparkle */
