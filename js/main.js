@@ -350,14 +350,17 @@ function onChange(c){
   CH.lastAny = b;
   const label = c.kind + ' ' + c.mag.toFixed(1) + (c.src === 'reactor' ? ' (reactor)' : '');
   if(!S.auto || b < D.hold){ CH.note('change: ' + label + ' (manual hold)'); return; }
-  const medOk = b - CH.lastMedium >= 12, smallOk = b - CH.lastSmall >= 4;
+  // a scene is seen for at least 8 bars before an ordinary change replaces it; small tweaks at most every 4 bars
+  const fresh = b - D.lastNewBeat < 32 || !!D.q, medOk = !fresh && b - CH.lastMedium >= 32, smallOk = b - CH.lastSmall >= 16;
   const mk = (mood, fl) => D.make(mood, undefined, fl || (D.B || D.A).flavor || FL.cur);
   switch(c.kind){
     case 'kick_return': case 'kick_in':
-      if(performance.now() / 1000 - audio.lastDrop > 4){ triggerDrop(true); }
+      if(performance.now() / 1000 - audio.lastDrop > 4 && CH.kickAwayB !== undefined && b - CH.kickAwayB >= 8 && b - D.lastNewBeat >= 16){ triggerDrop(true); }   // the kick was really gone (2+ bars)
+      CH.kickAwayB = undefined;
       CH.lastMedium = b; break;
     case 'kick_out':
-      if(!F.breakdown || b - CH.lastMedium > 8){ const fl = (D.B || D.A).flavor; D.fade(mk('calm', fl), beatSec() * (fl === 'psy' ? 16 : 8), 1); CH.lastMedium = b; }
+      if(CH.kickAwayB === undefined) CH.kickAwayB = b;
+      if(!fresh && (!F.breakdown || b - CH.lastMedium > 8)){ const fl = (D.B || D.A).flavor; D.fade(mk('calm', fl), beatSec() * (fl === 'psy' ? 16 : 8), 1); CH.lastMedium = b; }
       break;
     case 'track_change': {
       const fl = chooseFlavor(false), c2 = mk(F.energy > .55 ? 'hard' : 'mid', fl);
