@@ -418,7 +418,7 @@ function layerPack(L, F, I){
   const nt = performance.now() / 1000 - NIGHT0, gd = L.g * 1.7;
   return {
     g: L.g, seed: L.seed + nt / 3600 * .13, speed: L.speed * (1 - .4 * calm) * (1 + .18 * Math.sin(nt / 700 + gd)), xf: L.xf, xn: L.xn,
-    xrot: L.xrot0 + L.xrotSpd * mt * (1 + F.build) + .25 * Math.sin(nt / 1500 + gd), xzoom: L.xzoom * (1 - .25 * F.build) * (1 + .1 * Math.sin(nt / 1100 + gd)),
+    xrot: L.xrot0 + L.xrotSpd * mt * (1 + F.build) + .25 * Math.sin(nt / 1500 + gd), xzoom: L.xzoom * (1 - .25 * F.build) * (1 + .1 * Math.sin(nt / 1100 + gd)) * (1 - .07 * clamp(F.bass * I, 0, 1.2)),   /* B: the pattern breathes with the bass */
     punch: clamp(F.kick * I * L.punch, 0, 1.3),
     kick: r('kick'), bass: r('bass'), mid: r('mid'), high: r('high')
   };
@@ -472,7 +472,7 @@ function buildState(dt){
       glitch: clamp(F.snare * I * fx.glitch * midiGlitch * (1 - .8 * calm) * (1 + sk * (SD[2] * .8 + SD[6] * .4 - .6)) + F.drop * .3, 0, 1.2),
       sort: fx.sort, sortDir: [Math.cos(ang), Math.sin(ang)],
       edge: midiEdge >= 0 ? midiEdge : fx.edge,
-      sparkle: clamp(F.hat * I * fx.sparkle + F.build * .5, 0, 1.2),
+      sparkle: clamp((F.hat + .5 * F.high) * I * fx.sparkle + F.build * .5, 0, 1.2),   /* h + H: sparkle */
       invert: clamp(invertPulse, 0, 1)
     },
     ca: 0.003 + 0.016 * F.kick * I + 0.02 * F.drop + 0.015 * F.build,
