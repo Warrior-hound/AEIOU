@@ -444,7 +444,7 @@ function buildState(dt){
   // master follows the music: outros dim with loudness, silence fades to black (gathering stays softly visible)
   let mTgt = blackout ? 0 : 1;
   if(!blackout){
-    mTgt = (F.quiet || 0) > 0.8 ? 0 : 1;                // full brightness while music plays; only a real stop goes dark
+    mTgt = (F.quiet || 0) > 5 ? .15 : (F.quiet || 0) > 0.8 ? 0 : 1;   // a stop inside a song goes dark; long silence (paused / between songs) keeps a faint idle glow
     if(S.show === 'gathering') mTgt = Math.max(mTgt, .35);
   }
   const mTau = mTgt < master ? 0.3 : 0.06;
