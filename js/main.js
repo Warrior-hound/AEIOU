@@ -165,7 +165,7 @@ const D = {
       const pg = G[g1];
       const combo = {
         L: [L1, L2], blend, amt2: g2 < 0 ? 0 : rnd(.6, 1),
-        fb: clamp(pg.fb + rnd(-.12, .12) + (mood === 'calm' ? .1 : 0), 0, .88),
+        fb: clamp(pg.fb + rnd(-.12, .12) + (mood === 'calm' ? .1 : 0), 0, .78),
         fbZoom: pg.zoom + rnd(-.004, .008), fbRot: Math.random() < .3 ? rnd(-.006, .006) : 0, fbHue: Math.random() < .5 ? rnd(0, .04) : 0,
         fx: {
           edge: Math.random() < (mood === 'hard' ? .15 : .08) && pg.name !== 'AEIOU' ? rnd(.5, .9) : 0,
@@ -504,7 +504,7 @@ function layersChanged(ins, outs){
       const np = fp[(fp.indexOf(c.pal) + 1 + ((Math.random() * Math.max(1, fp.length - 1)) | 0)) % fp.length];
       if(np !== undefined && np !== c.pal){ c.pal = np; setPalette(np, false); } L0.route.mid = 'mid'; did.push('mids in: colours move');
     }
-    else if(k === 'lowmid'){ if(c.fbBase === undefined){ c.fbBase = c.fb; c.fb = Math.min(.88, c.fb + .18); } did.push('pads in: trails'); }
+    else if(k === 'lowmid'){ if(c.fbBase === undefined){ c.fbBase = c.fb; c.fb = Math.min(.78, c.fb + .15); } did.push('pads in: trails'); }
     else if(k === 'kick' && away >= 2){ L0.xrotSpd = -L0.xrotSpd; did.push('kick back: spin flips'); }
   }
   for(const k of outs){
@@ -588,7 +588,7 @@ function buildState(dt){
     L: [layerPack(cA.L[0], F, I), layerPack(cA.L[1], F, I), cB ? layerPack(cB.L[0], F, I) : null, cB ? layerPack(cB.L[1], F, I) : null],
     blendA: cA.blend, amtA: cA.amt2 * midiAmt2, blendB: cB ? cB.blend : 0, amtB: cB ? cB.amt2 * midiAmt2 : 0,
     mix: m, trans: D.trans,
-    fb: clamp(fb * midiFb * (0.85 + 0.15 * F.energy + .1 * calm) * (1 + sk * ((SD[7] + 1 - SD[4]) / 2 - .5) * .5), 0, .93),
+    fb: clamp(fb * midiFb * (0.85 + 0.15 * F.energy + .1 * calm) * (1 + sk * ((SD[7] + 1 - SD[4]) / 2 - .5) * .5), 0, .8),   /* trails never pile up into a haze */
     fbZoom: lerp(cA.fbZoom, cB ? cB.fbZoom : cA.fbZoom, m) + F.kick * I * 0.012 + F.drop * 0.02 + F.build * 0.025,
     fbRot: lerp(cA.fbRot, cB ? cB.fbRot : cA.fbRot, m) * (1 + 2 * F.build),
     fbHue: lerp(cA.fbHue, cB ? cB.fbHue : cA.fbHue, m) + midiHue,
@@ -600,11 +600,11 @@ function buildState(dt){
       invert: clamp(invertPulse, 0, 1)
     },
     ca: 0.003 + 0.016 * F.kick * I * (.3 + .7 * hype) + 0.02 * F.drop + 0.015 * F.build,
-    bloom: (0.8 + 0.6 * F.bass * I + 0.5 * F.drop + 0.4 * F.build) * (1 - .2 * calm),
+    bloom: (0.6 + 0.5 * F.bass * I + 0.5 * F.drop + 0.4 * F.build) * (1 - .2 * calm),
     flash: Math.min(flash, 0.9), flashCol, strobe, master: (master < 0.002 ? 0 : master) * midiMaster,
     exposure: (1.0 + (0.15 + 0.2 * hype) * F.kick * I + 0.08 * hype * F.snare * I + 0.3 * F.build - 0.15 * calm) * S.bright, vib: S.vib,   // K thumps the whole picture, S adds an accent
     // average-luminance cap (GPU side): mostly dark outside drops / peaks
-    lumCap: 50,
+    lumCap: window.AE_LUMCAP !== undefined ? window.AE_LUMCAP : .2 + .9 * hype,              /* dark theme: a frame's AVERAGE brightness is capped in the groove (washes), lifted at drops; dark neon frames are far below it */
     ember: S.ember && !blackout ? (1 - master) * .14 * (.55 + .45 * Math.sin(performance.now() / 1000 * 1.1)) : 0,
     fft: F.fft.slice(), trails: S.trails, flavor: (cB || cA).flavor || FL.cur, strobeOk: strobeOn, show: S.show, aiOn: !!S.ai,
     room: { mode: RS.mode, amt: (document.getElementById('roomFx') || {}).checked ? RS.amt * (master < 0.002 ? 0 : master) : 0, dir: RS.dir, n: RS.n, seed: RS.seed }   /* Room FX box (default off) */
