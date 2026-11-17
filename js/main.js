@@ -77,6 +77,7 @@ if(IS_OUTPUT){ S.view = Q.get('role') || S.view || 'full'; S.layout = 'span'; }
 if(Q.has('reactor')) S.reactor = Q.get('reactor') !== '0';
 if(A.SIM_MODE){ S.layout = 'span'; S.view = 'full'; }
 if(IS_OUTPUT && !Q.has('debug')) S.debug = false;
+let hype = 0;                 // 0 = normal groove (calm flicker), 1 = drop / peak (full flicker); the drop sets it, it fades over ~25 s
 let strobeOn = false;          // never persisted: always OFF at start (photosensitivity)
 
 // ------------------------------------------------------------------ core objects
@@ -275,7 +276,7 @@ function handleEvents(){
       }
       if(S.autoPal && b % 16 === 8 && !(D.A && D.A.mood === 'calm')) { /* palette stays tied to combo; gentle drift */ }
     } else if(ev === 'kick'){
-      flash = Math.max(flash, S.flashAmt * 0.05 * F.kick * (1 - calm * .7));   // tiny coloured lift only
+      flash = Math.max(flash, S.flashAmt * 0.05 * F.kick * hype * (1 - calm * .7));   // kick flash only around drops / peaks
       flashCol = currentPalette()[0].slice();
     } else if(ev === 'drop'){
       if(S.show === 'gathering'){ if(SHOW.armDrop){ startParty('drop'); } else if(S.auto){ D.fade(D.make('mid'), beatSec() * 4); } }
@@ -398,6 +399,7 @@ function onChange(c){
 }
 
 function triggerDrop(auto){
+  CH.hypeT = performance.now() / 1000;
   flash = Math.max(flash, 0.3 + 0.6 * S.flashAmt);
   flashCol = [1, 1, 1];
   if(!auto) audio.drop = 1;
@@ -549,6 +551,9 @@ function buildState(dt){
   const cA = D.A, cB = D.B, m = cB ? D.mix * D.mix * (3 - 2 * D.mix) : 0;
   const ref = cB && m > .5 ? cB : cA;
   let strobe = 0;
+  { const sinceDrop = performance.now() / 1000 - (CH.hypeT || -99);
+    const hT = Math.max(Math.exp(-sinceDrop / 25), .7 * F.build);
+    hype += (hT - hype) * (1 - Math.exp(-dt / (hT > hype ? .05 : 1.5))); }
   if(strobeOn && !F.silent && F.beat < 0.07) strobe = 0.9;
   flash *= Math.exp(-dt * 8);
   invertPulse *= Math.exp(-dt * 6);
@@ -576,16 +581,16 @@ function buildState(dt){
     fbRot: lerp(cA.fbRot, cB ? cB.fbRot : cA.fbRot, m) * (1 + 2 * F.build),
     fbHue: lerp(cA.fbHue, cB ? cB.fbHue : cA.fbHue, m) + midiHue,
     fx: {
-      glitch: clamp(F.snare * I * fx.glitch * midiGlitch * (1 - .8 * calm) * (1 + sk * (SD[2] * .8 + SD[6] * .4 - .6)) + F.drop * .15 * (fx.glitch > 0 ? 1 : 0), 0, 1.2),
+      glitch: clamp(F.snare * I * hype * fx.glitch * midiGlitch * (1 - .8 * calm) * (1 + sk * (SD[2] * .8 + SD[6] * .4 - .6)) + F.drop * .15 * (fx.glitch > 0 ? 1 : 0), 0, 1.2),
       sort: fx.sort, sortDir: [Math.cos(ang), Math.sin(ang)],
       edge: midiEdge >= 0 ? midiEdge : fx.edge,
-      sparkle: clamp((F.hat + .5 * F.high) * I * fx.sparkle + F.build * .5, 0, 1.2),   /* h + H: sparkle */
+      sparkle: clamp((F.hat + .5 * F.high) * I * fx.sparkle * (.25 + .75 * hype) + F.build * .5, 0, 1.2),   /* h + H: sparkle */
       invert: clamp(invertPulse, 0, 1)
     },
-    ca: 0.003 + 0.016 * F.kick * I + 0.02 * F.drop + 0.015 * F.build,
+    ca: 0.003 + 0.016 * F.kick * I * (.3 + .7 * hype) + 0.02 * F.drop + 0.015 * F.build,
     bloom: (0.8 + 0.6 * F.bass * I + 0.5 * F.drop + 0.4 * F.build) * (1 - .2 * calm),
     flash: Math.min(flash, 0.9), flashCol, strobe, master: (master < 0.002 ? 0 : master) * midiMaster,
-    exposure: (1.0 + 0.3 * F.kick * I + 0.08 * F.snare * I + 0.3 * F.build - 0.15 * calm) * S.bright, vib: S.vib,   // K thumps the whole picture, S adds an accent
+    exposure: (1.0 + (0.1 + 0.25 * hype) * F.kick * I + 0.08 * hype * F.snare * I + 0.3 * F.build - 0.15 * calm) * S.bright, vib: S.vib,   // K thumps the whole picture, S adds an accent
     // average-luminance cap (GPU side): mostly dark outside drops / peaks
     lumCap: 50,
     ember: S.ember && !blackout ? (1 - master) * .14 * (.55 + .45 * Math.sin(performance.now() / 1000 * 1.1)) : 0,
