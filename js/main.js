@@ -226,7 +226,7 @@ const D = {
     else { L.xn = L.xf === 1 ? pick([3, 4, 6, 8, 12]) : L.xn; L.seed = Math.random(); toast('vary: reseed'); }
   },
   update(dt){
-    for(const c of [this.A, this.B]) if(c && c.amt2T !== undefined) c.amt2 += (c.amt2T - c.amt2) * (1 - Math.exp(-dt / (beatSec() * 2)));
+    for(const c of [this.A, this.B]) if(c && c.amt2T !== undefined){ c.amt2 += (c.amt2T - c.amt2) * (1 - Math.exp(-dt / (beatSec() * 2))); if(c.amt2T === 0 && c.amt2 < .02 && c.L[1]){ c.L[1] = null; c.amt2 = 0; c.amt2T = undefined; } }
     if(this.B){
       this.mix += dt / this.dur;
       if(this.mix >= 1){ this.A = this.B; this.B = null; this.mix = 0; }
@@ -433,19 +433,38 @@ function layersChanged(ins, outs){
   if(kIn && kIn[1] >= 4 && performance.now() / 1000 - audio.lastDrop > 16){                 // the beat was really gone (4+ bars)
     audio.lastDrop = performance.now() / 1000; triggerDrop(true); CH.note('layers: kick back after ' + kIn[1] + ' bars = DROP'); return;
   }
-  const L0 = c.L[0], did = [];
-  for(const [k] of ins){
-    if(k === 'bass' || k === 'lowmid'){ L0.route.bass = k; if(c.L[1]) c.amt2T = Math.min(1, (c.amt2T !== undefined ? c.amt2T : c.amt2) + .35); did.push(k + ' in'); }
-    else if(k === 'hat' || k === 'high'){ L0.route.high = k; c.fx.sparkle = Math.min(1.2, c.fx.sparkle + .4); did.push(k + ' in'); }
-    else if(k === 'snare'){ L0.route.mid = 'snare'; if(!c.fx.edge) c.fx.edge = rnd(.4, .7); did.push('snare in'); }
-    else if(k === 'mid'){ L0.route.mid = 'mid'; did.push('mids in'); }
-    else if(k === 'kick'){ L0.route.kick = 'kick'; did.push('kick in'); }
+  const L0 = c.L[0], did = [], amt = () => (c.amt2T !== undefined ? c.amt2T : c.amt2);
+  for(const [k, away] of ins){
+    if(k === 'bass'){                                     // bass joins: a second pattern joins the picture (or the existing one rises)
+      if(!c.L[1]){
+        const ok = i => R.genOk(i) && !G[i].text && G[i].sec > 0 && G[i].cost < 2 && i !== L0.g;
+        const cand = [...Array(NG).keys()].filter(ok);
+        if(cand.length){ const g2 = wpick(cand, i => G[i].sec * (.3 + Math.exp(-Math.pow((G[i].energy - MOOD_E[c.mood || 'mid']) / .35, 2))));
+          c.L[1] = D.makeLayer(g2, false, c.mood, c.flavor); c.blend = OVERLAY[G[g2].name] ? 0 : wpick([0, 1, 3, 4], b => [3, 2, 1, 1][b]);
+          c.amt2 = 0; c.amt2T = rnd(.55, .8); did.push('bass in: + ' + G[g2].name); }
+      } else { c.amt2T = Math.min(1, amt() + .35); did.push('bass in: 2nd layer up'); }
+      L0.route.bass = 'bass';
+    }
+    else if(k === 'hat'){                                 // hats: finer detail - more kaleidoscope folds, sparkle
+      if(L0.xf === 1 && !c.xnBase){ c.xnBase = L0.xn; L0.xn = Math.min(16, L0.xn * 2); }
+      c.fx.sparkle = Math.min(1.2, c.fx.sparkle + .4); L0.route.high = 'hat'; did.push('hats in: finer detail');
+    }
+    else if(k === 'high'){ c.fx.sparkle = Math.min(1.2, c.fx.sparkle + .3); L0.route.high = 'high'; did.push('highs in: sparkle'); }
+    else if(k === 'snare'){ if(!c.fx.edge) c.fx.edge = rnd(.45, .75); L0.route.mid = 'snare'; did.push('snare in: outline'); }
+    else if(k === 'mid'){                                 // vocals / leads: the colours move to a sibling palette
+      const fp = FLAVOR_PALS[c.flavor || 'peak'] || [...PALETTES.keys()];
+      const np = fp[(fp.indexOf(c.pal) + 1 + ((Math.random() * Math.max(1, fp.length - 1)) | 0)) % fp.length];
+      if(np !== undefined && np !== c.pal){ c.pal = np; setPalette(np, false); } L0.route.mid = 'mid'; did.push('mids in: colours move');
+    }
+    else if(k === 'lowmid'){ if(c.fbBase === undefined){ c.fbBase = c.fb; c.fb = Math.min(.88, c.fb + .18); } did.push('pads in: trails'); }
+    else if(k === 'kick' && away >= 2){ L0.xrotSpd = -L0.xrotSpd; did.push('kick back: spin flips'); }
   }
   for(const k of outs){
-    if(k === 'bass'){ if(c.L[1]) c.amt2T = Math.max(.15, (c.amt2T !== undefined ? c.amt2T : c.amt2) - .4); did.push('bass out'); }
-    else if(k === 'hat' || k === 'high'){ c.fx.sparkle = Math.max(.3, c.fx.sparkle - .4); did.push(k + ' out'); }
-    else if(k === 'snare'){ c.fx.edge = 0; did.push('snare out'); }
-    else if(k === 'kick') did.push('kick out');
+    if(k === 'bass' && c.L[1]){ c.amt2T = 0; did.push('bass out: 2nd layer fades'); }
+    else if(k === 'hat'){ if(c.xnBase){ L0.xn = c.xnBase; c.xnBase = 0; } c.fx.sparkle = Math.max(.3, c.fx.sparkle - .4); did.push('hats out'); }
+    else if(k === 'high'){ c.fx.sparkle = Math.max(.3, c.fx.sparkle - .3); }
+    else if(k === 'snare' && c.fx.edge){ c.fx.edge = 0; did.push('snare out: outline off'); }
+    else if(k === 'lowmid' && c.fbBase !== undefined){ c.fb = c.fbBase; c.fbBase = undefined; did.push('pads out'); }
   }
   if(did.length){ toast('layers: ' + did.join(', ')); CH.note('layers: ' + did.join(', ')); }
 }
@@ -999,6 +1018,6 @@ window.__aeiou = {
   force: (g, g2, xf, xn) => { const c = D.make('mid', g); if(g2 !== undefined){ c.L[1] = g2 >= 0 ? D.makeLayer(g2, false, 'mid') : null; c.amt2 = g2 >= 0 ? .9 : 0; } if(xf !== undefined){ c.L[0].xf = xf; c.L[0].xn = xn || 6; } D.cut(c); },
   perf, Qa, setPalette, FL, chooseFlavor, onChange, CH, RS, roomStart, ROOM_MODES
 };
-A.ctl = { audio, D, S, toast, currentPalette, get state(){ return lastState; } };
+A.ctl = { layersChanged: (a, b) => layersChanged(a, b), audio, D, S, toast, currentPalette, get state(){ return lastState; } };
 start();
 })();
