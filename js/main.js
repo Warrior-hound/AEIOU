@@ -260,6 +260,15 @@ function handleEvents(){
         const left = SHOW.countAt - b;
         if(left <= 0) startParty('countdown'); else if(left <= 4) toast('PARTY IN ' + left);
       }
+      // TIMELY CHANGE: no scene stays longer than 16 bars / 40 s - the next one starts on a bar's "1" (drops / sections change it sooner)
+      { const toDown = F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4;
+        if(S.auto && S.show === 'party' && b >= D.hold && toDown === 0 && !D.B && !D.q &&
+           (b - D.lastNewBeat >= 64 || performance.now() / 1000 - D.lastNewT > 40)){
+          const dens = LY.sig ? [...LY.sig].filter(x => x !== '.').length : 5, mx = Math.max(LY.maxD || 0, dens);
+          const mood = F.breakdown ? 'calm' : dens >= mx && F.energy > .5 ? 'hard' : dens <= mx - 3 ? 'calm' : 'mid';
+          D.fade(D.make(mood, undefined, (D.A || {}).flavor || FL.cur), beatSec() * 8);
+          CH.note('timely change after ' + Math.round((b - D.lastNewBeat) / 4) + ' bars (' + mood + ')');
+        } }
       // FALLBACK only: no musical change for 4+ phrases -> gentle evolution (never a full combo jump)
       if(S.auto && b >= D.hold && b % S.phrase === 0 && b - CH.lastAny >= S.phrase * 4 && b - CH.lastVaryFallback >= S.phrase){
         CH.lastVaryFallback = b; D.vary(); CH.note('evolve (no change for ' + Math.round((b - CH.lastAny) / 4) + ' bars)');
