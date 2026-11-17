@@ -271,6 +271,7 @@ function handleEvents(){
       }
       // TIMELY CHANGE: no scene stays longer than 16 bars / 40 s - the next one starts on a bar's "1" (drops / sections change it sooner)
       { const toDown = F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4;
+        if(!D.lastNewT){ D.lastNewT = performance.now() / 1000; D.lastNewBeat = b; }   /* the first scene after a load gets its full time */
         if(S.auto && S.show === 'party' && b >= D.hold && toDown === 0 && !D.B && !D.q &&
            (b - D.lastNewBeat >= 64 || performance.now() / 1000 - D.lastNewT > 40)){
           const dens = LY.sig ? [...LY.sig].filter(x => x !== '.').length : 5, mx = Math.max(LY.maxD || 0, dens);
