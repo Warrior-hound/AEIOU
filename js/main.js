@@ -172,7 +172,7 @@ const D = {
           sort: Math.random() < .1 ? rnd(.4, .8) : 0, sortAng: pick([Math.PI / 2, -Math.PI / 2, 0, Math.PI]),
           glitch: Math.random() < .2 ? rnd(.3, .6) : 0, sparkle: rnd(.5, 1), invertOnDrop: Math.random() < .35   /* glitch slices: a rare spice, not on every snare of every scene */
         },
-        pal: S.smart ? A.SMART.pick([...PALETTES.keys()], i => A.SMART.score(A.SMART.PAL[PALETTES[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + (FLAVOR_PALS[flavor].indexOf(i) >= 0 ? .4 : -.8) + (PALETTES[i].name === 'TECHNO WHITE' ? -9 : 0), .15, 4).i
+        pal: S.smart ? A.SMART.pick([...PALETTES.keys()], i => A.SMART.score(A.SMART.PAL[PALETTES[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + (FLAVOR_PALS[flavor].indexOf(i) >= 0 ? .4 : -.8) + (PALETTES[i].name === 'TECHNO WHITE' ? -9 : 0) + ((D.B || D.A) && i === (D.B || D.A).pal ? -1.5 : 0) + (D.back.length && i === D.back[D.back.length - 1].pal ? -.6 : 0), .3, 6).i   /* fresh colours each scene */
              : wpick([...PALETTES.keys()], i => FLAVOR_PALS[flavor].indexOf(i) >= 0 ? 4 : ((mood === 'calm' ? CALM_PALS : HARD_PALS).indexOf(i) >= 0 && flavor === 'peak' ? 2 : .05)),
         mood, flavor, show: S.show, score: this.lastScore || 0
       };
