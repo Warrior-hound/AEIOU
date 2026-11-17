@@ -212,6 +212,7 @@ const D = {
   // a fade starts on the bar's "1" and never interrupts a running one (the newest request waits for it to finish)
   fade(c, dur, trans, now){
     const b = audio.lastBeatInt, F = audio.F;
+    if(!now && (b - this.lastNewBeat < 16 || this.B) && this.lastNewT) return;   /* every scene is seen for 4+ bars; drops cut, manual picks pass */
     const toDown = F && F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4;
     this.q = { c, dur: Math.max(.05, dur), trans, beat: now ? b : b + toDown };
     if(now){ if(this.B){ this.A = this.B; this.B = null; } const q = this.q; this.q = null; this._startFade(q); }   // operator picks start instantly
