@@ -133,7 +133,7 @@ function sceneReport(kind, from, to, dur){
     const nm = c => c ? c.L.map(L => L && G[L.g].name + (L.neon ? '~n' : '') + (L.twinOf !== undefined ? '~twin' : '')).filter(Boolean).join('+') : '';
     const b = audio.lastBeatInt;
     A.CVJ.send({ type: 'plan_event', ev: kind, what: (from ? nm(from) + ' -> ' : '') + nm(to) + (kind === 'fade' ? ' [' + TRANS_NAMES[D.trans] + ' ' + (+dur).toFixed(1) + 's]' : ''),
-      pos: +planPos().toFixed(1), beat: b, down: toDownbeat(b), ph: +(audio.F.beat || 0).toFixed(2), sec: planSec() ? planSec().label : '', why: (CH.log || []).slice(-1)[0] || '' });
+      pos: +planPos().toFixed(1), beat: b, down: CH.onsetNow ? 'onset' : toDownbeat(b), ph: +(audio.F.beat || 0).toFixed(2), sec: planSec() ? planSec().label : '', why: (CH.log || []).slice(-1)[0] || '' });
   } catch(e){}
 }
 const D = {
@@ -439,7 +439,7 @@ function handleEvents(){
       else triggerDrop(true);
     } else if(ev === 'breakdown'){
       planConfirm('breakdown');
-      CH.kickAway = true; CH.tension = true;
+      CH.kickAway = true; CH.tension = true; DR.armed = true;
       const riser = audio.reactor && audio.reactor.latest && audio.reactor.latest.state === 'build';
       if(S.auto && audio.lastBeatInt >= D.hold && !riser){
         const cb = A.CVJ && A.CVJ.take('next_breakdown', 'calm');
@@ -449,12 +449,12 @@ function handleEvents(){
     } else if(ev === 'return'){
       if(!blackout) master = 1;                       // punch back in
       const qd = F.lastQuietDur || 0;
-      if(qd > .4 && qd <= 2.5) CH.tension = true;          // a short stop-time before a drop: the next drop may slam
+      if(qd > .4 && qd <= 2.5){ CH.tension = true; DR.armed = true; }          // a short stop-time before a drop: the next drop may slam
       if(S.show === 'gathering'){ if(S.auto && qd > 2.5) D.cut(D.make('mid')); }
       else if(qd > 2.5 && S.auto){
         // music back after a real pause = ONE beat-locked slam into a new scene; it holds 4 bars,
         // and the drop / kick-return / track-change detections that follow for the same moment are absorbed
-        onsetHit('music back after a pause');               // the music's first hit IS the moment: slam now, it becomes bar 1
+        onsetHit('music back after a pause', true);               // the music's first hit IS the moment: slam now, it becomes bar 1
         CH.tension = false; CH.kickAway = false;          // this slam consumed the pause's tension
         CH.lastMedium = audio.lastBeatInt; CH.lastKickRet = audio.lastBeatInt; CH.lastAny = audio.lastBeatInt;
         CH.note('music back: new scene');
@@ -718,7 +718,7 @@ function onChange(c){
   if(!S.auto || b < D.hold){ CH.note('change: ' + label + ' (manual hold)'); return; }
   // every musical change adds pressure in proportion to its size; the pressure model decides what (if anything) happens
   const size = clamp((c.mag - 1) / 4, 0, .6);
-  if(c.kind === 'kick_out'){ if(!CH.kickAway){ CH.kickAway = true; CH.kickAwayT = performance.now() / 1000; } cpAdd(size * .5, label); }
+  if(c.kind === 'kick_out'){ DR.armed = true; if(!CH.kickAway){ CH.kickAway = true; CH.kickAwayT = performance.now() / 1000; } cpAdd(size * .5, label); }
   else if(c.kind === 'kick_return' || c.kind === 'kick_in'){
     const away = CH.kickAway ? performance.now() / 1000 - (CH.kickAwayT || 0) : 0; CH.kickAway = false;
     cpAdd(size * .5 + clamp(away / 12, 0, .45), label);                       // the longer it was gone, the bigger its return
@@ -838,6 +838,7 @@ function planAhead(){
   return dt > 0 && dt <= beatSec() * 4 ? secStrength(PLAN.secs[PLAN.cur], nx) : 0;
 }
 function cpTick(dt){
+  if((audio.F.build || 0) > .35) DR.armed = true;                          // a build arms the next drop
   if(!S.auto || S.show !== 'party' || !D.A || W.active || audio.lastBeatInt < D.hold){ CP.p = Math.min(CP.p, .2); CP.urgent = false; return; }
   const bs = beatSec(), now = performance.now() / 1000, age = now - CP.t0;
   CP.p *= Math.exp(-dt / (8 * bs));                                        // an unanswered moment passes (~2 bars)
@@ -880,13 +881,17 @@ function doHit(manual, p){
 // the reactor's drop / lift detections are just big events; the Enter key is an immediate manual hit
 // The reactor's drop arrives WITH the drop's first kick (~10 ms): that moment is the hit and it is the bar's "1".
 // (Waiting for our beat clock was 0.1-0.4 s late after a kick-less build - the hit landed on beat 2.)
-function onsetHit(why){
+// A drop only exists after the music pulled back (a build, a breakdown, the kick going away, a pause): that pull-back
+// ARMS the next hit; a hit disarms. Re-detections inside the same drop section can't fire again.
+const DR = { armed: true };
+function onsetHit(why, pause){
   if(audio.anchorBar) audio.anchorBar();
+  if(!pause && !DR.armed) return;
   if(!S.auto || S.show !== 'party' || !D.A || audio.lastBeatInt < D.hold) return;
   const now = performance.now() / 1000;
   if(now - (CH.lastOnsetT || -99) < 8 * beatSec()) return;                 // the same moment (drop + music back) is hit once
   CH.lastOnsetT = now; CP.p = 0; CP.urgent = false; CP.t0 = now; CP.why = why; D.cq = null;
-  doHit(false, 1);
+  DR.armed = false; CH.onsetNow = true; try { doHit(false, 1); } finally { CH.onsetNow = false; }
 }
 function triggerDrop(auto){ planConfirm('drop'); if(!auto){ if(audio.anchorBar) audio.anchorBar(); audio.drop = 1; doHit(true); return; } onsetHit('drop'); }
 function triggerLift(){ cpAdd(.75, 'lift'); }
