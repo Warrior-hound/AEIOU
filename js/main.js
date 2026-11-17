@@ -198,7 +198,7 @@ const D = {
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b13' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
