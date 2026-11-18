@@ -34,6 +34,7 @@ canvas{ width:100%; height:150px; display:block; background:#0b0b12; border-radi
   <section class="card">
     <div class="sec">section <span id="sec">-</span></div>
     <div class="sub" id="where">waiting for music</div>
+    <div class="sub" style="font-size:16px;color:#e8e8f0">key <b id="key">-</b> · chord <b id="chord">-</b> · melody <b id="mel">-</b> <span id="rep" style="color:var(--add)"></span></div>
     <div class="chg" id="chg"></div>
     <div class="banner" id="inc">DROP INCOMING</div>
     <div class="banner" id="rel">DROP</div>
@@ -108,6 +109,7 @@ function loop(now){
   const st = latest; latest = null;
   if(st){
     $('sec').textContent = st.section;
+    if(st.key){ $('key').textContent = st.key; $('chord').textContent = st.chord; $('mel').textContent = st.mel; $('rep').textContent = st.rep ? 'same harmony as bar ' + st.rep : ''; }
     $('where').textContent = `track ${st.track} · ${clock()} in · bar ${st.bar} · beat ${st.beatInBar + 1}/4 · ${Math.round(st.bpm || 0)} bpm (beat sure ${Math.round((st.conf || 0) * 100)}%)`;
     if(st.changes && st.changes.length){ $('chg').textContent = st.changes.join('  '); chgT = now; } else if(now - chgT > 5000) $('chg').textContent = '';
     const s = NAMES.map(k => { const e = (st.els || []).find(x => x.k === k); return !e || e.inn === null ? '.' : e.inn ? '1' : '0'; });
