@@ -165,7 +165,7 @@ const D = {
       const GATHER = ['MANDALA', 'RINGS', 'SQUARES', 'RIDGES', 'HEX', 'SPECTRUM', 'WARP', 'YANTRA', 'METATRON', 'GRID', 'RINGMANDALA', 'TORUS', 'RIBBONS', 'FLOWER', 'RADAR'];
       const psyP = i => Math.max(.02, (G[i].flv || {})[flavor] === undefined ? .5 : G[i].flv[flavor]);
       const gatherG = () => Math.random() < .45 && gi('AEIOU') >= 0 ? gi('AEIOU') : wpick(GATHER.map(gi).filter(i => i >= 0 && ok(i)), i => (recent(i) + .2) * Math.pow(1 + PLAYED.n(G[i].name), -1.6));   /* night memory: no same openers after a restart */
-      const SM = A.SMART, cands = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3));
+      const SM = A.SMART, jOn = journeyOn(), cands = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3) && (!jOn || isJourneyGen(G[i])));
       const special = i => (G[i].monster || G[i].showpiece) ? -4 : G[i].strokes ? -2 : 0;
       const smartScore = i => special(i) + SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - 1.6 * Math.log1p(PLAYED.n(G[i].name)) - famPen(G[i].name) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
       let g1;
@@ -223,7 +223,7 @@ const D = {
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b22' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b23' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
@@ -248,7 +248,8 @@ const D = {
     this.trans = q.trans === undefined ? (Math.random() * 4) | 0 : q.trans;
     // ENTRANCES / EXITS: the new scene travels in while the old one leaves (slide / fly-through / spin / drop)
     this.mt = 0;
-    if(q.trans === undefined && Math.random() < .33){   /* an extra variation: about a third of transitions travel */
+    if(journeyOn() && q.c.L[0] && !q.evo){ const F = audio.F, b = audio.lastBeatInt; q.c.L[0].ride = { b0: b + (F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : 0) }; q.c.midDone = true; q.c.L[0].ma = null; this.mt = 2; this.mdir = [1, 0]; this.trans = 0; }
+    else if(q.trans === undefined && Math.random() < .33){   /* an extra variation: about a third of transitions travel */
       const orient = q.c.L[0] && G[q.c.L[0].g].orient;
       this.mt = wpick([1, 2, 3, 4], k => [2, 2, orient ? 0 : 1.5, 1][k - 1]);
       this.mdir = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); this.trans = 0;
@@ -499,7 +500,7 @@ function triggerDrop(auto, src){
   if(!auto) audio.drop = 1;
   let c = D.make('hard', undefined, chooseFlavor(true));
   // SHOWPIECE MOMENT: some drops (about 1 in 3, at most every 4 min) bring a giant neon face mask or a dragon, alone on stage
-  if(auto && S.show === 'party' && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
+  if(auto && S.show === 'party' && !journeyOn() && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
     const sc = showpieceScene(); if(sc){ c = sc; CH.note('showpiece: ' + G[c.L[0].g].name); } }
   if(Math.random() < .35 && !(G[c.L[0].g].monster || G[c.L[0].g].showpiece)) c.pal = 14;                  // white is rare: some drops only
   if(S.auto || !auto){ D.cut(c); if(Math.random() < .7) roomStart('drop', 16); }
@@ -648,7 +649,41 @@ function midMotion(L, src){
   const da = audio.F.downAnchor !== undefined ? audio.F.downAnchor : 0;
   if(bp > ma.b0) L.xzoom *= 1 - .025 * Math.exp(-(((bp - da) % 4 + 4) % 4) * 3);           // a small pulse on every bar's "1" (real bar grid)
 }
+// JOURNEY RIDE (button / ; key): a roller-coaster flight through a spatial journey, 8 bars per lap, on the bar grid:
+// climb (2 bars, slow, tilting up) -> crest (1 bar, hangs) -> DROP (2 bars, speed surge, rushing forward, banking) ->
+// loop (2 bars, a barrel roll) -> cruise (1 bar), then again. Smooth - no flashes.
+function rideShape(el){
+  const lap = ((el % 32) + 32) % 32, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const climb = 1 - ss(0, 8, lap), crest = ss(6, 8, lap) * (1 - ss(10, 12, lap)), drop = ss(11, 13, lap) * (1 - ss(18, 22, lap));
+  const cruise = ss(26, 30, lap);
+  return { speed: .55 * climb + .2 * crest + 3.2 * drop + 1.6 * cruise + (lap >= 20 && lap < 28 ? 1.4 : 0) + .5 * (1 - climb - crest - drop),
+           tilt: .12 * climb - .05 * crest, bank: drop * .35 * Math.sin(lap * Math.PI / 4), roll: lap >= 20 ? Math.PI * 2 * ss(20, 28, lap) : 0,
+           rush: drop * .28 - crest * .06 };
+}
+function rideTick(dt){
+  const L0 = D.A && D.A.L[0]; if(!L0 || !L0.ride) return;
+  const r = rideShape((audio.F.beatPos || audio.lastBeatInt) - L0.ride.b0);
+  L0.tOff = (L0.tOff || 0) + dt * (r.speed - 1) * .8 * (audio.bpm || 120) / 120;    // the speed surges ride on top of the music clock
+}
+function rideApply(L, src){
+  if(!L || !src || !src.ride) return;
+  const r = rideShape((audio.F.beatPos || audio.lastBeatInt) - src.ride.b0);
+  L.xrot += r.tilt + r.bank + r.roll; L.xzoom *= 1 - r.rush;
+}
+// JOURNEY MODE (button / ; key): for 32 bars the director picks ONLY spatial journeys from the pool, flies from one world into the
+// next (fly-through transitions) and every journey rides the roller-coaster. Press again to end it early.
+const JR = { until: -1 };
+const journeyOn = () => S.show === 'party' && audio.lastBeatInt < JR.until;
+function startJourney(){
+  if(S.show !== 'party') return toast('Journey mode: start the party first (G)');
+  if(journeyOn()){ JR.until = -1; D.hold = 0; toast('Journey mode: off'); return; }
+  JR.until = audio.lastBeatInt + 128;
+  const c = D.make('hard', undefined, (D.A || {}).flavor || FL.cur);
+  D.fade(c, beatSec() * 2, 0, true); D.mt = 2; D.mdir = [1, 0]; D.trans = 0;
+  toast('JOURNEY MODE: 32 bars of spatial journeys'); CH.note('journey mode on');
+}
 function travel(Ls, e){
+  rideApply(Ls[0], D.A && D.A.L[0]); if(D.B) rideApply(Ls[2], D.B.L[0]);
   midMotion(Ls[0], D.A && D.A.L[0]); if(D.B) midMotion(Ls[2], D.B.L[0]);
   if(e < 0 || !D.mt) return Ls;
   const d = D.mdir || [1, 0];
@@ -667,7 +702,7 @@ function layerPack(L, F, I){
   const r = n => clamp(srcVal(F, L.route[n]) * I, 0, 1.5);
   const nt = performance.now() / 1000 - NIGHT0, gd = L.g * 1.7;
   return {
-    g: L.g, tex: L.tex, pool: L.pool, gene: L.seed, seed: L.seed + nt / 3600 * .13, speed: L.speed * (1 - .4 * calm) * (1 + .18 * Math.sin(nt / 700 + gd)), xf: L.xf, xn: L.xn,
+    g: L.g, tex: L.tex, pool: L.pool, gene: L.seed, tOff: L.tOff || 0, seed: L.seed + nt / 3600 * .13, speed: L.speed * (1 - .4 * calm) * (1 + .18 * Math.sin(nt / 700 + gd)), xf: L.xf, xn: L.xn,
     xrot: L.xrot0 + L.xrotSpd * mt * (1 + F.build) + .25 * Math.sin(nt / 1500 + gd), xzoom: L.xzoom * (1 - .25 * F.build) * (1 + .1 * Math.sin(nt / 1100 + gd)) * (1 - .07 * clamp(F.bass * I, 0, 1.2)),   /* B: the pattern breathes with the bass */
     punch: clamp(F.kick * I * L.punch, 0, 1.3),
     kick: r('kick'), bass: r('bass'), mid: r('mid'), high: r('high')
@@ -676,6 +711,7 @@ function layerPack(L, F, I){
 
 function buildState(dt){
   const F = audio.F, I = S.intensity;
+  rideTick(dt);
   flavorUpdate(dt);
   const rxl = reactor.fresh(performance.now() / 1000) ? reactor.latest : null;
   const SD = A.SMART.update(F, dt, rxl).v;
@@ -892,6 +928,7 @@ function setupControllerUI(){
   $('fileIn').onchange = () => { const f = $('fileIn').files[0]; if(f) audio.useFile(f).then(toast).catch(err); };
   $('btnDemo').onclick = () => { audio.stop(); toast('DEMO beat (120 BPM)'); };
   $('btnOut').onclick = () => openOutput('full');
+  if($('btnJourney')) $('btnJourney').onclick = () => startJourney();
   $('btnGather').onclick = toGathering;
   $('btnParty').onclick = () => { if(SHOW.countAt >= 0) startParty('now'); else armCountdown(); };
   $('btnPartyDrop').onclick = () => { if(S.show === 'gathering'){ SHOW.armDrop = !SHOW.armDrop; toast(SHOW.armDrop ? 'Party starts on the next drop' : 'drop-arm off'); setShowUi(); } };
@@ -960,6 +997,7 @@ function onKey(e, remoteKey){
     case 'KeyN': D.vary(); return true;
     case 'KeyJ': toast(A.AI && A.AI.burst(8) ? 'AI burst (8 bars)' : 'AI layer not connected'); return true;
     case 'Backquote': { const sc = showpieceScene(); if(sc){ D.cut(sc); D.hold = audio.lastBeatInt + 32; toast('SHOWPIECE: ' + G[sc.L[0].g].name); } else toast('showpieces not ready yet'); return true; }
+    case 'Semicolon': startJourney(); return true;
     case 'Quote': S.proj = S.proj === false; save(); toast('Projector mode ' + (S.proj ? 'ON (deep blacks, punchier colour)' : 'OFF')); return true;
     case 'KeyR': roomStart(RS.amt > .1 ? 'change' : 'drop', 32); toast('Room effect: ' + ROOM_MODES[RS.mode]); return true;
     case 'KeyK': S.smart = !S.smart; setUi('smart', S.smart); save(); toast(S.smart ? 'SMART: choices follow the music' : 'smart off (classic weighting)'); return true;
