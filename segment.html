@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live segmenter</title>
+<style>
+:root{ --bg:#06060a; --panel:#0e0e16; --line:#22222e; --text:#e8e8f0; --dim:#8a8aa0; }
+*{ box-sizing:border-box }
+body{ margin:0; background:var(--bg); color:var(--text); font:13px/1.4 ui-monospace, Consolas, monospace; }
+header{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--line); }
+header h1{ font-size:15px; margin:0 10px 0 0; letter-spacing:.08em; }
+button{ background:#1a1a26; color:var(--text); border:1px solid var(--line); padding:6px 10px; border-radius:6px; cursor:pointer; font:inherit; }
+.st{ color:var(--dim); } .big{ font-size:15px; } b{ color:#fff; }
+#wrap{ padding:10px 16px; }
+canvas{ width:100%; display:block; background:#09090f; border:1px solid var(--line); border-radius:8px; }
+.note{ color:var(--dim); margin-top:8px; max-width:1100px; }
+</style></head>
+<body>
+<header>
+  <h1>LIVE SEGMENTER</h1>
+  <button id="bSys">System audio</button><button id="bMic">Mic / line in</button><button id="bFile">File</button><input id="fIn" type="file" accept="audio/*" hidden>
+  <span class="st" id="src">no input</span>
+  <span style="flex:1"></span>
+  <span class="big">section <b id="sec">-</b> · bar <b id="bar">-</b> · <b id="bpm">-</b> bpm</span>
+</header>
+<div id="wrap">
+  <canvas id="cv" height="620"></canvas>
+  <div class="note">Each lane is one element of the music. Left: its live waveform (the audio filtered to that element's range). Right: the last minute, scrolling - the shape is that element's own waveform, its brightness is how much of it is really there (beats vs held sounds are told apart by harmonic-percussive separation: kick vs bass, snare vs melody). Top row: sections of the song (A, B, A' = a return), bar lines from the beat captured from the sound. This is a live approximation of stems from one mixed signal, not true source separation.</div>
+</div>
+<script src="js/audio.js"></script>
+<script src="js/reactor.js"></script>
+<script src="js/musicstudy.js"></script>
+<script>
+(function(){
+const A = window.AEIOU, $ = id => document.getElementById(id);
+const audio = new A.AudioEngine(); audio.visualLatency = .03;
+const reactor = new A.ReactorClient('ws://localhost:8766'); audio.reactor = reactor; reactor.enable(true);
+const MS = A.MUSICSTUDY; MS.init();
+// ---- the elements: filter chain (for its own waveform) + band and kind (for harmonic-percussive presence)
+const EL = [
+  { name: 'kick',            col: [255, 70, 90],   f: [['lowpass', 120, .7], ['lowpass', 120, .7]],               band: [30, 150],     kind: 'perc' },
+  { name: 'bass',            col: [255, 150, 40],  f: [['highpass', 40, .7], ['lowpass', 250, .7]],               band: [30, 250],     kind: 'harm' },
+  { name: 'snare / claps',   col: [250, 230, 80],  f: [['highpass', 180, .7], ['lowpass', 5000, .7]],             band: [180, 5000],   kind: 'perc' },
+  { name: 'hats / cymbals',  col: [120, 230, 255], f: [['highpass', 6000, .7]],                                    band: [6000, 16000], kind: 'perc' },
+  { name: 'melody / vocals', col: [190, 120, 255], f: [['highpass', 300, .7], ['lowpass', 4000, .7]],             band: [300, 4000],   kind: 'harm' },
+  { name: 'pads / fx',       col: [90, 255, 170],  f: [['highpass', 4000, .7], ['lowpass', 12000, .7]],           band: [4000, 12000], kind: 'harm' }
+];
+const HIST = 600, COLSEC = .1;   // one history column per 0.1 s -> 60 s
+EL.forEach(e => { e.mn = new Float32Array(HIST); e.mx = new Float32Array(HIST); e.pres = new Float32Array(HIST); e.td = null; e.peak = 1e-9; e.curMn = 0; e.curMx = 0; e.curP = 0; e.curN = 0; });
+let built = false, head = 0, colT = 0, marks = [];   // marks: { col, kind: 'bar' | 'section', label }
+function build(){
+  if(built || !audio.ctx) return; built = true;
+  EL.forEach(e => { let node = audio.gain; for(const [t, fq, q] of e.f){ const b = audio.ctx.createBiquadFilter(); b.type = t; b.frequency.value = fq; b.Q.value = q; node.connect(b); node = b; }
+    e.an = audio.ctx.createAnalyser(); e.an.fftSize = 1024; node.connect(e.an); e.td = new Float32Array(e.an.fftSize); });
+}
+// ---- harmonic-percussive separation on the spectrum: median over time = sustained, median over frequency = hits
+const MT = 15, MF = 15; let ring = null, ri = 0, binHz = 23.4, nb = 0;
+const mb = new Float32Array(15);
+function med(a){ const n = a.length; for(let i = 0; i < n; i++){ const v = a[i]; let j = i - 1; while(j >= 0 && mb[j] > v){ mb[j + 1] = mb[j]; j--; } mb[j + 1] = v; } return mb[n >> 1]; }   // insertion sort, no allocations
+function hpss(){
+  const f = audio.freq; if(!f) return null;
+  if(!ring){ binHz = audio.ctx.sampleRate / audio.analyser.fftSize; nb = Math.min(f.length, Math.round(16500 / binHz)); ring = Array.from({ length: MT }, () => new Float32Array(nb)); }
+  const P = ring[ri % MT]; for(let i = 0; i < nb; i++) P[i] = Math.pow(10, f[i] / 10); ri++;
+  const H = new Float32Array(nb), Pc = new Float32Array(nb), col = new Float32Array(MT), win = new Float32Array(MF);
+  for(let i = 1; i < nb; i++){
+    for(let k = 0; k < MT; k++) col[k] = ring[k][i];
+    const mt = med(col);
+    for(let k = 0; k < MF; k++){ const j = Math.min(nb - 1, Math.max(0, i - (MF >> 1) + k)); win[k] = P[j]; }
+    const mf = med(win), h = mt * mt / (mt * mt + mf * mf + 1e-30);
+    H[i] = P[i] * h; Pc[i] = P[i] * (1 - h);
+  }
+  return { H, Pc };
+}
+// ---- analysis tick (worker timer: keeps listening in a background tab)
+let last = performance.now(), secLabel = '-', lastBar = -1;
+MS.onEvent = e => { if(e.k === 'section'){ marks.push({ col: head, kind: 'section', label: e.label }); secLabel = e.label; } if(e.k === 'track'){ marks.push({ col: head, kind: 'track', label: 'new track' }); } };
+function tick(){
+  const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now;
+  audio.update(dt);
+  const st = MS.frame(audio.F, dt, audio);
+  if(st && st.bar !== lastBar && st.beatInBar === 0){ lastBar = st.bar; marks.push({ col: head, kind: 'bar' }); }
+  if(st){ $('bar').textContent = st.bar; $('bpm').textContent = Math.round(st.bpm || 0); }
+  $('sec').textContent = secLabel;
+  if(!built) return;
+  const sep = (tick.n = (tick.n || 0) + 1) % 2 ? null : hpss();   // the separation runs at ~30 Hz
+  EL.forEach(e => {
+    e.an.getFloatTimeDomainData(e.td);
+    let mn = 0, mx = 0; for(let i = 0; i < e.td.length; i += 2){ const v = e.td[i]; if(v < mn) mn = v; if(v > mx) mx = v; }
+    e.curMn = Math.min(e.curMn, mn); e.curMx = Math.max(e.curMx, mx);
+    if(sep){ const a = Math.max(1, Math.round(e.band[0] / binHz)), b = Math.min(nb, Math.round(e.band[1] / binHz)); const src = e.kind === 'perc' ? sep.Pc : sep.H; let s = 0; for(let i = a; i < b; i++) s += src[i]; e.curP = Math.max(e.curP, s / (b - a)); }
+  });
+  colT += dt;
+  if(colT >= COLSEC){
+    colT = 0; const c = head % HIST;
+    EL.forEach(e => { e.peak = Math.max(e.curP, e.peak * Math.exp(-COLSEC / 40));   // each element relative to its own recent peak (~40 s)
+      e.mn[c] = e.curMn; e.mx[c] = e.curMx; e.pres[c] = Math.max(0, Math.min(1, 1 + Math.log10(e.curP / e.peak + 1e-12) / 2));   // 0 = 20 dB under its peak
+      e.curMn = 0; e.curMx = 0; e.curP = 0; });
+    head++;
+    marks = marks.filter(m => head - m.col < HIST);
+  }
+}
+try { const wk = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 16)'], { type: 'text/javascript' }))); wk.onmessage = tick; } catch(e){ setInterval(tick, 16); }
+// ---- drawing
+const cv = $('cv');
+function draw(){
+  const W = cv.clientWidth * devicePixelRatio, Hh = cv.height = 620 * devicePixelRatio; cv.width = W;
+  const g = cv.getContext('2d'), top = 34 * devicePixelRatio, lane = (Hh - top) / EL.length, left = 260 * devicePixelRatio, histW = W - left - 10;
+  g.fillStyle = '#09090f'; g.fillRect(0, 0, W, Hh);
+  // sections + bar lines
+  const xOf = col => left + histW - (head - col) / HIST * histW;
+  const secs = marks.filter(m => m.kind === 'section' || m.kind === 'track');
+  secs.forEach((m, i) => { const x0 = Math.max(left, xOf(m.col)), x1 = i + 1 < secs.length ? xOf(secs[i + 1].col) : left + histW;
+    const hue = (m.label.charCodeAt(0) * 47) % 360; g.fillStyle = m.kind === 'track' ? '#333' : `hsla(${hue},70%,45%,.35)`; g.fillRect(x0, 4, Math.max(1, x1 - x0), top - 10);
+    g.fillStyle = '#fff'; g.font = `${12 * devicePixelRatio}px ui-monospace`; g.fillText(m.label, x0 + 4, top - 14); });
+  g.fillStyle = '#9a9ab0'; g.font = `${11 * devicePixelRatio}px ui-monospace`; g.fillText('sections', 10, top - 14);
+  marks.forEach(m => { if(m.kind !== 'bar') return; const x = xOf(m.col); g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(x, top, 1, Hh - top); });
+  EL.forEach((e, k) => {
+    const y0 = top + k * lane, mid = y0 + lane / 2, [r, gg, b] = e.col;
+    g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(0, y0 + lane - 1, W, 1);
+    g.fillStyle = `rgb(${r},${gg},${b})`; g.font = `${12 * devicePixelRatio}px ui-monospace`; g.fillText(e.name, 10, y0 + 16 * devicePixelRatio);
+    // live waveform (left box)
+    if(e.td){ g.strokeStyle = `rgba(${r},${gg},${b},.9)`; g.lineWidth = 1.2 * devicePixelRatio; g.beginPath();
+      let pk = 1e-4; for(let i = 0; i < e.td.length; i++) pk = Math.max(pk, Math.abs(e.td[i])); const sc = (lane * .38) / pk;
+      for(let i = 0; i < e.td.length; i += 2){ const x = 10 + (i / e.td.length) * (left - 30), y = mid + 8 * devicePixelRatio - e.td[i] * sc; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+    // history (right): the element's own waveform, brightness = how present it is
+    let pk = 1e-4; for(let i = 0; i < HIST; i++) pk = Math.max(pk, e.mx[i], -e.mn[i]); const sc = (lane * .44) / pk;
+    for(let i = 0; i < Math.min(head, HIST); i++){ const col = head - 1 - i, c = ((col % HIST) + HIST) % HIST, x = left + histW - (i + 1) / HIST * histW, p = e.pres[c];
+      g.fillStyle = `rgba(${r},${gg},${b},${.12 + .88 * p})`; g.fillRect(x, mid - e.mx[c] * sc, Math.max(1, histW / HIST), Math.max(1, (e.mx[c] - e.mn[c]) * sc)); }
+  });
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+// ---- sources
+const go = p => p.then(l => { $('src').textContent = l; build(); }).catch(e => { $('src').textContent = 'failed: ' + e.message; });
+$('bSys').onclick = () => go(audio.useDisplay());
+$('bMic').onclick = () => go(audio.useMic(''));
+$('bFile').onclick = () => $('fIn').click();
+$('fIn').onchange = () => { const f = $('fIn').files[0]; if(f) go(audio.useFile(f)); };
+window.__seg = { audio, MS, EL };
+})();
+</script>
+</body></html>
