@@ -31,12 +31,13 @@ lb = pa.get_default_wasapi_loopback()
 IN_SR, IN_CH = int(lb["defaultSampleRate"]), max(1, min(2, lb["maxInputChannels"]))
 ring = collections.deque()                    # (block float32 [n, ch])
 ring_n = 0
+got = 0                                       # frames received in total (WASAPI loopback sends NOTHING while no app plays)
 lock = threading.Lock()
 def cb(in_data, frame_count, time_info, status):
-    global ring_n
+    global ring_n, got
     a = np.frombuffer(in_data, dtype=np.float32).reshape(-1, IN_CH)
     with lock:
-        ring.append(a.copy()); ring_n += len(a)
+        ring.append(a.copy()); ring_n += len(a); got += len(a)
         while ring_n - len(ring[0]) > IN_SR * (WIN + 2): ring_n -= len(ring.popleft())
     return (None, pyaudio.paContinue)
 stream = pa.open(format=pyaudio.paFloat32, channels=IN_CH, rate=IN_SR, input=True, input_device_index=lb["index"], frames_per_buffer=480, stream_callback=cb)
@@ -75,9 +76,16 @@ def measure(stems):        # stems: (S, 2, n) slice
 clients = set()
 loop = None
 def worker():
-    nxt = time.perf_counter()
+    global ring_n
+    nxt = time.perf_counter(); seen = 0
     while True:
         nxt += HOP; time.sleep(max(0, nxt - time.perf_counter()))
+        with lock:
+            fresh = got - seen; seen = got
+            if fresh < IN_SR * HOP / 2: ring.clear(); ring_n = 0      # nothing playing: drop the old audio (never re-separate it)
+        if fresh < IN_SR * HOP / 2:
+            if loop and clients: asyncio.run_coroutine_threadsafe(broadcast(json.dumps({"idle": True})), loop)
+            continue
         x = window()
         if x is None: continue
         t0 = time.perf_counter()

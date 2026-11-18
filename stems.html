@@ -112,7 +112,7 @@ function connect(){
   const ws = new WebSocket('ws://127.0.0.1:8771');
   ws.onopen = () => { $('conn').textContent = 'stem service connected'; };
   ws.onclose = () => { $('conn').textContent = 'stem service not running - start: reactor\\.venv-demucs\\Scripts\\python reactor\\stems.py'; setTimeout(connect, 2000); };
-  ws.onmessage = e => { const m = JSON.parse(e.data); if(m.hello) return; hop(m); };
+  ws.onmessage = e => { const m = JSON.parse(e.data); if(m.hello) return; if(m.idle){ $('conn').textContent = 'no music playing - waiting (6 s of music needed after it starts)'; return; } $('conn').textContent = 'stem service connected'; hop(m); };
 }
 connect();
 // ---------------------------------------------------------------- drawing
