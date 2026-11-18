@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music study</title>
+<style>
+:root{ --bg:#07070b; --panel:#101018; --line:#23232f; --text:#e8e8f0; --dim:#8a8aa0; --groove:#3fb6ff; --peak:#ff3d8b; --break:#6b6b85; --build:#ffb020; --drop:#ff2a4f; --re:#e6d04a; }
+*{ box-sizing:border-box }
+body{ margin:0; background:var(--bg); color:var(--text); font:14px/1.4 ui-monospace, Consolas, monospace; }
+header{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--line); }
+header h1{ font-size:15px; margin:0 12px 0 0; letter-spacing:.08em; }
+button{ background:#1a1a26; color:var(--text); border:1px solid var(--line); padding:6px 10px; border-radius:6px; cursor:pointer; font:inherit; }
+button:hover{ border-color:#45455a; }
+.st{ color:var(--dim); }
+main{ display:grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap:12px; padding:12px 16px; }
+@media (max-width: 900px){ main{ grid-template-columns: 1fr; } }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+.now{ font-size:44px; font-weight:700; letter-spacing:.04em; line-height:1.1; }
+.sub{ color:var(--dim); margin-top:4px; }
+.row{ display:flex; gap:14px; flex-wrap:wrap; margin-top:8px; }
+.big{ font-size:18px; }
+.banner{ margin-top:10px; padding:10px 12px; border-radius:8px; font-size:22px; font-weight:700; text-align:center; display:none; }
+.banner.on{ display:block; }
+#inc{ background:linear-gradient(90deg, #3a1a00, #5a2a00); color:var(--build); }
+#rel{ background:#2a0a12; color:var(--drop); }
+#rel.re{ background:#22200a; color:var(--re); }
+.bars{ display:grid; grid-template-columns: 70px 1fr 46px; gap:6px 8px; align-items:center; margin-top:8px; }
+.bar{ height:12px; background:#1b1b26; border-radius:6px; overflow:hidden; }
+.bar > i{ display:block; height:100%; width:0; border-radius:6px; transition:width .12s; }
+canvas{ width:100%; height:120px; display:block; background:#0b0b12; border-radius:8px; border:1px solid var(--line); }
+#log{ height:340px; overflow:auto; white-space:pre-wrap; font-size:12px; color:#c8c8d8; }
+#log .drop{ color:var(--drop); font-weight:700 } #log .re{ color:var(--re) } #log .track{ color:#fff; font-weight:700 } #log .sec{ color:var(--groove) } #log .bar{ color:#6a6a80 }
+kbd{ border:1px solid var(--line); border-bottom-width:2px; padding:0 4px; border-radius:4px; }
+</style></head>
+<body>
+<header>
+  <h1>MUSIC STUDY</h1>
+  <button id="bSys">System audio</button><button id="bMic">Mic / line in</button><label><button id="bFile">File</button><input id="fIn" type="file" accept="audio/*" hidden></label>
+  <span class="st" id="src">no input</span><span class="st" id="rx"></span>
+  <span style="flex:1"></span>
+  <button id="bLog">Download log</button>
+</header>
+<main>
+  <section class="card">
+    <div class="now" id="now">-</div>
+    <div class="sub" id="where">waiting for music</div>
+    <div class="row big"><span>heading: <b id="head">-</b></span><span>section: <b id="sec">-</b></span></div>
+    <div class="banner" id="inc">DROP INCOMING</div>
+    <div class="banner" id="rel">DROP</div>
+    <div class="bars" id="probs"></div>
+    <div class="bars" id="meters"></div>
+    <div class="sub">reactor says: <b id="rstate">-</b> · <kbd>Space</kbd> optional: mark a drop you feel</div>
+  </section>
+  <section class="card">
+    <canvas id="tl" width="900" height="120"></canvas>
+    <div class="sub">timeline, one column per bar: <span style="color:var(--groove)">groove</span> · <span style="color:var(--peak)">peak</span> · <span style="color:var(--break)">break</span> · <span style="color:var(--build)">build</span> · red = drop, yellow = re-entry, white = new track</div>
+    <div id="log" style="margin-top:10px"></div>
+  </section>
+</main>
+<script src="js/audio.js"></script>
+<script src="js/reactor.js"></script>
+<script src="js/musicstudy.js"></script>
+<script>
+(function(){
+const A = window.AEIOU, Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+const audio = new A.AudioEngine(); audio.visualLatency = .03;
+const reactor = new A.ReactorClient('ws://localhost:8766'); audio.reactor = reactor;
+reactor.onStatus = s => { $('rx').textContent = 'reactor: ' + s; };
+if(Q.get('reactor') !== '0') reactor.enable(true);
+const MS = A.MUSICSTUDY; MS.init();
+// log: on screen + to the live log server (numbers only, never audio)
+let ws = null; const LOG = Q.has('nolog') ? null : 'ws://localhost:8769';
+function openWs(){ if(!LOG) return; try { ws = new WebSocket(LOG); ws.onclose = () => setTimeout(openWs, 8000); ws.onerror = () => {}; } catch(e){} }
+openWs();
+const STC = { GROOVE: 'var(--groove)', PEAK: 'var(--peak)', BREAK: 'var(--break)', BUILD: 'var(--build)' };
+const logEl = $('log'), lines = [];
+function line(txt, cls){ const d = document.createElement('div'); d.textContent = txt; if(cls) d.className = cls; logEl.prepend(d); while(logEl.childNodes.length > 300) logEl.lastChild.remove(); }
+const tl = [];   // timeline columns
+const clock = () => { const s = MS.last ? MS.last.inTrack : 0; return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+MS.onEvent = e => {
+  if(ws && ws.readyState === 1) try { ws.send(JSON.stringify(Object.assign({ type: 'plan_event', ev: 'study' }, e))); } catch(x){}
+  if(e.k === 'bar'){ tl.push({ st: e.state, ev: null }); if(tl.length > 240) tl.shift(); if(e.bar % 4 === 0) line(`${clock()} bar ${e.bar} (${e.ph}) ${e.state} ${Math.round(Math.max(...e.p) * 100)}%  tension ${e.tension}  ${e.incoming > .5 ? 'DROP INCOMING ' + Math.round(e.incoming * 100) + '%  ' : ''}-> ${e.head}`, 'bar'); }
+  else if(e.k === 'release'){ if(tl.length) tl[tl.length - 1].ev = e.kind === 'DROP' ? 'drop' : 're'; line(`${clock()} ${e.kind === 'DROP' ? 'DROP' : 're-entry'}  (p drop ${Math.round(e.pDrop * 100)}%, tension ${e.tension}, ${e.onBar1 ? "on the bar's 1" : 'off the 1'}, phrase bar ${e.phraseBar})`, e.kind === 'DROP' ? 'drop' : 're');
+    const r = $('rel'); r.textContent = e.kind === 'DROP' ? 'DROP!' : 're-entry'; r.className = 'banner on' + (e.kind === 'DROP' ? '' : ' re'); clearTimeout(r._t); r._t = setTimeout(() => r.className = 'banner', 2500); }
+  else if(e.k === 'section') line(`${clock()} section: ${e.label}${e.repeats ? '  (returns: ' + e.repeats + ')' : ''}`, 'sec');
+  else if(e.k === 'track'){ tl.push({ st: 'TRACK', ev: 'track' }); line(`NEW TRACK #${e.n}: ${e.why}`, 'track'); }
+  else if(e.k === 'tap') line(`${clock()} you marked: ${e.what} (bar ${e.bar}, ${e.down === 0 ? "on the 1" : 'beat ' + (e.down + 1)})`, 're');
+};
+// meters
+const probs = $('probs'), meters = $('meters'), mk = (host, name, col) => { host.insertAdjacentHTML('beforeend', `<span>${name}</span><div class="bar"><i style="background:${col}"></i></div><span>-</span>`); const n = host.children.length; return [host.children[n - 2].firstChild, host.children[n - 1]]; };
+const PB = ['GROOVE', 'BREAK', 'BUILD'].map(s => mk(probs, s.toLowerCase(), STC[s]));   // the sound states (PEAK = groove after a drop)
+const MB = { u: mk(meters, 'fullness', '#5ad1ff'), riser: mk(meters, 'riser', '#ffb020'), e: mk(meters, 'loudness', '#b07cff'), tension: mk(meters, 'tension', '#ff6a3d'), incoming: mk(meters, 'drop next', '#ff2a4f') };
+function setM(m, v, txt){ m[0].style.width = Math.round(clamp(v, 0, 1) * 100) + '%'; m[1].textContent = txt; }
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function draw(){
+  const c = $('tl'), g = c.getContext('2d'), W = c.width, H = c.height, n = 240, w = W / n;
+  g.fillStyle = '#0b0b12'; g.fillRect(0, 0, W, H);
+  const css = getComputedStyle(document.documentElement), col = s => ({ GROOVE: css.getPropertyValue('--groove'), PEAK: css.getPropertyValue('--peak'), BREAK: css.getPropertyValue('--break'), BUILD: css.getPropertyValue('--build') })[s];
+  tl.forEach((t, i) => { const x = W - (tl.length - i) * w;
+    if(t.st === 'TRACK'){ g.fillStyle = '#fff'; g.fillRect(x, 0, 2, H); return; }
+    g.fillStyle = col(t.st) || '#333'; g.fillRect(x, H * .3, Math.max(1, w - .5), H * .6);
+    if(t.ev){ g.fillStyle = t.ev === 'drop' ? css.getPropertyValue('--drop') : css.getPropertyValue('--re'); g.fillRect(x - 1, 0, 3, H * .28); } });
+}
+// sources
+$('bSys').onclick = () => audio.useDisplay().then(l => { $('src').textContent = l; }).catch(e => { $('src').textContent = 'capture failed: ' + e.message; });
+$('bMic').onclick = () => audio.useMic('').then(l => { $('src').textContent = l; }).catch(e => { $('src').textContent = 'mic failed: ' + e.message; });
+$('bFile').onclick = () => $('fIn').click();
+$('fIn').onchange = () => { const f = $('fIn').files[0]; if(f) audio.useFile(f).then(l => { $('src').textContent = l; }); };
+$('bLog').onclick = () => { const b = new Blob([MS.log.map(x => JSON.stringify(x)).join('\n')], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'music-study-' + Date.now() + '.jsonl'; a.click(); };
+window.addEventListener('keydown', e => { if(e.code === 'Space'){ e.preventDefault(); MS.tap('drop'); } });
+// main loop
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  audio.update(dt);
+  const st = MS.frame(audio.F, dt, audio.lastBeatInt);
+  if(st){
+    $('now').textContent = st.state; $('now').style.color = STC[st.state];
+    $('where').textContent = `track ${st.track} · ${clock()} in · bar ${st.bar} · phrase bar ${st.phraseBar + 1}/${st.phraseL} · beat ${st.down + 1}/4 · ${Math.round(audio.F.bpm || 0)} bpm`;
+    $('head').textContent = `${st.heading.next} in ~${st.heading.inBars} bar${st.heading.inBars === 1 ? '' : 's'} (${Math.round(st.heading.p * 100)}%)`;
+    $('sec').textContent = st.section;
+    st.probs.forEach((p, i) => setM(PB[i], p, Math.round(p * 100) + '%'));
+    setM(MB.u, st.u, st.u.toFixed(2)); setM(MB.riser, (st.riser + 4) / 8, st.riser.toFixed(1)); setM(MB.e, st.e, st.e.toFixed(2));
+    setM(MB.tension, st.tension / 60, st.tension.toFixed(0)); setM(MB.incoming, st.incoming, Math.round(st.incoming * 100) + '%');
+    const inc = $('inc'); if(st.incoming > .5){ inc.className = 'banner on'; inc.textContent = `DROP INCOMING ${Math.round(st.incoming * 100)}%  -  lands ~${st.heading.inBars} bar${st.heading.inBars === 1 ? '' : 's'} from now (phrase start)`; } else inc.className = 'banner';
+    draw();
+  }
+  const rl = reactor.latest; $('rstate').textContent = rl && reactor.fresh(performance.now() / 1000) ? (rl.state || '-') + (rl.build !== undefined ? ' (build ' + (+rl.build).toFixed(2) + ')' : '') : 'not connected';
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+window.__study = { audio, MS };
+})();
+</script>
+</body></html>
