@@ -295,7 +295,7 @@ function handleEvents(){
       { const toDown = F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4;
         if(!D.lastNewT){ D.lastNewT = performance.now() / 1000; D.lastNewBeat = b; }   /* the first scene after a load gets its full time */
         if(S.auto && S.show === 'party' && b >= D.hold && toDown === 0 && !D.B && !D.q &&
-           ((b - D.lastNewBeat) % 16 === 0 || performance.now() / 1000 - D.lastNewT > 40)){
+           (Math.round((b - D.lastNewBeat) / 4) % 4 === 0 || performance.now() / 1000 - D.lastNewT > 40)){   /* every 4th bar since the scene began */
           // ~20 s per scene, changing on a 4-bar boundary from its start; a good moment holds on (a build waits for its drop,
           // a drop scene keeps playing while the hype is high) - never longer than 40 s
           const held = performance.now() / 1000 - D.lastNewT, good = F.build > .35 || hype > .6;
