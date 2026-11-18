@@ -235,6 +235,13 @@ const D = {
     this._push(q.c);
     this.B = q.c; this.mix = 0; this.dur = q.dur;
     this.trans = q.trans === undefined ? (Math.random() * 4) | 0 : q.trans;
+    // ENTRANCES / EXITS: the new scene travels in while the old one leaves (slide / fly-through / spin / drop)
+    this.mt = 0;
+    if(q.trans === undefined && Math.random() < .33){   /* an extra variation: about a third of transitions travel */
+      const orient = q.c.L[0] && G[q.c.L[0].g].orient;
+      this.mt = wpick([1, 2, 3, 4], k => [2, 2, orient ? 0 : 1.5, 1][k - 1]);
+      this.mdir = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); this.trans = 0;
+    }
   },
   // small musical variation on phrase boundaries - same layers, new flavour
   vary(){
@@ -566,6 +573,20 @@ function smartPal(p, SD, k){
   return [p[0].map((v, i) => v + (i === 0 ? warm : i === 2 ? -warm : 0)), p[1].map(v => v * sat), p[2], p[3]];
 }
 const NIGHT0 = performance.now() / 1000;
+// entrance / exit motion during a transition: layers 0-1 leave, 2-3 arrive (u = how far from home)
+function travel(Ls, e){
+  if(e < 0 || !D.mt) return Ls;
+  const d = D.mdir || [1, 0];
+  Ls.forEach((L, k) => {
+    if(!L) return;
+    const out = k < 2, u = out ? e : 1 - e, sg = out ? 1 : -1;
+    if(D.mt === 1) L.xoff = [d[0] * u * 2.2 * sg, d[1] * u * 1.2 * sg];                      // slide: out one side, in from the other
+    else if(D.mt === 2) L.xzoom *= out ? 1 / (1 + 5 * u) : 1 + 6 * u;                         // fly-through: past the camera / in from far away
+    else if(D.mt === 3){ L.xrot += (d[0] || d[1]) * u * 2.6 * sg; L.xzoom *= 1 + (out ? 2 : 3) * u; }   // spin away / spin in
+    else if(D.mt === 4) L.xoff = [0, out ? -u * u * 1.3 : u * u * 1.3];                         // drop: the old falls away, the new falls in
+  });
+  return Ls;
+}
 function layerPack(L, F, I){
   if(!L) return null;
   const r = n => clamp(srcVal(F, L.route[n]) * I, 0, 1.5);
@@ -620,7 +641,7 @@ function buildState(dt){
     kick: clamp(F.kick * I, 0, 1.5), snare: clamp(F.snare * I, 0, 1.5), hat: clamp(F.hat * I, 0, 1.5), level: clamp(F.level * I, 0, 1.5),
     energy: F.energy, drop: F.drop, build: F.build, calm, bpm: F.bpm,
     pal: smartPal(currentPalette(), SD, sk),
-    L: [layerPack(cA.L[0], F, I), layerPack(cA.L[1], F, I), cB ? layerPack(cB.L[0], F, I) : null, cB ? layerPack(cB.L[1], F, I) : null],
+    L: travel([layerPack(cA.L[0], F, I), layerPack(cA.L[1], F, I), cB ? layerPack(cB.L[0], F, I) : null, cB ? layerPack(cB.L[1], F, I) : null], cB ? m : -1),
     blendA: cA.blend, amtA: cA.amt2 * midiAmt2, blendB: cB ? cB.blend : 0, amtB: cB ? cB.amt2 * midiAmt2 : 0,
     mix: m, trans: D.trans,
     fb: clamp(fb * midiFb * (0.85 + 0.15 * F.energy + .1 * calm) * (1 + sk * ((SD[7] + 1 - SD[4]) / 2 - .5) * .5), 0, .8),   /* trails never pile up into a haze */

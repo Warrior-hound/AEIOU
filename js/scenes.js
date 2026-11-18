@@ -52,6 +52,7 @@ uniform float u_xn;
 uniform float u_xrot;
 uniform float u_xzoom;
 uniform float u_punch;
+uniform vec2  u_xoff;       // layer travel offset (entrances / exits: slide, drop)
 out vec4 fragColor;
 
 #define PI  3.14159265359
@@ -84,6 +85,7 @@ float bpulse(float k){ return exp(-u_beat * k); }
 float g_fog = 1.;            // 3D camera modes: depth fog / outside-the-object = black (applied in main)
 vec2 xformN(vec2 p, float NK){
   g_fog = 1.;
+  p -= u_xoff;
   p *= u_xzoom * (1. - .16 * u_punch);
   p = rot(u_xrot) * p;
   if(u_xf == 1){            // kaleidoscope N-fold

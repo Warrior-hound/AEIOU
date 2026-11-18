@@ -178,7 +178,7 @@ class Renderer {
     this._f(P, 'u_seed', L.seed); this._f(P, 'u_gene', L.gene != null ? L.gene : L.seed); this._f(P, 'u_neon', L.neon || 0); this._f(P, 'u_neonAmt', L.neonAmt != null ? L.neonAmt : 1); this._f(P, 'u_bpm', st.bpm);
     const pl = L.pal || st.pal;
     this._v3(P, 'u_palA', pl[0]); this._v3(P, 'u_palB', pl[1]); this._v3(P, 'u_palC', pl[2]); this._v3(P, 'u_palD', pl[3]);
-    this._i(P, 'u_xf', L.xf); this._f(P, 'u_xn', L.xn); this._f(P, 'u_xrot', L.xrot); this._f(P, 'u_xzoom', L.xzoom);
+    this._i(P, 'u_xf', L.xf); this._f(P, 'u_xn', L.xn); this._f(P, 'u_xrot', L.xrot); this._f(P, 'u_xzoom', L.xzoom); this._v2(P, 'u_xoff', L.xoff ? L.xoff[0] : 0, L.xoff ? L.xoff[1] : 0);
     this._f(P, 'u_punch', L.punch);
     const gd = A.GENS[L.g];
     if(gd && gd.tex){                       // texture animators: sharp, never magnified
