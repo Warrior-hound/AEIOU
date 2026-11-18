@@ -224,6 +224,7 @@ uniform vec4 u_clip;
 uniform int u_vsrc;
 uniform float u_aspect;     // the surface's real width / height
 uniform float u_card;
+uniform vec4 u_vis;        // the lit part of the surface (uv box)
 uniform vec3 u_ccol;
 uniform int u_border;
 uniform float u_bw;
@@ -311,7 +312,7 @@ void main(){
     vec2 t = clamp(u_view.xy + uv * u_view.zw, u_clip.xy, u_clip.zw);
     fill = u_vsrc == 1 ? texture(u_sky, t).rgb : texture(u_show, t).rgb;
     if(u_card > .5){   // alignment card: squares + a circle in REAL surface units (round circles = correct corners + aspect)
-      vec2 c = vec2((uv.x - .5) * u_aspect, uv.y - .5) * 8.;
+      vec2 c = vec2((uv.x - .5 * (u_vis.x + u_vis.z)) * u_aspect, uv.y - .5 * (u_vis.y + u_vis.w)) / max(u_vis.w - u_vis.y, .05) * 7.;   // centred on the lit part
       vec2 gq = abs(fract(c + .5) - .5) / max(fwidth(c), vec2(1e-4));
       float r = length(c), rr = abs(r - 3.) / max(fwidth(r), 1e-4);
       fill = u_ccol * (1. - clamp(min(gq.x, gq.y) - .5, 0., 1.)) * .7 + vec3(1.) * (1. - clamp(rr - 1., 0., 1.));
@@ -765,24 +766,51 @@ function surfAuto(st, D){
   return { surf: st.journey ? 'pano' : MD.phase === 'drop' ? 'same' : SF.mode, sky: SF.sky };
 }
 // per surface: where in the show (or sky) it samples, as [offU, offV, scaleU, scaleV] in show-normalized coords (cover fit, no stretch)
+// the part of a surface the projector actually lights, as a uv box [u0, v0, u1, v1] (the quad clipped to the projector frame):
+// a surface's corners often sit on a real rectangle that runs past the beam, and the picture must be fitted to what is lit
+function surfVis(d, RW, RH){
+  const P = [0, 1, 2, 3].map(i => [d.P[i * 2], d.P[i * 2 + 1]]);
+  const Mi = inv3(sq2quad([P[3], P[2], P[1], P[0]]));                 // projector px -> surface uv (as in derive)
+  const lp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const clip = (poly, k, lim, keepBelow) => { const o = [], ins = q => keepBelow ? q[k] <= lim : q[k] >= lim;
+    for(let i = 0; i < poly.length; i++){ const a = poly[i], b = poly[(i + 1) % poly.length], ia = ins(a), ib = ins(b);
+      if(ia) o.push(a); if(ia !== ib) o.push(lp(a, b, (lim - a[k]) / (b[k] - a[k]))); }
+    return o; };
+  let poly = clip(clip(clip(clip(P, 0, 0, false), 0, RW, true), 1, 0, false), 1, RH, true);
+  if(poly.length < 3) return [0, 0, 1, 1];
+  let u0 = 1, v0 = 1, u1 = 0, v1 = 0;
+  poly.forEach(q => { const t = apply(Mi, q[0], q[1]); u0 = Math.min(u0, t[0]); v0 = Math.min(v0, t[1]); u1 = Math.max(u1, t[0]); v1 = Math.max(v1, t[1]); });
+  u0 = clamp(u0, 0, 1); v0 = clamp(v0, 0, 1); u1 = clamp(u1, 0, 1); v1 = clamp(v1, 0, 1);
+  return u1 - u0 < .02 || v1 - v0 < .02 ? [0, 0, 1, 1] : [u0, v0, u1, v1];
+}
+// per surface: where in the show (or sky) it samples, as [offU, offV, scaleU, scaleV] (tex = off + uv * scale) - a cover fit of
+// the surface's LIT part (no stretch, nothing important falling outside the beam)
 function surfViews(list, mode, As){
   const fit = (At, Asrc) => At > Asrc ? [0, (1 - Asrc / At) / 2, 1, Asrc / At] : [(1 - At / Asrc) / 2, 0, At / Asrc, 1];
+  const vfit = (x, Asrc) => { const [u0, v0, u1, v1] = x.vis, du = u1 - u0, dv = v1 - v0, f = fit(x.a * du / dv, Asrc);
+    return [f[0] - u0 * f[2] / du, f[1] - v0 * f[3] / dv, f[2] / du, f[3] / dv]; };
   const walls = list.filter(x => x.s.surf !== 'ceiling').sort((a, b) => a.cx - b.cx);
   const main = walls.find(x => (x.s.surf || 'main') === 'main') || walls[0];
+  const ceils = list.filter(x => x.s.surf === 'ceiling');
   const out = new Map();
   if(mode === 'pano' && walls.length){
-    const At = walls.reduce((t, x) => t + x.a, 0), f = fit(At, As); let acc = 0;
-    walls.forEach(x => { out.set(x.s, { src: 0, v: [f[0] + acc / At * f[2], f[1], x.a / At * f[2], f[3]] }); acc += x.a; });
-    list.filter(x => x.s.surf === 'ceiling').forEach(x => out.set(x.s, { src: 0, v: fit(x.a, As) }));
+    // the walls side by side in real units (wall height = 1); fit the lit strip
+    let acc = 0; const st = walls.map(x => { const s0 = acc; acc += x.a; return s0; });
+    const n = walls.length - 1, xs = st[0] + walls[0].vis[0] * walls[0].a, xe = st[n] + walls[n].vis[2] * walls[n].a;
+    const v0 = Math.min(...walls.map(x => x.vis[1])), v1 = Math.max(...walls.map(x => x.vis[3]));
+    const W = Math.max(1e-3, xe - xs), dv = Math.max(1e-3, v1 - v0), f = fit(W / dv, As);
+    walls.forEach((x, i) => out.set(x.s, { src: 0, v: [f[0] + (st[i] - xs) / W * f[2], f[1] - v0 * f[3] / dv, x.a / W * f[2], f[3] / dv] }));
+    ceils.forEach(x => out.set(x.s, { src: 0, v: vfit(x, As) }));
     return out;
   }
+  const mv = main ? vfit(main, As) : null;
   walls.forEach(x => {
     if(mode === 'mirror' && main && x !== main){
-      const f = fit(main.a, As), k = x.a / main.a * f[2];           // the main wall's real scale, mirrored at the shared corner
-      out.set(x.s, { src: 0, v: x.cx < main.cx ? [f[0] + k, f[1], -k, f[3]] : [f[0] + f[2], f[1], -k, f[3]] });
-    } else out.set(x.s, { src: 0, v: fit(x.a, As) });
+      const k = mv[2] * x.a / main.a;                                  // the main wall's real scale, mirrored at the shared corner
+      out.set(x.s, { src: 0, v: x.cx < main.cx ? [mv[0] + k, mv[1], -k, mv[3]] : [mv[0] + mv[2], mv[1], -k, mv[3]] });
+    } else out.set(x.s, { src: 0, v: vfit(x, As) });
   });
-  list.filter(x => x.s.surf === 'ceiling').forEach(x => out.set(x.s, mode === 'same' ? { src: 0, v: fit(x.a, As) } : { src: 1, v: fit(x.a, 1) }));
+  ceils.forEach(x => out.set(x.s, mode === 'same' ? { src: 0, v: vfit(x, As) } : { src: 1, v: vfit(x, 1) }));
   return out;
 }
 
@@ -1001,7 +1029,7 @@ const API = {
       gl.uniform2f(u('u_origin'), rx, 0);
       const sk = s => s.mask ? 2 : isSurf(s) && s.surf === 'ceiling' ? 0 : 1;      // ceilings first (walls cover the bent wall/ceiling joint), masks last
       const shapes = o.shapes.slice().sort((a, b) => sk(a) - sk(b));
-      const surfL = hasSurf ? o.shapes.filter(s => isSurf(s) && shown(s)).map(s => { const d = derive(s, rw, H); return { s, a: surfAspect(s, d), cx: (d.P[0] + d.P[2] + d.P[4] + d.P[6]) / 4 }; }) : [];
+      const surfL = hasSurf ? o.shapes.filter(s => isSurf(s) && shown(s)).map(s => { const d = derive(s, rw, H); return { s, a: surfAspect(s, d), cx: (d.P[0] + d.P[2] + d.P[4] + d.P[6]) / 4, vis: surfVis(d, rw, H) }; }) : [];
       const VW = surfL.length ? { cur: surfViews(surfL, SF.cur, rw / H), prev: SF.prev ? surfViews(surfL, SF.prev, rw / H) : null } : null;
       for(const s of shapes){
         if(sfxDone.has(s) || !shown(s)) continue;
@@ -1049,7 +1077,7 @@ const API = {
           gl.uniform4f(u('u_view'), sky ? v[0] : rg.x + v[0] * rg.w, v[1], sky ? v[2] : v[2] * rg.w, v[3]);
           gl.uniform4f(u('u_clip'), sky ? 0 : rg.x, 0, sky ? 1 : rg.x + rg.w, 1);
           gl.uniform1i(u('u_vsrc'), sky ? 1 : 0);
-          gl.uniform1f(u('u_aspect'), surfL.find(x => x.s === s).a);
+          const sl = surfL.find(x => x.s === s); gl.uniform1f(u('u_aspect'), sl.a); gl.uniform4f(u('u_vis'), sl.vis[0], sl.vis[1], sl.vis[2], sl.vis[3]);
           gl.uniform3fv(u('u_ccol'), s.surf === 'ceiling' ? [1, .6, .1] : s.surf === 'side' ? [1, .2, .8] : [.1, .7, 1]);
         }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
