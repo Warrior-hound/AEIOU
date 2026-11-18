@@ -559,6 +559,25 @@ if(TRY.has('stems') && A.STEMDROP && !IS_OUTPUT){
   };
   setInterval(() => { if(CH.fastDropT > 0 && performance.now() / 1000 - CH.fastDropT > 4){ CH.note('stems: did NOT confirm the drop at ' + CH.fastDropSrc); LOGWS.send({ type: 'plan_event', ev: 'stems', src: 'show', k: 'unconfirmed', why: CH.fastDropSrc }); CH.fastDropT = -1e9; } }, 500);
 }
+// BLACK-SCREEN WATCHDOG: once a second, 6 one-pixel rows of the FINISHED frame. If nothing is lit for 4 s while the music plays
+// (no manual blackout, not a stop in the song) the cause is logged (scene, master, quiet, mix) and, if the pattern itself is
+// dark (master is up), a new scene is cut in. Costs one tiny read-back per second.
+const BW = { t: 0, n: 0, buf: null };
+function blackWatch(){
+  const now = performance.now() / 1000; if(now - BW.t < 1) return; BW.t = now;
+  const gl = R.gl; if(!gl) return; const W = gl.drawingBufferWidth, Hh = gl.drawingBufferHeight;
+  if(!BW.buf || BW.buf.length !== W * 4) BW.buf = new Uint8Array(W * 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  let mx = 0;
+  for(let r = 1; r <= 6; r++){ gl.readPixels(0, Math.floor(Hh * r / 7), W, 1, gl.RGBA, gl.UNSIGNED_BYTE, BW.buf); for(let i = 0; i < BW.buf.length; i += 4) mx = Math.max(mx, BW.buf[i], BW.buf[i + 1], BW.buf[i + 2]); }
+  const F = audio.F || {}, music = !F.silent && !((F.quiet || 0) > .8);
+  BW.n = mx < 8 && music && !blackout ? BW.n + 1 : 0;
+  if(BW.n !== 4) return;
+  const what = D.describe(D.B || D.A), cause = master < .5 ? 'master dimmed (quiet ' + (F.quiet || 0).toFixed(1) + ' s, level ' + (F.level || 0).toFixed(2) + ')' : 'the pattern itself is black';
+  LOGWS.send({ type: 'plan_event', ev: 'black', what, cause, master: +master.toFixed(2), mix: +(D.mix || 0).toFixed(2), quiet: +(F.quiet || 0).toFixed(2), level: +(F.level || 0).toFixed(3), maxpx: mx, show: S.show });
+  CH.note('BLACK SCREEN 4 s: ' + what + ' - ' + cause);
+  if(master >= .5 && S.auto && S.show === 'party') D.cut(D.make('mid', undefined, FL.cur));
+}
 function triggerDrop(auto, src, mag){
   if(TRY.has('drops') && auto && !/^study:/.test(src || '')) return;          // try=drops: only the study detector fires drops
   if(TRY.has('stems') && auto && !/^stems:/.test(src || '') && A.STEMDROP && A.STEMDROP.connected){   // try=stems: the stems judge
@@ -1306,6 +1325,7 @@ function frame(){
   const frames = makeFrames(st);
   if(A.mapping && A.mapping.active()) A.mapping.render(R, frames, st);
   else { R.render(frames); if(A.AI) A.AI.draw(null, frames.map(f => f.rect)); }
+  if(!IS_OUTPUT) blackWatch();
   if(A.AI){
     if(IS_OUTPUT){ if(!!st.aiOn !== A.AI.enabled) A.AI.enable(!!st.aiOn); }
     else { A.AI.pushAudio(audio.F); A.AI.pushFrame(canvas); }
