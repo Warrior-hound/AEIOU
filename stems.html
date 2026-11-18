@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live stems</title>
+<style>
+:root{ --bg:#06060a; --line:#22222e; --text:#e8e8f0; --dim:#8a8aa0; }
+*{ box-sizing:border-box }
+body{ margin:0; background:var(--bg); color:var(--text); font:13px/1.4 ui-monospace, Consolas, monospace; }
+header{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--line); }
+header h1{ font-size:15px; margin:0; letter-spacing:.08em; }
+.st{ color:var(--dim); } .big{ font-size:16px; } b{ color:#fff; }
+#state{ font-size:18px; font-weight:700; padding:2px 10px; border-radius:6px; background:#1a1a26; }
+#wrap{ padding:10px 16px; }
+canvas{ width:100%; display:block; background:#09090f; border:1px solid var(--line); border-radius:8px; }
+#log{ height:220px; overflow:auto; white-space:pre-wrap; font-size:12px; color:#c8c8d8; margin-top:10px; }
+#log .drop{ color:#ff2a4f; font-weight:700 } #log .build{ color:#ffb020 } #log .sec{ color:#3fb6ff } #log .re{ color:#e6d04a }
+.note{ color:var(--dim); margin-top:8px; max-width:1100px; }
+</style></head>
+<body>
+<header>
+  <h1>LIVE STEMS</h1>
+  <span id="state">-</span>
+  <span class="big">section <b id="sec">-</b></span>
+  <span class="st" id="conn">connecting to the stem service (ws://127.0.0.1:8771)...</span>
+  <span style="flex:1"></span>
+  <span class="st">view lag <b id="lag">-</b> s · GPU <b id="cmp">-</b> ms per half second</span>
+</header>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div id="log"></div>
+  <div class="note">Stems separated live by Demucs on the GPU (drums, bass, vocals, other = melody / pads / fx); the drums are split again into kick, snare and hats. Each lane: the stem's own waveform over the last minute; brightness = how present it is relative to its own loudest in this song. Lines: <b style="color:#ff2a4f">red = DROP</b>, <b style="color:#ffb020">orange = build-up starts</b>, <b style="color:#e6d04a">yellow = re-entry</b>. Sections = which stems are playing. A DROP = the kick coming back after it was gone, sized by the tension that built while it was away (the roll, rising melody / vocals) and by how hard it returns (+ the bass), ranked against this song's other returns. The view runs ~1 s behind the music (the separation listens a second ahead).</div>
+</div>
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const LANES = [
+  { k: 'drums', name: 'drums', col: [255, 80, 100] }, { k: 'kick', name: '  kick', col: [255, 120, 120], part: true }, { k: 'snare', name: '  snare / claps', col: [255, 190, 120], part: true }, { k: 'hats', name: '  hats', col: [255, 230, 160], part: true },
+  { k: 'bass', name: 'bass', col: [255, 160, 40] }, { k: 'vocals', name: 'vocals', col: [120, 220, 255] }, { k: 'other', name: 'other (melody / pads / fx)', col: [180, 120, 255] }
+];
+const SEC = 60, RATE = 100, N = SEC * RATE;          // 10 ms columns, one minute
+LANES.forEach(l => { l.mn = new Float32Array(N); l.mx = new Float32Array(N); l.db = new Float32Array(N).fill(-120); l.peak = -120; l.p = 0; l.on = false; l.offT = 0; l.onT = 0; });
+let head = 0, marks = [], t0 = null, tNow = 0;
+const L = k => LANES.find(l => l.k === k);
+const logEl = $('log'), line = (s, c) => { const d = document.createElement('div'); d.textContent = s; if(c) d.className = c; logEl.prepend(d); while(logEl.childNodes.length > 300) logEl.lastChild.remove(); };
+const clock = () => { const s = tNow; return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+// ---------------------------------------------------------------- song state, from the stems
+const S = { sigs: [], cur: null, letters: 0, cand: null, candT: 0, rel: [], fullOffT: 0, lastDropT: -1e9, chroma: {} };
+function presence(l, dbs){ const m = dbs.reduce((a, b) => a + Math.pow(10, b / 10), 0) / dbs.length, d = 10 * Math.log10(m + 1e-12);
+  l.peak = Math.max(d, l.peak - .5 * .02);                    // its loudest in this song (forgets very slowly)
+  l.p = Math.max(0, Math.min(1, 1 + (d - l.peak) / 20));     // 1 = as loud as it gets, 0 = 20 dB below
+  const was = l.on; if(!l.on && l.p > .55) l.on = true; else if(l.on && l.p < .3) l.on = false;
+  if(l.on){ l.onT += .5; if(!was) l.offWas = l.offT; l.offT = 0; } else { l.offT += .5; l.onT = 0; }
+  return d; }
+function hop(msg){
+  const n = msg.stems.drums.mn.length;
+  for(let i = 0; i < n; i++){ const c = (head + i) % N;
+    for(const l of LANES){ const src = l.part ? null : msg.stems[l.k]; if(src){ l.mn[c] = src.mn[i]; l.mx[c] = src.mx[i]; l.db[c] = src.db[i]; } else { const d = msg.drumparts[l.k][i]; l.db[c] = d; const a = Math.sqrt(Math.pow(10, d / 10)) * 1.4; l.mn[c] = -a; l.mx[c] = a; } } }
+  head += n; tNow += n / RATE;
+  for(const l of LANES) presence(l, l.part ? msg.drumparts[l.k] : msg.stems[l.k].db);
+  const drums = L('drums'), bass = L('bass'), kick = L('kick'), other = L('other'), voc = L('vocals'), snare = L('snare');
+  // the GROOVE is the KICK (a snare / hat roll fills the drum stem during a build - the kick does not); bass is a bonus
+  const fullNow = kick.on;
+  const hatsL = L('hats');
+  for(const l of [other, snare, voc, hatsL]){ l.trend = (l.trend || 0) * .8 + (l.p - (l.lastP === undefined ? l.p : l.lastP)) * .2; l.lastP = l.p; }
+  // TENSION while the kick is gone: how long, plus how much the roll / melody / vocals built up meanwhile
+  if(!fullNow){ S.fullOffT += .5; S.tension = (S.tension || 0) + .5 * (1 + Math.max(0, snare.p - .3) + Math.max(0, hatsL.p - .3) + Math.max(0, voc.trend * 10) + Math.max(0, other.trend * 10)); }
+  const building = !fullNow && (other.trend > .01 || snare.trend > .01 || voc.trend > .01 || snare.on || hatsL.on);
+  // RELEASE: the kick back (+ the bass if it returns, + the build stopping), sized by the tension, ranked in this song
+  if(fullNow && S.fullOffT > 0){
+    const gone = S.fullOffT, stop = Math.max(0, (S.preSnare || 0) - snare.p) + Math.max(0, (S.preVoc || 0) - voc.p);
+    const size = Math.log(1 + (S.tension || gone)) * (kick.p + .7 * bass.p + .5 * stop);
+    S.rel.push(size);
+    const so = S.rel.slice().sort((a, b) => a - b), p75 = so[Math.floor(.75 * (so.length - 1))];
+    const isDrop = tNow - S.lastDropT > 15 && gone >= 2 && (S.rel.length === 1 ? true : size >= p75);
+    if(isDrop){ S.lastDropT = tNow; marks.push({ col: head, kind: 'drop' }); line(`${clock()} DROP - the kick is back after ${gone.toFixed(1)} s (tension ${(S.tension || 0).toFixed(1)}, bass ${bass.on ? 'back too' : 'not back'}, build ${stop > .1 ? 'cut off' : 'kept going'}; size ${size.toFixed(2)})`, 'drop'); flash('DROP!'); }
+    else if(gone >= 1){ marks.push({ col: head, kind: 're' }); line(`${clock()} re-entry - the kick is back after ${gone.toFixed(1)} s`, 're'); }
+    S.fullOffT = 0; S.tension = 0;
+  }
+  if(!fullNow){ S.preSnare = snare.p; S.preVoc = voc.p; }
+  const state = fullNow ? (tNow - S.lastDropT < 30 ? 'DROP SECTION' : 'GROOVE') : building ? 'BUILD' : 'BREAK';
+  if(state !== S.state){ if(state === 'BUILD') { marks.push({ col: head, kind: 'build' }); line(`${clock()} build-up (drums / bass gone, ${other.trend > .01 ? 'melody rising' : 'snare rolling'})`, 'build'); } S.state = state; }
+  $('state').textContent = state; $('state').style.color = { 'DROP SECTION': '#ff2a4f', GROOVE: '#3fd18a', BUILD: '#ffb020', BREAK: '#8a8aa0' }[state];
+  // sections: which stems / drum parts are playing; held 2 s -> a new section, matched against earlier ones
+  const sig = LANES.filter(l => l.on).map(l => l.k).join(' ');
+  if(!S.cur){ S.cur = { sig, label: 'A' }; S.sigs.push(S.cur); marks.push({ col: head, kind: 'sec', label: 'A' }); }
+  if(sig !== S.cur.sig){ if(S.cand === sig) S.candT += .5; else { S.cand = sig; S.candT = .5; } }
+  if(sig !== S.cur.sig && S.candT >= 2){
+    const prev = S.sigs.find(s => s.sig === sig), label = prev ? prev.label.replace(/'+$/, '') + "'" : String.fromCharCode(65 + (++S.letters % 26));
+    S.cur = { sig, label }; S.sigs.push(S.cur); marks.push({ col: head, kind: 'sec', label });
+    line(`${clock()} section ${label}${prev ? ' (returns)' : ''}: ${sig || 'nothing'}`, 'sec');
+  }
+  $('sec').textContent = S.cur.label;
+  marks = marks.filter(m => head - m.col < N);
+  $('lag').textContent = (msg.lag || 0).toFixed(2); $('cmp').textContent = Math.round((msg.compute || 0) * 1000);
+}
+function flash(t){ const s = $('state'); s.textContent = t; s.style.background = '#5a0a18'; setTimeout(() => s.style.background = '#1a1a26', 1500); }
+// ---------------------------------------------------------------- connection
+function connect(){
+  const ws = new WebSocket('ws://127.0.0.1:8771');
+  ws.onopen = () => { $('conn').textContent = 'stem service connected'; };
+  ws.onclose = () => { $('conn').textContent = 'stem service not running - start: reactor\\.venv-demucs\\Scripts\\python reactor\\stems.py'; setTimeout(connect, 2000); };
+  ws.onmessage = e => { const m = JSON.parse(e.data); if(m.hello) return; hop(m); };
+}
+connect();
+// ---------------------------------------------------------------- drawing
+const cv = $('cv');
+function draw(){
+  const dpr = devicePixelRatio, laneHs = LANES.map(l => l.part ? 34 : 70), top = 30, Hcss = top + laneHs.reduce((a, b) => a + b, 0) + 4;
+  cv.style.height = Hcss + 'px'; const W = cv.clientWidth * dpr, Hh = Hcss * dpr; if(cv.width !== W || cv.height !== Hh){ cv.width = W; cv.height = Hh; }
+  const g = cv.getContext('2d'), T0 = top * dpr, left = 200 * dpr, hw = W - left - 8, xOf = col => left + hw - (head - col) / N * hw;
+  g.fillStyle = '#09090f'; g.fillRect(0, 0, W, Hh);
+  const secs = marks.filter(m => m.kind === 'sec');
+  secs.forEach((m, i) => { const x0 = Math.max(left, xOf(m.col)), x1 = i + 1 < secs.length ? xOf(secs[i + 1].col) : left + hw, hue = (m.label.charCodeAt(0) * 47) % 360;
+    g.fillStyle = `hsla(${hue},70%,45%,.35)`; g.fillRect(x0, 4, Math.max(1, x1 - x0), T0 - 8); g.fillStyle = '#fff'; g.font = `${12 * dpr}px ui-monospace`; g.fillText(m.label, x0 + 4, T0 - 10); });
+  g.fillStyle = '#9a9ab0'; g.font = `${11 * dpr}px ui-monospace`; g.fillText('sections', 10, T0 - 10);
+  let y = T0;
+  LANES.forEach((l, k) => {
+    const lh = laneHs[k] * dpr, mid = y + lh / 2, [r, gg, b] = l.col;
+    g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(0, y + lh - 1, W, 1);
+    g.fillStyle = `rgb(${r},${gg},${b})`; g.font = `${(l.part ? 11 : 13) * dpr}px ui-monospace`; g.fillText(l.name, 10, mid + 4 * dpr);
+    g.fillStyle = l.on ? '#3fd18a' : '#444'; g.fillText(l.on ? 'IN' : 'out', left - 40 * dpr, mid + 4 * dpr);
+    let pk = 1e-4; for(let i = 0; i < N; i++) pk = Math.max(pk, l.mx[i], -l.mn[i]); const sc = lh * .46 / pk, stepX = hw / N;
+    for(let i = 0; i < Math.min(head, N); i += 2){ const col = head - 1 - i, c = ((col % N) + N) % N, x = left + hw - (i + 1) * stepX;
+      const p = Math.max(0, Math.min(1, 1 + (l.db[c] - l.peak) / 20));
+      g.fillStyle = `rgba(${r},${gg},${b},${.1 + .9 * p})`; g.fillRect(x, mid - l.mx[c] * sc, Math.max(1, stepX * 2), Math.max(1, (l.mx[c] - l.mn[c]) * sc)); }
+    y += lh;
+  });
+  marks.forEach(m => { if(m.kind === 'sec') return; const x = xOf(m.col); g.fillStyle = m.kind === 'drop' ? '#ff2a4f' : m.kind === 'build' ? '#ffb020' : '#e6d04a'; g.fillRect(x - 1, T0, m.kind === 'drop' ? 3 : 2, Hh - T0); });
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+})();
+</script>
+</body></html>
