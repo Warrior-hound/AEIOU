@@ -106,8 +106,8 @@ const PLAYED = (() => { let o = null; try { o = JSON.parse(localStorage.getItem(
 })();
 // pattern FAMILIES (name prefix): the director spreads picks across families so no batch clusters (e.g. 20 dancers in a row)
 const famOf = nm => { const m = /^(CR|T3|F3|PS|TG|LM|R|M|X|D|T|P|G_T|G_P|G_F|G)_/.exec(nm); return m ? m[1] : 'core'; };
-const FAMH = [];
-const famPen = nm => { const f = famOf(nm), n = FAMH.filter(x => x === f).length; return 1.2 * n + (f === 'CR' && FAMH.slice(-6).indexOf('CR') >= 0 ? 3 : 0); };
+const FAMH = [], CROWD_T = { t: (() => { try { return +localStorage.getItem('aeiou.crowdT') || -1e12; } catch(e){ return -1e12; } })() };   /* survives reloads */
+const famPen = nm => { const f = famOf(nm), n = FAMH.filter(x => x === f).length; return 1.2 * n + (f === 'CR' ? .8 + (Date.now() - CROWD_T.t < 480e3 ? 20 : 0) : 0); };   /* dancers: at most once every 8 minutes */
 // SPATIAL JOURNEYS (3D flights, tunnels, warp, flyovers - and any pattern in a 3D camera mode): pure journeys - nothing drawn
 // over them (no 2nd pattern, no outlines / slices / sorting), and they get more time (~20 s instead of ~10 s)
 const JOURNEY = new Set(['T3_WORMHOLE', 'T3_SHARDS', 'TUNNEL', 'LINETUNNEL', 'HYPERSPACE', 'VORTEX', 'TERRAIN', 'WARP', 'CUBEFIELD', 'STAIRCASE', 'CRYSTALCAVE', 'GALAXY', 'BLACKHOLE']);
@@ -219,12 +219,13 @@ const D = {
   },
 
   _push(c){
-    FAMH.push(famOf(G[c.L[0].g].name)); if(FAMH.length > 12) FAMH.shift();
+    FAMH.push(famOf(G[c.L[0].g].name)); if(FAMH.length > 15) FAMH.shift();
+    if(famOf(G[c.L[0].g].name) === 'CR'){ CROWD_T.t = Date.now(); try { localStorage.setItem('aeiou.crowdT', String(CROWD_T.t)); } catch(e){} }
     PLAYED.add(G[c.L[0].g].name, 1); if(c.L[1]) PLAYED.add(G[c.L[1].g].name, .7);
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b24' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b25' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
