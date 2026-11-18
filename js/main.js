@@ -241,9 +241,10 @@ const D = {
     setPalette(c.pal, false);
     toast(this.describe(c));
   },
-  cut(c){ this.q = null; this._push(c); this.A = c; this.B = null; this.mix = 0; },
+  cut(c){ if(preDrop() && !this.dropping) return; this.q = null; this._push(c); this.A = c; this.B = null; this.mix = 0; },
   // a fade starts on the bar's "1" and never interrupts a running one (the newest request waits for it to finish)
   fade(c, dur, trans, now){
+    if(preDrop() && !this.dropping) return;                       // try=classic: a drop is coming - hold the scene for it
     const b = audio.lastBeatInt, F = audio.F;
     if(!now && (b - this.lastNewBeat < 16 || this.B) && this.lastNewT) return;   /* every scene is seen for 4+ bars; drops cut, manual picks pass */
     const toDown = F && F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4;
@@ -266,6 +267,7 @@ const D = {
   },
   // small musical variation on phrase boundaries - same layers, new flavour
   vary(){
+    if(preDrop()) return;
     const c = this.B || this.A;
     if(!c) return;
     const r = Math.random();
@@ -416,7 +418,7 @@ function handleEvents(){
       if(ev === 'classic_dip'){ CH.dipOn = true; CH.dipT = performance.now() / 1000; }
       else {
         const depth = +((c.classic && c.classic.depth) || 0), k = clamp(depth / 24, .2, 1);
-        CH.dipOn = false; CH.backT = performance.now() / 1000; CH.backK = k;          // the beat picks up again: a re-punch sized by the dip
+        CH.dipOn = false; CH.preDropT = 0; CH.backT = performance.now() / 1000; CH.backK = k;          // the beat picks up again: a re-punch sized by the dip
         flash = Math.max(flash, (0.15 + 0.35 * k) * S.flashAmt); flashCol = currentPalette()[0].slice();
         const down = +((c.classic && c.classic.down) || 0);
         if(S.auto && audio.lastBeatInt - D.lastNewBeat >= 4){                          // the beat picks up = a new section: a new pattern ON the kick
@@ -432,7 +434,7 @@ function handleEvents(){
       LOGWS.send({ type: 'plan_event', ev: 'classic', src: 'show', k: ev.slice(8), depth: c.depth, down: c.down, why: c.why });
       if(ev === 'classic_drop') CH.dipOn = false;
       if(ev === 'classic_drop' && S.show === 'party') triggerDrop(true, 'classic: low end slams back after ' + (c.down || '?') + ' s down (' + (c.depth || '?') + ' dB), build: ' + (c.why || '?'), c.depth !== undefined ? clamp((c.depth - 8) / 24, 0, 1) : undefined);
-      else if(ev === 'classic_build') CH.note('classic: build in the low-end vacuum');
+      else if(ev === 'classic_build'){ CH.preDropT = performance.now() / 1000; CH.note('classic: build in the vacuum - holding the scene for the drop'); }
     } else if(ev === 'breakdown'){
       if(S.auto && audio.lastBeatInt >= D.hold) D.fade(D.make('calm', undefined, FL.cur === 'peak' ? chooseFlavor(false) : FL.cur), beatSec() * (FL.cur === 'psy' ? 16 : 8), 1);
       toast('BREAKDOWN');
@@ -646,7 +648,8 @@ function triggerDrop(auto, src, mag){
      performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
     const sc = showpieceScene(); if(sc){ c = sc; CH.note('showpiece: ' + G[c.L[0].g].name); } }
   if(Math.random() < .35 && !(G[c.L[0].g].monster || G[c.L[0].g].showpiece)) c.pal = 14;                  // white is rare: some drops only
-  if(S.auto || !auto){ D.cut(c); if(Math.random() < .7 && CH.hypeMag > .6) roomStart('drop', 16); }
+  if(classic || TRY.has('classic')) CH.preDropT = 0;                     // the drop has landed: the hold is over
+  if(S.auto || !auto){ D.dropping = true; D.cut(c); D.dropping = false; if(Math.random() < .7 && CH.hypeMag > .6) roomStart('drop', 16); }
   if(A.AI && S.show === 'party') A.AI.onBigDrop(S.aiEvery);
   if(c.fx.invertOnDrop || !auto) invertPulse = 1;
   toast('DROP! ' + D.describe(c));
@@ -826,6 +829,9 @@ function startJourney(){
   D.fade(c, beatSec() * 2, 0, true); D.mt = 2; D.mdir = [1, 0]; D.trans = 0;
   toast('JOURNEY MODE: 32 bars of spatial journeys'); CH.note('journey mode on');
 }
+// try=classic PRE-DROP HOLD: once the classical detector heard a build in a vacuum, the director holds its scene (no kick-out /
+// timed / layer changes) until the drop lands or the vacuum ends (max 30 s), so the drop gets the one big cut.
+function preDrop(){ return TRY.has('classic') && CH.preDropT > 0 && performance.now() / 1000 - CH.preDropT < 30; }
 // try=classic DROP DANCE: after a classical drop, for ~16 bars (fading over ~20 s, sized by the drop), the pattern hits EVERY beat:
 // a bounce + a zoom punch + a rotation snap alternating left / right on each kick, and a liquid wobble in between.
 function danceH(){ if(!TRY.has('classic') || !CH.danceT) return 0; const s = performance.now() / 1000 - CH.danceT; return s < 0 || s > 40 ? 0 : (CH.danceK || 1) * Math.exp(-s / 20); }
@@ -889,6 +895,10 @@ function buildState(dt){
   let strobe = 0;
   { const sinceDrop = performance.now() / 1000 - (CH.hypeT || -99);
     let hT = Math.max(Math.exp(-sinceDrop / 25) * (CH.hypeMag === undefined ? 1 : CH.hypeMag), .7 * F.build);
+    if(TRY.has('classic') && CH.danceT){                          // try=classic DROP HIT: the screen snaps to full, white, then a slower flash
+      const s = performance.now() / 1000 - CH.danceT;
+      if(s >= 0 && s < .5){ master = 1; if(s < .08) strobe = Math.max(strobe, .9); flash = Math.max(flash, (CH.danceK || 1) * Math.exp(-s / .3)); }
+    }
     if(TRY.has('classic')){                                       // try=classic: the energy follows the low end between drops
       const nowS = performance.now() / 1000;
       if(CH.dipOn && nowS - (CH.dipT || 0) < 20) hT *= .45;                                                   // downhill: ease off
