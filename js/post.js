@@ -102,6 +102,12 @@ void main(){
       vec2 gB = vec2(lt(SB(v_uv + dx)) - lt(SB(v_uv - dx)), lt(SB(v_uv + dy)) - lt(SB(v_uv - dy)));
       vec3 A2 = SA(v_uv + gB * sin(3.14159265 * u_mix) * .02);
       col = okMix(A2, B, u_mix); done = true;
+    } else if(u_trans == 8){               // PORTAL (tunnel exit): the next scene opens at the vanishing point and rushes out to fill the view
+      float r = length((g - .5) * vec2(u_aspect, 1.));
+      float R = u_mix * u_mix * (.5 * sqrt(u_aspect * u_aspect + 1.) + .12);
+      float k = 1. - smoothstep(R - .025, R + .025, r);
+      float rim = exp(-abs(r - R) * 35.) * sin(3.14159265 * u_mix);
+      col = mix(A, B, k) + (A + B) * rim * .9; done = true;
     } else if(u_trans == 2){
       float r = length((g - .5) * vec2(u_aspect, 1.));
       float e = u_mix * (.5 * sqrt(u_aspect * u_aspect + 1.) + .25) - .1;

@@ -225,7 +225,7 @@ const D = {
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b27' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b28' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
@@ -235,7 +235,8 @@ const D = {
     setPalette(c.pal, false);
     toast(this.describe(c));
   },
-  cut(c){ this.q = null; this._push(c); this.A = c; this.B = null; this.mix = 0; },
+  cut(c){ if(isJourney(this.A) && !this.B && c !== this.A && S.show === 'party'){ this.fade(c, beatSec() * .75, 8, true); return; }   // never chop a journey: a fast exit
+    this.q = null; this._push(c); this.A = c; this.B = null; this.mix = 0; },
   // a fade starts on the bar's "1" and never interrupts a running one (the newest request waits for it to finish)
   fade(c, dur, trans, now){
     const b = audio.lastBeatInt, F = audio.F;
@@ -250,8 +251,8 @@ const D = {
     this.trans = q.trans === undefined ? (Math.random() * 4) | 0 : q.trans;
     // ENTRANCES / EXITS: the new scene travels in while the old one leaves (slide / fly-through / spin / drop)
     this.mt = 0;
-    if(journeyOn() && q.c.L[0] && !q.evo){ const F = audio.F, b = audio.lastBeatInt; q.c.L[0].ride = { b0: b + (F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : 0) }; q.c.midDone = true; q.c.L[0].ma = null; this.mt = 2; this.mdir = [1, 0]; this.trans = 0; if(isJourney(this.A)){ this.dur = Math.min(this.dur, beatSec() * 1.5); this.A.exitBoost = true; } }
-    else if(!q.evo && isJourney(this.A)){ this.mt = 2; this.mdir = [1, 0]; this.trans = 0; this.dur = Math.min(this.dur, beatSec() * 1.5); this.A.exitBoost = true; }   // leaving a journey: a warp-speed exit
+    if(journeyOn() && q.c.L[0] && !q.evo){ const F = audio.F, b = audio.lastBeatInt; q.c.L[0].ride = { b0: b + (F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : 0) }; q.c.midDone = true; q.c.L[0].ma = null; this.mt = 2; this.mdir = [1, 0]; this.trans = 0; if(isJourney(this.A)){ this.trans = 8; this.dur = Math.min(this.dur, beatSec() * 1.5); this.A.exitBoost = true; } }
+    else if(!q.evo && isJourney(this.A)){ this.mt = 2; this.mdir = [1, 0]; this.trans = 8; this.dur = Math.min(this.dur, beatSec() * 1.5); this.A.exitBoost = true; }   // leaving a journey: a warp-speed exit
     else if(q.trans === undefined && Math.random() < .33){   /* an extra variation: about a third of transitions travel */
       const orient = q.c.L[0] && G[q.c.L[0].g].orient;
       this.mt = wpick([1, 2, 3, 4], k => [2, 2, orient ? 0 : 1.5, 1][k - 1]);
@@ -327,6 +328,7 @@ function currentPalette(){
 }
 
 // ------------------------------------------------------------------ show state
+let mtS = 0, mtRate = .6;   // JOURNEYS ride a smooth clock: the music's pace (bass level, energy, build, drops) gliding, never a per-kick lurch
 let mtLvl = .3, mt = 0, flash = 0, flashCol = [1, 1, 1], master = 1, blackout = false, seq = 0, calm = 0, invertPulse = 0;
 let midiMaster = 1, midiFb = 1, midiAmt2 = 1, midiGlitch = 1, midiEdge = -1, midiHue = 0;
 let lastState = null;
@@ -364,7 +366,7 @@ function handleEvents(){
           c.midDone = true;
           const L0 = c.L[0], g0 = G[L0.g];
           if(!(g0.strokes || g0.showpiece || g0.monster || g0.crowd)){
-            const flat = !g0.orient && L0.xf === 0, pool = flat ? ['push', 'pull', 'spin', 'tilt', 'swirl', 'twirl', 'drift', 'breathe', 'wobble', 'ripple', 'liquid', 'mirror', 'bulge', 'pinch']
+            const jr = isJourney(c), flat = !g0.orient && L0.xf === 0, pool = jr ? ['spin', 'tilt', 'drift', 'push', 'pull'] : flat ? ['push', 'pull', 'spin', 'tilt', 'swirl', 'twirl', 'drift', 'breathe', 'wobble', 'ripple', 'liquid', 'mirror', 'bulge', 'pinch']
               : ['push', 'pull', 'drift', 'breathe', 'wobble', 'ripple', 'liquid', 'tilt'];
             const calmV = F.energy < .45 && hype < .3, peakV = hype > .5 || F.energy > .8;
             const pool2 = calmV ? pool.filter(k => ['breathe', 'drift', 'pull', 'ripple', 'tilt'].indexOf(k) >= 0) : pool;
@@ -372,7 +374,7 @@ function handleEvents(){
             const seq = []; while(seq.length < Math.min(pool2.length, want)){ const k = pick(pool2); if(seq.indexOf(k) < 0) seq.push(k); }
             L0.ma = { seq, b0: D.lastNewBeat + 4, dir: Math.random() < .5 ? 1 : -1 };
             if(seq.indexOf('swirl') >= 0 || seq.indexOf('twirl') >= 0){ L0.xf = 5; L0.xn = 0; }
-            c.evo = { next: D.lastNewBeat + 8, n: 0 };                    // + 2 evolution stages (see EVOLVE below)
+            if(!jr) c.evo = { next: D.lastNewBeat + 8, n: 0 };            // + 2 evolution stages (see EVOLVE below) - never mid-journey
             CH.note('evolves: ' + seq.join(' > '));
           }
         } }
@@ -685,7 +687,7 @@ function midMotion(L, src){
     else if(k === 'bulge') L.bulge = .6 * u;
   });
   const da = audio.F.downAnchor !== undefined ? audio.F.downAnchor : 0;
-  if(bp > ma.b0) L.xzoom *= 1 - .025 * Math.exp(-(((bp - da) % 4 + 4) % 4) * 3);           // a small pulse on every bar's "1" (real bar grid)
+  if(bp > ma.b0 && !(isJourneyGen(G[src.g]) || src.xf >= 7)) L.xzoom *= 1 - .025 * Math.exp(-(((bp - da) % 4 + 4) % 4) * 3);           // a small pulse on every bar's "1" (real bar grid)
 }
 // JOURNEY RIDE (button / ; key): a roller-coaster flight through a spatial journey, 8 bars per lap, on the bar grid:
 // climb (2 bars, slow, tilting up) -> crest (1 bar, hangs) -> DROP (2 bars, speed surge, rushing forward, banking) ->
@@ -699,7 +701,7 @@ function rideShape(el){
            rush: drop * .28 - crest * .06 };
 }
 function rideTick(dt){
-  if(D.B && D.A && D.A.exitBoost && D.A.L[0]){ const L = D.A.L[0]; L.tOff = (L.tOff || 0) + dt * 6 * (audio.bpm || 120) / 120; }   // rockets out of the tunnel
+  if(D.B && D.A && D.A.exitBoost && D.A.L[0]){ const L = D.A.L[0]; L.tOff = (L.tOff || 0) + dt * 7 * Math.min(1, D.mix * 1.6) * (audio.bpm || 120) / 120; }   // rockets out of the tunnel (ramping up)
   const L0 = D.A && D.A.L[0]; if(!L0 || !L0.ride) return;
   const r = rideShape((audio.F.beatPos || audio.lastBeatInt) - L0.ride.b0);
   L0.tOff = (L0.tOff || 0) + dt * (r.speed - 1) * .8 * (audio.bpm || 120) / 120;    // the speed surges ride on top of the music clock
@@ -739,11 +741,12 @@ function travel(Ls, e){
 function layerPack(L, F, I){
   if(!L) return null;
   const r = n => clamp(srcVal(F, L.route[n]) * I, 0, 1.5);
-  const nt = performance.now() / 1000 - NIGHT0, gd = L.g * 1.7;
+  const nt = performance.now() / 1000 - NIGHT0, gd = L.g * 1.7, jn = isJourneyGen(G[L.g]) || L.xf >= 7;
   return {
+    smooth: jn,
     g: L.g, tex: L.tex, pool: L.pool, gene: L.seed, tOff: L.tOff || 0, seed: L.seed + nt / 3600 * .13, speed: L.speed * (1 - .4 * calm) * (1 + .18 * Math.sin(nt / 700 + gd)), xf: L.xf, xn: L.xn,
-    xrot: L.xrot0 + L.xrotSpd * mt * (1 + F.build) + .25 * Math.sin(nt / 1500 + gd), xzoom: L.xzoom * (1 - .25 * F.build) * (1 + .1 * Math.sin(nt / 1100 + gd)) * (1 - .07 * clamp(F.bass * I, 0, 1.2)),   /* B: the pattern breathes with the bass */
-    punch: clamp(F.kick * I * L.punch, 0, 1.3),
+    xrot: L.xrot0 + L.xrotSpd * mt * (1 + F.build) + .25 * Math.sin(nt / 1500 + gd), xzoom: L.xzoom * (1 - .25 * F.build) * (1 + .1 * Math.sin(nt / 1100 + gd)) * (jn ? 1 : 1 - .07 * clamp(F.bass * I, 0, 1.2)),   /* B: the pattern breathes with the bass (not journeys: they glide) */
+    punch: jn ? 0 : clamp(F.kick * I * L.punch, 0, 1.3),
     kick: r('kick'), bass: r('bass'), mid: r('mid'), high: r('high')
   };
 }
@@ -763,7 +766,10 @@ function buildState(dt){
   // YESTERDAY'S GROOVE: motion pumps with the bass on every hit (0.9 x bass, instant). Energy / build now read the music
   // correctly (they were stuck high before), so the same formula runs calmer; a mild tempo factor slows slow songs.
   const tempoK = clamp((audio.bpm || 120) / 128, .75, 1.1);
-  mt += dt * (0.45 + 0.9 * F.bass * I + 0.5 * F.energy + 1.4 * F.drop + 1.8 * F.build) * (1 - .45 * calm) * (1 + sk * (SD[0] - .5) * .7) * tempoK;
+  const rateT = (0.45 + 0.9 * F.bass * I + 0.5 * F.energy + 1.4 * F.drop + 1.8 * F.build) * (1 - .45 * calm) * (1 + sk * (SD[0] - .5) * .7) * tempoK;
+  mt += dt * rateT;
+  mtRate += (rateT - mtRate) * (1 - Math.exp(-dt / (rateT > mtRate ? .8 : 2)));   // speeds up within ~1 s, eases off over ~2 s
+  if(!isFinite(mtRate)) mtRate = .6; mtS += dt * mtRate; if(!isFinite(mtS)) mtS = 0;
   if(!isFinite(mtLvl)) mtLvl = .3; if(!isFinite(mt)) mt = 0;           // one bad input must never freeze every pattern black
   if(palMix < 1) palMix = Math.min(1, palMix + dt / 2.5);
   const cA = D.A, cB = D.B, m = cB ? D.mix * D.mix * (3 - 2 * D.mix) : 0;
@@ -787,7 +793,7 @@ function buildState(dt){
   const fx = ref.fx;
   const ang = fx.sortAng;
   const st = {
-    stamp: absNow(), t: performance.now() / 1000, mt, beat: F.beat, beatPos: F.beatPos, beatCount: F.beatCount,
+    stamp: absNow(), t: performance.now() / 1000, mt, mtS, beat: F.beat, beatPos: F.beatPos, beatCount: F.beatCount,
     kick: clamp(F.kick * I, 0, 1.5), snare: clamp(F.snare * I, 0, 1.5), hat: clamp(F.hat * I, 0, 1.5), level: clamp(F.level * I, 0, 1.5),
     energy: F.energy, drop: F.drop, build: F.build, calm, bpm: F.bpm,
     pal: smartPal(currentPalette(), SD, sk),

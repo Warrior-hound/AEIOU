@@ -166,7 +166,7 @@ class Renderer {
     this._v4(P, 'u_view', view);
     this._f(P, 'u_aspect', aspect);
     this._f(P, 'u_time', st.t);
-    this._f(P, 'u_mtime', st.mt * L.speed + L.seed * 100 + (L.tOff || 0));
+    this._f(P, 'u_mtime', (L.smooth && st.mtS !== undefined ? st.mtS : st.mt) * L.speed + L.seed * 100 + (L.tOff || 0));   // journeys: the smooth clock
     this._f(P, 'u_beat', st.beat);
     this._f(P, 'u_beatCount', st.beatCount);
     this._f(P, 'u_beatPos', st.beatCount + st.beat);
