@@ -155,7 +155,7 @@ const D = {
       const ok = i => R.genOk(i) && (S.show === 'gathering' || !G[i].text) && !G[i].world && (!G[i].dancer || (A.DANCERS && A.DANCERS.ready(G[i].dancer))) && (!G[i].glyph || (A.OM && A.OM.ready())) && (!G[i].crowd || (A.CROWD && A.CROWD.ready())) && !G[i].physics3d && (!G[i].tex || (A.TEX && A.TEX.count(S.show) > 0)) && (!G[i].strokes || (A.STROKES && A.STROKES.ready()));
       const GATHER = ['OM_FIRE', 'MANDALA', 'RINGS', 'SQUARES', 'RIDGES', 'HEX', 'SPECTRUM', 'WARP', 'YANTRA', 'METATRON', 'GRID', 'RINGMANDALA', 'TORUS', 'RIBBONS', 'FLOWER', 'RADAR'];
       const psyP = i => Math.max(.02, (G[i].flv || {})[flavor] === undefined ? .5 : G[i].flv[flavor]);
-      const gatherG = () => Math.random() < .45 && gi('AEIOU') >= 0 ? gi('AEIOU') : wpick(GATHER.map(gi).filter(i => i >= 0 && ok(i)), i => recent(i) + .2);
+      const gatherG = () => Math.random() < .45 && gi('AEIOU') >= 0 ? gi('AEIOU') : wpick(GATHER.map(gi).filter(i => i >= 0 && ok(i)), i => (recent(i) + .2) * Math.pow(1 + PLAYED.n(G[i].name), -1.6));   /* night memory: no same openers after a restart */
       const SM = A.SMART, cands = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3));
       const special = i => (G[i].monster || G[i].showpiece) ? -4 : G[i].strokes ? -2 : 0;
       const smartScore = i => special(i) + SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - 1.6 * Math.log1p(PLAYED.n(G[i].name)) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
@@ -163,7 +163,7 @@ const D = {
       if(forceGen !== undefined) g1 = forceGen;
       else if(S.show === 'gathering') g1 = gatherG();
       else if(S.smart){ const pk = SM.pick(cands, smartScore, .45, cands.length); g1 = pk.i; this.lastScore = SM.score(SM.GEN[G[g1].name] || []); }   /* every pattern can be chosen; fit only weights it */
-      else g1 = wpick(cands, i => G[i].prim * fit(G[i]) * recent(i) * psyP(i));
+      else g1 = wpick(cands, i => G[i].prim * fit(G[i]) * recent(i) * psyP(i) * Math.pow(1 + PLAYED.n(G[i].name), -1.6));
       const pSec = { calm: .15, mid: .3, hard: .45 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);
       let g2 = -1;
       const solo = G[g1].strokes || G[g1].showpiece || G[g1].monster || G[g1].crowd;    /* drawings & showpieces are never blended with a 2nd pattern */
@@ -212,7 +212,7 @@ const D = {
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b13' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b14' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
@@ -469,7 +469,7 @@ function triggerDrop(auto, src){
 // current pattern evolves with it (a layer joins = the pattern gains that part, leaves = it simplifies). The kick coming
 // back after 2+ bars away is the drop.
 const LY = { keys: ['bass', 'lowmid', 'mid', 'high', 'kick', 'snare', 'hat'], acc: {}, n: 0, ref: {}, on: {}, away: {}, held: {}, lastBar: -1, warm: 0,
-  sig: '', sec: null, cand: null, cn: 0, secBars: 0, nSec: 0, looks: [], maxD: 0, hist: [] };
+  sig: '', sec: null, cand: null, cn: 0, secBars: 0, nSec: 0, maxD: 0, hist: [] };
 function layersTick(dt){
   const F = audio.F;
   if(F.silent || (F.quiet || 0) > 2){ LY.warm = 0; LY.n = 0; for(const k of LY.keys) LY.acc[k] = 0; return; }
@@ -502,21 +502,15 @@ function layersTick(dt){
     if(LY.cn >= 2){ const prev = LY.sec; LY.sec = LY.cand; LY.cand = null; LY.cn = 0; LY.secBars = 0; LY.nSec++; onArrangement(prev, LY.sec, dist); }
   } else { LY.cand = null; LY.cn = 0; }
 }
-// a new section of the song (from the bars): a section that RETURNS gets its earlier look back; a new one gets a fresh scene
-// whose intensity follows how full the arrangement is
+// a new section of the song (from the bars) gets a fresh scene whose intensity follows how full the arrangement is
 function onArrangement(prev, sig, dist){
   const c = D.B || D.A, dens = [...sig].filter(x => x !== '.').length;
   LY.maxD = Math.max(LY.maxD, dens);
-  if(c){ const old = LY.looks.find(l => l.sig === prev); LY.looks = LY.looks.filter(l => l.sig !== prev); LY.looks.push({ sig: prev, c: structuredClone(c), t: performance.now() / 1000, used: old ? old.used : 0 }); if(LY.looks.length > 12) LY.looks.shift(); }
   CH.note('section (bars): ' + prev + ' -> ' + sig);
   if(A.mapping && A.mapping.onChange) A.mapping.onChange({ kind: 'section', mag: 3 });
   if(!S.auto || S.show !== 'party' || audio.lastBeatInt < D.hold) return;
-  if(audio.lastBeatInt - D.lastNewBeat < 16) return;                         // a scene that just started keeps its bars
-  // a section only gets its look back when it genuinely RETURNS (away 45 s+, like a chorus after a verse) - at most twice;
-  // quick back-and-forth flips of a layer get fresh scenes instead
-  const back = LY.looks.filter(l => dist(l.sig, sig) <= 1 && performance.now() / 1000 - l.t > 45 && (l.used || 0) < 2).pop();
-  if(back) back.used = (back.used || 0) + 1;
-  if(back){ const c2 = structuredClone(back.c); c2.amt2T = undefined; if(PALETTES[c2.pal].name === 'TECHNO WHITE'){ const fp = FLAVOR_PALS[c2.flavor || FL.cur] || [15]; c2.pal = fp[(Math.random() * fp.length) | 0]; }   /* white stays a drop thing */ D.fade(c2, beatSec() * 8, 4); toast('section returns: ' + sig + ' - its look comes back'); return; }
+  if(audio.lastBeatInt - D.lastNewBeat < 32) return;                         // a section change needs the scene to have run 8 bars (layer flips can't churn scenes)
+  // every section gets a FRESH scene (recalling earlier looks made techno tracks repeat the same patterns)
   const mood = dens >= LY.maxD ? 'hard' : dens <= Math.max(1, LY.maxD - 3) ? 'calm' : 'mid';
   D.fade(D.make(mood, undefined, (c || {}).flavor || FL.cur), beatSec() * 4);
   toast('new section: ' + sig + ' (' + mood + ')');
