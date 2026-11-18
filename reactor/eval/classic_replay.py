@@ -8,7 +8,10 @@ rows = [json.loads(l) for l in open(sys.argv[1], encoding='utf-8')]
 d = ClassicDrop(44100); t = 0.0; prev_wall = None
 for i, r in enumerate(rows):
     if 'raw' not in r: continue
-    if prev_wall is not None and r['t'] - prev_wall > 1.5: d.on_gap(r['t'] - prev_wall); print(f'{t:8.2f} s  (gap {r["t"] - prev_wall:.1f} s)')
+    if prev_wall is not None and r['t'] - prev_wall > 1.5:                 # the recorder pauses in silence: feed real (digital) silence
+        g = r['t'] - prev_wall; print(f'{t:8.2f} s  (gap {g:.1f} s)')
+        for _ in range(int(min(g, 30) * 100)): d.step(dict(sub=-120., kick=-120., mid=-120., high=-120., air=-120., centroid=0., flux=0.), t, []); t += .01
+        d.on_gap(g)
     prev_wall = r['t']; R = r['raw']
     for j in range(len(R['sub'])):
         ev = []

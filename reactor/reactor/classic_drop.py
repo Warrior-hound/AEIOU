@@ -113,6 +113,11 @@ class ClassicDrop:
         if st is None:
             return
         sound = lvl >= st["sound"]                    # real sound (mids / highs); silence never counts as a build
+        # ZERO: true digital silence (the player stopped / the gap between songs) for > 1 s ends any open vacuum. The quiet
+        # right before a drop is NOT zero (reverb tails, noise ~ -20 dB): it stays part of the drop.
+        self.zero_s = getattr(self, "zero_s", 0.0) + 0.01 if max(low, lvl) < -90 else 0.0
+        if self.zero_s > 1.0 and self.vac_t is not None:
+            self.vac_t = None; self.dip = None; self.back_t = None
         loud = [q for q, v in (("centroid", cen_s), ("air", air_s), ("roll", flux_s)) if sound and v > st[{"centroid": "cen", "air": "air", "roll": "flux"}[q]]]
         # a BREAKDOWN: the low end 6 dB+ under the groove level without a break for 8 s+ (it may not vanish - Mandala keeps
         # some low end in its breakdown) counts as a vacuum too; short dips inside a build don't
@@ -151,6 +156,6 @@ class ClassicDrop:
 
     def on_gap(self, gap_s):
         """the reactor heard real silence for gap_s seconds and then sound again (pause or next song). A short one can be the
-        silence right before a drop - keep everything; a long one (> 1.5 s, e.g. between songs) cancels an open dip (the music coming back is not a drop)."""
-        if gap_s > 1.5:
+        silence right before a drop - keep everything; a long one (> 5 s) cancels an open dip; true digital silence > 1 s (between songs) does too (see ZERO) (the music coming back is not a drop)."""
+        if gap_s > 5.0:                                   # (digital silence between songs is handled in step(): see ZERO)
             self.vac_t = None; self.dip = None; self.back_t = None
