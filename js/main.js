@@ -539,7 +539,7 @@ if(TRY.has('drops') && A.MUSICSTUDY && !IS_OUTPUT){
   A.MUSICSTUDY.init();
   A.MUSICSTUDY.onEvent = e => {
     if(e.k === 'release' || e.k === 'track' || e.k === 'section') LOGWS.send(Object.assign({ type: 'plan_event', ev: 'study', src: 'show' }, e));
-    if(e.k === 'release' && e.kind === 'DROP' && S.show === 'party') triggerDrop(true, 'study: drop (low end back after ' + e.gapBars + ' bars)');
+    if(e.k === 'release' && e.kind === 'DROP' && S.show === 'party') triggerDrop(true, 'study: drop (release ' + e.score + ', biggest: ' + (e.what || []).join(' ') + ')');
   };
 }
 function triggerDrop(auto, src){

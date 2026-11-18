@@ -57,23 +57,15 @@ const MS = {
     // silence / pauses
     const quiet = F.silent || (F.quiet || 0) > .4;
     if(quiet) this.quietT += dt; else if(this.quietT > 0){ const q = this.quietT; this.quietT = 0; if(q > 1.2) this.trackChange('a ' + q.toFixed(1) + ' s pause, then music'); }
-    // ---- THE DROP IS NOW: the RHYTHM slamming back - this frame's kick hit vs the kick of the last 4 bars, in this song's own
-    //      spread (a surge unusual for this song). DROP vs re-entry: how big the surge is among this song's surges and how many
-    //      bars the kick had been weak. (A bass drone can play right through a build - the drop is the beat coming back.)
-    { const T = this.T;
-      if(T.bars.length >= 8 && !quiet){
-        const kh = T.bars.map(b => b.on[0]), ks = sd(kh), km = mean(kh), prev = mean(T.bars.slice(-4).map(b => b.on[0]));
-        const z = (onFlux[0] - prev) / ks, barSec = 4 * 60 / (this.beat.bpm || 128);
-        if(z > 2 && this.t - (T.lastSurgeT || -1e9) > 2 * barSec){
-          T.lastSurgeT = this.t;
-          let weak = 0; for(let k = T.bars.length - 1; k >= 0 && T.bars[k].on[0] < km - .25 * ks; k--) weak++;
-          T.surges = T.surges || []; T.surges.push(z);
-          const so = T.surges.slice().sort((a, b) => a - b), p75 = so[Math.floor(.75 * (so.length - 1))];
-          const kind = weak >= 2 && (T.surges.length === 1 ? z > 2.5 : z >= p75) ? 'DROP' : 're-entry';
-          const Bt = this.beat, ph = Bt.next !== null && Bt.T ? 1 - (Bt.next - this.t) / Bt.T : 0;
-          this.emit('release', { kind, surge: +z.toFixed(1), weakBars: weak, gapBars: weak, bar: T.bars.length, onBeat: +ph.toFixed(2) });
-        }
-      } }
+    // ---- THE DROP: tension then release, measured on several kinds of energy at once, all relative to this song.
+    //      Each beat's ATTACK (its first ~0.12 s) is captured: loudness, low end, mids, brightness, kick, percussion.
+    //      Every dimension is z-scored against this song's own history (equal weight - no genre favourite);
+    //      contrast = this beat's energy vs the last 4 bars; novelty = how different the whole sound is from the last 4 bars.
+    //      A DROP = one of this song's very biggest releases, right after the energy sat below the song's usual level.
+    if(this.att && !this.att.done){
+      const at = this.att; at.n++; bandDb.forEach((v, k) => at.p[k] += Math.pow(10, v / 10)); onFlux.forEach((v, k) => at.o[k] = Math.max(at.o[k], v));
+      if(this.t - at.t0 >= Math.min(.12, .3 * (this.beat.T || .5))){ at.done = true; this.judgeAttack(at); }
+    }
     // ---- onset envelope at 100 Hz
     this.envAcc = Math.max(this.envAcc, flux + 2 * onFlux[0]); this.envT += dt;
     while(this.envT >= 1 / ENV_HZ){ this.envT -= 1 / ENV_HZ; this.env[this.envW % ENV_N] = this.envAcc; this.envW++; this.envAcc = 0; }
@@ -97,6 +89,7 @@ const MS = {
     const down = Bt.downVote.indexOf(Math.max(...Bt.downVote));
     const beatInBar = ((pos - down) % 4 + 4) % 4;
     const bv = { db: this.beatAcc.p.map(p => db(p / Math.max(this.beatAcc.n, 1e-3))), on: this.beatAcc.o.slice() };
+    this.att = { t0: this.t, p: BANDS.map(() => 0), o: ONS.map(() => 0), n: 0, beatInBar, done: false };
     this.beatAcc = null;
     return this.onBeat(bv, beatInBar, F);
   },
@@ -122,6 +115,41 @@ const MS = {
     const lastBeatT = this.t - bp / ENV_HZ;                                   // most recent beat time per the comb
     if(Bt.next !== null){ let pred = Bt.next - Bt.T; let e = (lastBeatT - pred) / Bt.T; e -= Math.round(e); Bt.next += e * Bt.T * .25; }
     Bt.conf = conf; Bt.bpm = 60 / Bt.T;
+  },
+  judgeAttack(at){
+    const T = this.T, db = x => 10 * Math.log10(x + 1e-12), P = at.p.map(x => x / Math.max(1, at.n));
+    const tot = P.reduce((a, b) => a + b, 0);
+    const v = [db(tot), db(P[0] + P[1]), db(P[2] + P[3]), db(P[4] + P[5]) - db(tot), at.o[0], at.o[1] + at.o[2]];   // loud, low, mids, brightness, kick, percussion
+    T.att = T.att || []; const H = T.att;
+    let res = null;
+    if(H.length >= 32){
+      const dims = v.length, mu = [], sg = [];
+      for(let d = 0; d < dims; d++){ const col = H.map(h => h.v[d]); mu.push(mean(col)); sg.push(sd(col)); }
+      const z = x => x.map((y, d) => (y - mu[d]) / sg[d]);
+      const zn = z(v), en = mean(zn);
+      const last = H.slice(-16), zl = last.map(h => z(h.v)), el = mean(zl.map(mean));
+      const ref = zn.map((_, d) => mean(zl.map(r => r[d])));
+      const contrast = en - el, novelty = Math.sqrt(mean(zn.map((y, d) => (y - ref[d]) ** 2)));
+      const score = contrast + novelty * Math.sign(contrast) + Math.max(0, -el);   // + tension bonus: the last 4 bars sat below this song's usual energy
+      T.scores = T.scores || []; const so = T.scores.slice().sort((a, b) => a - b);
+      const q = p => so.length ? so[Math.floor(p * (so.length - 1))] : Infinity;
+      const barSec = 4 * 60 / (this.beat.bpm || 128), sinceDrop = this.t - (T.lastDropT || -1e9);
+      let kind = null;
+      if(contrast > 0 && sinceDrop > 8 * barSec){
+        if(so.length >= 64 && score >= q(.99) && score >= Math.max(...so.slice(-128)) * .85) kind = 'DROP';   // one of this song's very biggest releases
+        else if(so.length < 64 && score > 2.5) kind = 'DROP';                    // early in a song: a clearly huge release
+        else if(so.length >= 32 && score >= q(.95)) kind = 'lift';
+      }
+      T.scores.push(score);
+      if(kind){
+        if(kind === 'DROP') T.lastDropT = this.t;
+        res = { kind, score: +score.toFixed(2), contrast: +contrast.toFixed(2), novelty: +novelty.toFixed(2), beforeBars: +el.toFixed(2), onBar1: at.beatInBar === 0, beat: at.beatInBar + 1, bar: T.bars.length,
+          what: ['loud', 'low', 'mids', 'bright', 'kick', 'perc'].map((nm, d) => [nm, zn[d] - ref[d]]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0] + ' +' + x[1].toFixed(1)) };
+        this.emit('release', res);
+      }
+    }
+    H.push({ v }); if(H.length > 4096) H.shift();
+    return res;
   },
   onBeat(bv, beatInBar, F){
     const T = this.T;
