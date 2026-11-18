@@ -57,40 +57,50 @@ function hop(msg){
   head += n; tNow += n / RATE;
   for(const l of LANES) presence(l, l.part ? msg.drumparts[l.k] : msg.stems[l.k].db);
   const drums = L('drums'), bass = L('bass'), kick = L('kick'), other = L('other'), voc = L('vocals'), snare = L('snare');
-  // ---------------- per beat (~0.5 s), everything relative to THIS song's own groove (tested offline on a recorded song:
-  //                  builds, gaps and both drops on the exact beat, no false drops)
-  const pw10 = d => Math.pow(10, d / 10);
-  const kpk = Math.max(...msg.drumparts.kick), rl = 10 * Math.log10(msg.drumparts.snare.reduce((a, d) => a + pw10(d), 0) / msg.drumparts.snare.length + msg.drumparts.hats.reduce((a, d) => a + pw10(d), 0) / msg.drumparts.hats.length + 1e-12);
-  const H = S.hist || (S.hist = []); H.push({ k: kpk, r: rl }); if(H.length > 4000) H.shift();
+  // ---------------- per beat (~0.5 s), CAUSAL, everything relative to THIS song (= factory/stems_detect4.py, tested offline:
+  //   every drop of the Animals-like song and Mandala on the beat, no false ones). What real drops look like in the waveforms:
+  //   GROOVE = the kick at this song's FULL level 4+ beats in a row. AWAY = time since the groove ran (a fill is short).
+  //   TENSION = something louder than it ever is in the groove (roll / synths-riser / vocals, each vs its own groove level).
+  //   CUT = kick and roll fall near this song's silence. DROP = after a long away stretch with tension and a cut, the FULL kick
+  //   is back on 2 beats in a row (marked on the first).
+  const pw10 = d => Math.pow(10, d / 10), mdb = a => 10 * Math.log10(a.reduce((p, d) => p + pw10(d), 0) / a.length + 1e-12);
+  const kpk = Math.max(...msg.drumparts.kick), rl = 10 * Math.log10(pw10(mdb(msg.drumparts.snare)) + pw10(mdb(msg.drumparts.hats)) + 1e-12);
+  const oth = mdb(msg.stems.other.db), vo = mdb(msg.stems.vocals.db);
+  const H = S.hist || (S.hist = []); H.push({ k: kpk, r: rl, o: oth, v: vo }); if(H.length > 4000) H.shift();
   const twoGroups = xs => { const so = xs.slice().sort((a, b) => a - b); let lo = so[Math.floor(.2 * so.length)], hi = so[Math.floor(.8 * so.length)];
     for(let it = 0; it < 30; it++){ const c = (lo + hi) / 2, a = xs.filter(x => x < c), b = xs.filter(x => x >= c); if(!a.length || !b.length) break; lo = a.reduce((p, q) => p + q, 0) / a.length; hi = b.reduce((p, q) => p + q, 0) / b.length; } return [(lo + hi) / 2, lo, hi]; };
   const pct = (xs, q) => { const so = xs.slice().sort((a, b) => a - b); return so[Math.min(so.length - 1, Math.floor(q * so.length))]; };
-  let fullNow = false, building = false;
+  const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
+  let inGroove = false, building = false;
   if(H.length >= 40){                                                         // 20 s of this song first
-    const ks = H.map(h => h.k), [c1] = twoGroups(ks), present = ks.filter(k => k > c1), [kc, kweak] = present.length > 8 ? twoGroups(present) : [c1, c1];
-    const strong = kpk > kc, steady = strong && H.length > 1 && H[H.length - 2].k > kc;
-    H[H.length - 1].steady = steady;
-    const grooveRolls = H.filter(h => h.steady).map(h => h.r), grooveHi = grooveRolls.length > 8 ? pct(grooveRolls, .9) : pct(H.map(h => h.r), .7);
-    const silentK = pct(ks, .1), silentR = pct(H.map(h => h.r), .1);
-    fullNow = steady;
-    const loudRoll = rl > grooveHi && !steady;
-    S.above = loudRoll ? (S.above || 0) + 1 : 0;
-    if(S.above === 8 && !S.inBuild){ S.inBuild = true; marks.push({ col: head, kind: 'build' }); line(`${clock()} BUILD - the roll is louder than this song's groove (${rl.toFixed(0)} vs ${grooveHi.toFixed(0)} dB) for 4 s, no steady kick`, 'build'); }
-    if(S.inBuild && S.above) S.buildEnd = tNow;
-    building = S.inBuild && S.above > 0;
-    const collapse = kpk < (kweak + silentK) / 2 && rl < (grooveHi + silentR) / 2;
-    if(S.inBuild && collapse && tNow - S.buildEnd <= 1.5 && !(S.gapT >= S.buildEnd)){ S.gapT = tNow; line(`${clock()} gap - everything drops out`, 'build'); }
-    if(S.inBuild && strong && !loudRoll && rl <= grooveHi && tNow - S.buildEnd <= 4 && tNow - S.lastDropT > 20 && (S.gapT >= S.buildEnd - .5 || steady)){
-      S.lastDropT = tNow; S.inBuild = false; marks.push({ col: head, kind: 'drop' });
-      line(`${clock()} DROP - the kick slams back (${kpk.toFixed(0)} dB) after the build${S.gapT >= S.buildEnd - .5 ? ' and the gap' : ''}`, 'drop'); flash('DROP!');
-    }
-    if(S.inBuild && tNow - S.buildEnd > 4){ S.inBuild = false; }
-    if(steady && !S.wasSteady && rl <= grooveHi && tNow - S.lastDropT > 1) line(`${clock()} beat in - steady kick (no build before)`, 're');
-    S.wasSteady = steady;
-    $('bld').textContent = building ? 'BUILDING (roll ' + rl.toFixed(0) + ' vs groove ' + grooveHi.toFixed(0) + ' dB)' : '-';
+    const ks = H.map(h => h.k), [c1] = twoGroups(ks), [kc0, kweak] = twoGroups(ks.filter(k => k > c1));
+    const top = ks.filter(k => k > kc0), tm = mean(top), kfull = tm - 2 * Math.sqrt(mean(top.map(k => (k - tm) ** 2)));
+    const full = kpk > kfull;
+    S.run = full ? (S.run || 0) + 1 : 0;
+    const groove = H.filter((h, j) => j >= 3 && [0, 1, 2, 3].every(q => H[j - q].k > kfull));
+    if(groove.length >= 8){
+      const hi = { r: pct(groove.map(h => h.r), .9), o: pct(groove.map(h => h.o), .9), v: pct(groove.map(h => h.v), .9) };
+      const medR = pct(groove.map(h => h.r), .5), silK = pct(ks, .05), silR = pct(H.map(h => h.r), .05);
+      if(S.run >= 4){ inGroove = true; S.known = true; S.away = 0; S.tension = 0; S.cut = -1e9; S.saidBuild = S.saidCut = false; }
+      else if(S.known){
+        S.away = (S.away || 0) + 1;
+        const now = { r: rl, o: oth, v: vo }, NAME = { r: 'roll', o: 'synths / riser', v: 'vocals' }, loud = Object.keys(hi).filter(q => now[q] > hi[q]);
+        if(loud.length) S.tension = (S.tension || 0) + 1;
+        building = S.away >= 8 && S.tension >= 2;
+        if(building && !S.saidBuild){ S.saidBuild = true; marks.push({ col: head, kind: 'build' }); line(`${clock()} BUILD - ${loud.length ? loud.map(q => NAME[q]).join(' + ') + ' louder than this song\'s groove ever is' : 'tension building'}, no groove for ${(S.away / 2).toFixed(0)} s`, 'build'); }
+        if(kpk < (kweak + silK) / 2 && rl < (medR + silR) / 2){ S.cut = tNow; if(S.saidBuild && !S.saidCut){ S.saidCut = true; line(`${clock()} drums cut (last moment before the drop)`, 'build'); } }
+        if(S.run === 2 && S.away >= 10 && S.tension >= 2 && S.cut >= tNow - 8 && tNow - S.lastDropT > 20){
+          S.lastDropT = tNow; marks.push({ col: head - n, kind: 'drop' });
+          line(`${clock()} DROP - the full kick is back after ${(S.away / 2).toFixed(0)} s without the groove (${(S.tension / 2).toFixed(0)} s of tension, drums cut ${(tNow - S.cut).toFixed(1)} s before)`, 'drop'); flash('DROP!');
+        }
+      }
+      if(inGroove && !S.wasGroove && tNow - S.lastDropT > 3) line(`${clock()} groove back (no build before - not a drop)`, 're');
+      S.wasGroove = inGroove;
+      $('bld').textContent = !S.known ? 'waiting for the groove (after a pause we don\'t know where we are)' : building ? 'BUILDING - no groove for ' + (S.away / 2).toFixed(0) + ' s' : '-';
+    } else $('bld').textContent = 'learning this song\'s groove';
   } else $('bld').textContent = 'learning this song (' + Math.round(H.length / 2) + ' / 20 s)';
-  const state = fullNow ? (tNow - S.lastDropT < 30 ? 'DROP SECTION' : 'GROOVE') : building ? 'BUILD' : 'BREAK';
-  if(state !== S.state){ if(state === 'BUILD') { marks.push({ col: head, kind: 'build' }); line(`${clock()} build-up: ${(S.buildWhy || []).join(', ')}`, 'build'); } S.state = state; }
+  const state = inGroove ? (tNow - S.lastDropT < 30 ? 'DROP SECTION' : 'GROOVE') : building ? 'BUILD' : 'BREAK';
+  S.state = state;
   $('state').textContent = state; $('state').style.color = { 'DROP SECTION': '#ff2a4f', GROOVE: '#3fd18a', BUILD: '#ffb020', BREAK: '#8a8aa0' }[state];
   // sections: which stems / drum parts are playing; held 2 s -> a new section, matched against earlier ones
   const sig = LANES.filter(l => l.on).map(l => l.k).join(' ');
@@ -112,7 +122,7 @@ function connect(){
   const ws = new WebSocket('ws://127.0.0.1:8771');
   ws.onopen = () => { $('conn').textContent = 'stem service connected'; };
   ws.onclose = () => { $('conn').textContent = 'stem service not running - start: reactor\\.venv-demucs\\Scripts\\python reactor\\stems.py'; setTimeout(connect, 2000); };
-  ws.onmessage = e => { const m = JSON.parse(e.data); if(m.hello) return; if(m.idle){ $('conn').textContent = 'no music playing - waiting (6 s of music needed after it starts)'; return; } $('conn').textContent = 'stem service connected'; hop(m); };
+  ws.onmessage = e => { const m = JSON.parse(e.data); if(m.hello) return; if(m.idle){ S.known = false; S.run = 0; S.away = 0; S.tension = 0; S.cut = -1e9; S.saidBuild = S.saidCut = false; $('conn').textContent = 'no music playing - waiting (6 s of music needed after it starts)'; return; } $('conn').textContent = 'stem service connected'; hop(m); };
 }
 connect();
 // ---------------------------------------------------------------- drawing
