@@ -291,17 +291,21 @@ function handleEvents(){
         const left = SHOW.countAt - b;
         if(left <= 0) startParty('countdown'); else if(left <= 4) toast('PARTY IN ' + left);
       }
-      // TIMELY CHANGE: no scene stays longer than 16 bars / 40 s - the next one starts on a bar's "1" (drops / sections change it sooner)
+      // TIMELY CHANGE: ~20 s per scene on a 4-bar boundary, longer when the moment is good (max 40 s); drops / sections change it sooner
       { const toDown = F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4;
         if(!D.lastNewT){ D.lastNewT = performance.now() / 1000; D.lastNewBeat = b; }   /* the first scene after a load gets its full time */
         if(S.auto && S.show === 'party' && b >= D.hold && toDown === 0 && !D.B && !D.q &&
-           (b - D.lastNewBeat >= 64 || performance.now() / 1000 - D.lastNewT > 40)){
+           ((b - D.lastNewBeat) % 16 === 0 || performance.now() / 1000 - D.lastNewT > 40)){
+          // ~20 s per scene, changing on a 4-bar boundary from its start; a good moment holds on (a build waits for its drop,
+          // a drop scene keeps playing while the hype is high) - never longer than 40 s
+          const held = performance.now() / 1000 - D.lastNewT, good = F.build > .35 || hype > .6;
+          if(held < 19 || (good && held < 40)) { /* keep it */ } else {
           const dens = LY.sig ? [...LY.sig].filter(x => x !== '.').length : 5, mx = Math.max(LY.maxD || 0, dens);
           const mood = F.breakdown ? 'calm' : dens >= mx && F.energy > .5 ? 'hard' : dens <= mx - 3 ? 'calm' : 'mid';
           const sc = mood !== 'calm' && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .12 ? showpieceScene() : null;
           D.fade(sc || D.make(mood, undefined, (D.A || {}).flavor || FL.cur), beatSec() * 8);
           CH.note((sc ? 'showpiece ' + G[sc.L[0].g].name + ' / ' : '') + 'timely change after ' + Math.round((b - D.lastNewBeat) / 4) + ' bars (' + mood + ')');
-        } }
+        } } }
       // FALLBACK only: no musical change for 4+ phrases -> gentle evolution (never a full combo jump)
       if(S.auto && b >= D.hold && b % S.phrase === 0 && b - CH.lastAny >= S.phrase * 4 && b - CH.lastVaryFallback >= S.phrase){
         CH.lastVaryFallback = b; D.vary(); CH.note('evolve (no change for ' + Math.round((b - CH.lastAny) / 4) + ' bars)');
