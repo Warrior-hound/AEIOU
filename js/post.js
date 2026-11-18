@@ -105,7 +105,7 @@ void main(){
       col = okMix(A2, B, u_mix); done = true;
     } else if(u_trans == 8){               // PORTAL (tunnel exit): the next scene opens at the vanishing point and rushes out to fill the view
       float r = length((g - .5) * vec2(u_aspect, 1.));
-      float R = u_mix * u_mix * (.5 * sqrt(u_aspect * u_aspect + 1.) + .12);
+      float R = u_mix * u_mix * u_mix * (.5 * sqrt(u_aspect * u_aspect + 1.) + .12);   // opens late: the speed-up comes first
       float k = 1. - smoothstep(R - .025, R + .025, r);
       float rim = exp(-abs(r - R) * 35.) * sin(3.14159265 * u_mix);
       col = mix(A, B, k) + (A + B) * rim * .9; done = true;

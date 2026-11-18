@@ -143,7 +143,7 @@ const D = {
       seed: Math.random(), speed: mood === 'calm' ? rnd(.6, .85) : mood === 'hard' ? rnd(.9, 1.15) : rnd(.8, 1.0),
       xf, xn, xrot0: (xf === 1 || xf >= 4) ? rnd(0, 6.28) : (gen.orient ? 0 : rnd(-.3, .3)), xrotSpd: xf === 1 || xf === 5 ? rnd(-.12, .12) : (gen.orient && xf !== 4 && xf !== 6 ? 0 : rnd(-.03, .03)),
       xzoom: xf === 4 ? rnd(.8, 1.3) : rnd(.85, 1.15), punch: primary ? rnd(.6, 1.2) : rnd(.3, .8),
-      route: {
+      route: gen.monster ? { kick: 'kick', bass: 'bass', mid: 'mid', high: 'hat' } : {                // masks: every part on its own true instrument
         kick: wpick(['kick', 'bass', 'snare'], k => ({ kick: 6, bass: 2, snare: 1.5 })[k]),
         bass: wpick(['bass', 'lowmid', 'level'], k => ({ bass: 5, lowmid: 2, level: 1.5 })[k]),
         mid: wpick(['mid', 'snare', 'lowmid', 'hat', 'acid'], k => ({ mid: 4, snare: 2, lowmid: 1, hat: 1, acid: flavor === 'psy' ? 5 : .3 })[k]),
@@ -233,7 +233,7 @@ const D = {
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', en: +(audio.F.energy || 0).toFixed(2), bd: +(audio.F.build || 0).toFixed(2), hy: +hype.toFixed(2), v: 'b33' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', en: +(audio.F.energy || 0).toFixed(2), bd: +(audio.F.build || 0).toFixed(2), hy: +hype.toFixed(2), v: 'b34' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
@@ -260,7 +260,7 @@ const D = {
     // ENTRANCES / EXITS: the new scene travels in while the old one leaves (slide / fly-through / spin / drop)
     this.mt = 0;
     if(journeyOn() && q.c.L[0] && !q.evo){ const F = audio.F, b = audio.lastBeatInt; q.c.L[0].ride = { b0: b + (F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : 0) }; q.c.midDone = true; q.c.L[0].ma = null; this.mt = 2; this.mdir = [1, 0]; this.trans = 0; if(isJourney(this.A)){ this.trans = 8; this.dur = Math.min(this.dur, beatSec() * 1.5); this.A.exitBoost = true; } }
-    else if(!q.evo && isJourney(this.A)){ this.mt = 2; this.mdir = [1, 0]; this.trans = 8; this.dur = Math.min(this.dur, beatSec() * 1.5); this.A.exitBoost = true; }   // leaving a journey: a warp-speed exit
+    else if(!q.evo && isJourney(this.A)){ this.mt = 2; this.mdir = [1, 0]; this.trans = 8; this.dur = Math.min(this.dur, beatSec() * 4); this.A.exitBoost = true; }   // leaving a journey: a warp-speed exit
     else if(q.trans === undefined && Math.random() < .33){   /* an extra variation: about a third of transitions travel */
       const orient = q.c.L[0] && G[q.c.L[0].g].orient;
       this.mt = wpick([1, 2, 3, 4], k => [2, 2, orient ? 0 : 1.5, 1][k - 1]);
@@ -710,7 +710,7 @@ function rideShape(el){
            rush: drop * .28 - crest * .06 };
 }
 function rideTick(dt){
-  if(D.B && D.A && D.A.exitBoost && D.A.L[0]){ const L = D.A.L[0]; L.tOff = (L.tOff || 0) + dt * 7 * Math.min(1, D.mix * 1.6) * (audio.bpm || 120) / 120; }   // rockets out of the tunnel (ramping up)
+  if(D.B && D.A && D.A.exitBoost && D.A.L[0]){ const L = D.A.L[0]; L.tOff = (L.tOff || 0) + dt * 10 * D.mix * D.mix * (audio.bpm || 120) / 120; }   // accelerates smoothly out of the tunnel
   const L0 = D.A && D.A.L[0]; if(!L0 || !L0.ride) return;
   const r = rideShape((audio.F.beatPos || audio.lastBeatInt) - L0.ride.b0);
   L0.tOff = (L0.tOff || 0) + dt * (r.speed - 1) * .8 * (audio.bpm || 120) / 120;    // the speed surges ride on top of the music clock

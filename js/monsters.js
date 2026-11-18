@@ -81,24 +81,26 @@ const MM = {
     if(!m){ ST.end(R); return; }
     const pl = L.pal || st.pal, P = t => [0, 1, 2].map(c => Math.max(0, pl[0][c] + pl[1][c] * Math.cos(6.2831853 * (pl[2][c] * t + pl[3][c]))));
     const t = st.t || 0, beat = st.beat || 0, bc = st.beatCount || 0;
-    const kick = L.kick !== undefined ? L.kick : (st.kick || 0), bass = L.bass !== undefined ? L.bass : (st.bass || 0), mid = L.mid !== undefined ? L.mid : (st.mid || 0);
+    const kick = st.kick || 0, bass = L.bass !== undefined ? L.bass : (st.bass || 0), mid = L.mid !== undefined ? L.mid : (st.mid || 0);
     const snare = st.snare || 0, hat = st.hat || 0, drop = st.drop || 0, build = st.build || 0, calm = st.calm || 0;
-    const bp = Math.exp(-beat * 3), kp = kick * Math.exp(-beat * 2.2);
+    // ON THE BEAT, always: every beat of the grid pulses the face (the real kick makes it bigger; a breakdown softens it)
+    const bp = Math.exp(-beat * 3), kp = Math.exp(-beat * 2.2) * (.5 + .5 * clamp(kick * 1.3, 0, 1)) * (1 - .5 * (st.calm || 0));
     const roar = sm(.62, .95, drop), shat = sm(.95, .55, drop) * sm(.04, .35, drop);
-    const jaw = .07 * kp + .025 * bass + .36 * roar;
+    const jaw = .12 * clamp(bass, 0, 1.2) + .02 * kp + .36 * roar;                 // the MOUTH follows the bass line (the kick pulses the whole face)
     const blink = (((bc % 8) + 8) % 8 >= 7 ? Math.sin(Math.PI * clamp(beat * 1.7, 0, 1)) : 0) * (1 - roar);
     const look = [(Math.sin(t * .31) + .5 * Math.sin(t * .77 + 1.3)) * .022, Math.sin(t * .23 + 1) * .011];
     const ghost = sm(.2, .34, build) * (1 - roar), prog = clamp((build - .32) / .58, 0, 1);
     const k = target.h / 1080 * (opt && opt.pxk || 1);
-    const S = (m.scale || .42) * (1 + .022 * kp + .05 * roar), cy = m.cy === undefined ? .02 : m.cy;
+    const S = (m.scale || .42) * (1 + .045 * kp + .05 * roar), cy = m.cy === undefined ? .02 : m.cy;
     const tilt = .02 * Math.sin(t * .21) + .012 * roar * Math.sin(t * 47);
     const gc = Math.cos(tilt) * S, gs = Math.sin(tilt) * S;
     const lift = c => { const mx = Math.max(c[0], c[1], c[2]); return mx < .72 ? c.map(v => v * .72 / Math.max(mx, .08) + (mx < .08 ? .4 : 0)) : c; };   // dark palette hues -> still visible neon
     const cols = [lift(P(0)), lift(P(.5)), lift(P(m.accent === undefined ? .78 : m.accent))];
     const white = (c, f) => c.map(v => v + (1.15 - v) * f);
     const calmA = 1 - .4 * calm, breathe = 1 - calm * (.45 + .45 * Math.sin(t * 1.1));
-    const thick = 1 + .35 * kp + .25 * roar, glowK = (1 + .5 * kp + .9 * roar) * (1 - .25 * calm);
+    const thick = 1 + .5 * kp + .25 * roar, glowK = (1 + .85 * kp + .9 * roar) * (1 - .25 * calm);
 
+    const DS = Math.floor(hash((L.seed || 0) * 7.13 + 2.1) * 6);   // this appearance's drop style: 0 shatter, 1 split, 2 implode, 3 melt, 4 vortex, 5 glitch
     m.parts.forEach((p, pi) => {
       if(!p.n) return;
       const tr = TIER[p.tier];
@@ -126,10 +128,25 @@ const MM = {
         case 'aura': break;
       }
       const sh = shat * .025;
-      if(shat > .001){                                   // the mask breaks into its parts: each flies outward, spinning
+      if(shat > .001){                                   // the DROP: the mask comes apart (a different way each appearance) and rebuilds
         const h1 = hash(pi * 3.7 + 1), h2 = hash(pi * 5.3 + 2), cx0 = p.cen[0] + (p.mirror ? .25 : 0), cy0 = p.cen[1] + (h2 - .5) * .6;
-        const l = Math.hypot(cx0, cy0) || 1, f = shat * (.7 + 1.6 * h1);
-        px += cx0 / l * f; py += cy0 / l * f * .8; th += (h2 - .5) * 2.4 * shat;
+        if(DS === 1){                                    // SPLIT: torn down the middle, the halves slide apart and slam back
+          if(p.mirror) px += shat * (1.1 + .4 * h1); else py += (cy0 >= 0 ? 1 : -1) * shat * (.5 + .3 * h1);
+          th += (p.mirror ? .25 : (h2 - .5) * .8) * shat;
+        } else if(DS === 2){                             // IMPLODE: sucked into the centre, spinning, then bursts back out
+          px -= px * shat * .9; py -= py * shat * .9; th += (h1 - .5) * 5 * shat; sx *= 1 - .55 * shat; sy *= 1 - .55 * shat;
+        } else if(DS === 3){                             // MELT: the parts drip and stretch downward, then flow back up
+          py -= shat * (.35 + 1.1 * h1); sy *= 1 + .9 * shat; th += (h2 - .5) * .5 * shat;
+        } else if(DS === 4){                             // VORTEX: the parts swirl round the centre like a whirlpool
+          const an = shat * (1.6 + 2.2 * h1), ca = Math.cos(an), sa = Math.sin(an), rx = px * ca - py * sa, ry = px * sa + py * ca;
+          const out = 1 + .35 * shat; px = rx * out; py = ry * out; th += an;
+        } else if(DS === 5){                             // GLITCH: horizontal bands jump sideways in steps, then snap back into line
+          const band = Math.floor((p.cen[1] + 1) * 6), j = (hash(band * 1.7 + Math.floor(shat * 6) * .31) - .5) * 2;
+          px += j * shat * .6; sx *= 1 + .25 * shat * Math.abs(j);
+        } else {                                         // SHATTER: each part flies outward, spinning
+          const l = Math.hypot(cx0, cy0) || 1, f = shat * (.7 + 1.6 * h1);
+          px += cx0 / l * f; py += cy0 / l * f * .8; th += (h2 - .5) * 2.4 * shat;
+        }
       }
       const sides = p.mirror ? [1, -1] : [1];
       const drawSet = (alphaMul, extraScale, rev, head, tierOverride) => {
