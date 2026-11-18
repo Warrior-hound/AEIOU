@@ -53,6 +53,8 @@ uniform float u_xrot;
 uniform float u_xzoom;
 uniform float u_punch;
 uniform vec2  u_xoff;       // layer travel offset (entrances / exits: slide, drop)
+uniform vec4  u_warp;       // evolution warps 0..1: x wobble, y ripples (pulse on the beat), z liquid, w mirror fold
+uniform float u_bulge;      // evolution: breathing fisheye swell 0..1
 out vec4 fragColor;
 
 #define PI  3.14159265359
@@ -86,6 +88,11 @@ float g_fog = 1.;            // 3D camera modes: depth fog / outside-the-object 
 vec2 xformN(vec2 p, float NK){
   g_fog = 1.;
   p -= u_xoff;
+  if(u_warp.x > 0.) p += u_warp.x * .045 * vec2(sin(p.y * 7. + u_mtime * 2.1), sin(p.x * 6. - u_mtime * 1.7));          // wobble
+  if(u_warp.y > 0.){ float rr = length(p); p *= 1. + u_warp.y * .05 * sin(rr * 24. - u_beatPos * 6.2832) * exp(-rr * 1.5); }   // ripples
+  if(u_warp.z > 0.) p += u_warp.z * .14 * (vec2(noise(p * 2.5 + u_mtime * .3), noise(p * 2.5 + 5.2 - u_mtime * .25)) - .5);   // liquid
+  if(u_warp.w > 0.) p = mix(p, vec2(abs(p.x), p.y), u_warp.w);                                                          // mirror fold
+  if(u_bulge != 0.){ float rr = length(p); p *= 1. - u_bulge * .35 * exp(-rr * rr * 4.) * (.8 + .2 * sin(u_mtime * 1.3)); }   // bulge
   p *= u_xzoom * (1. - .16 * u_punch);
   p = rot(u_xrot) * p;
   if(u_xf == 1){            // kaleidoscope N-fold
