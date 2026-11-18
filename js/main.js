@@ -940,6 +940,7 @@ function buildState(dt){
     },
     ca: 0.003 + 0.016 * F.kick * I * (.3 + .7 * hype) + 0.02 * F.drop + 0.015 * F.build,
     bloom: (0.6 + 0.5 * F.bass * I + 0.5 * F.drop + 0.4 * F.build) * (1 - .2 * calm),
+    tryMotion: TRY.has('motion') ? 1 : 0,                                  // A/B: extra pattern motion (P_CHAKRAS, SHARDS, T3_SHARDS)
     flash: Math.min(flash, 0.9), flashCol, strobe, master: (master < 0.002 ? 0 : master) * midiMaster,
     exposure: (1.0 + (0.15 + 0.2 * hype) * F.kick * I + 0.08 * hype * F.snare * I + 0.3 * F.build - 0.15 * calm) * S.bright, vib: S.vib, proj: S.proj === false ? 0 : 1,   // K thumps the whole picture, S adds an accent; projector mode (' key)
     // average-luminance cap (GPU side): mostly dark outside drops / peaks

@@ -663,8 +663,8 @@ vec3 gen(vec2 p){
   float cx = (ci - 3.) * SP;
   float dir = mod(ci, 2.) * 2. - 1.;                                       // neighbours turn opposite ways
   float bstep = floor(u_beatPos) + smoothstep(0., .3, fract(u_beatPos));    // a snap forward on every beat
-  float bob = SP * .12 * sin(u_mtime * .6 + ci * .9) * (.5 + .5 * u_energy); // the balls float in a slow wave
-  vec2 q = rot(dir * (u_mtime * .25 + bstep * TAU / 12.)) * (p - vec2(cx, bob));   // each ball's symbol + petals rotate
+  float bob = u_tryMotion * SP * .12 * sin(u_mtime * .6 + ci * .9) * (.5 + .5 * u_energy); // try=motion: the balls float in a slow wave
+  vec2 q = rot(u_tryMotion * dir * (u_mtime * .25 + bstep * TAU / 12.)) * (p - vec2(cx, bob));   // try=motion: each ball's symbol + petals rotate
   float r = length(q), a = atan(q.y, q.x);
   float e = fftAt(.02 + ci * .09);
   float rise = (u_build > .01 ? fract(u_beatPos / 16.) * 7.5 : -1.) ;

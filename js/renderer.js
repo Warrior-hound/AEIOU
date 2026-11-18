@@ -170,6 +170,7 @@ class Renderer {
     this._f(P, 'u_beat', st.beat);
     this._f(P, 'u_beatCount', st.beatCount);
     this._f(P, 'u_beatPos', st.beatCount + st.beat);
+    this._f(P, 'u_tryMotion', st.tryMotion || 0);
     this._f(P, 'u_kick', L.kick); this._f(P, 'u_bass', L.bass); this._f(P, 'u_mid', L.mid); this._f(P, 'u_high', L.high);
     this._f(P, 'u_snare', st.snare); this._f(P, 'u_hat', st.hat);
     { const vo = st.voice; this._f(P, 'u_voice', vo ? vo.p : 0); this._f(P, 'u_vowel', vo ? vo.v : -1); this._v4(P, 'u_vowelMix', vo ? vo.mix : [.2, .2, .2, .2]); this._f(P, 'u_vowelU', vo ? vo.u : .2); }

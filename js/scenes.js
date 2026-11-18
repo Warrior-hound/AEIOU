@@ -25,6 +25,7 @@ uniform float u_snare;
 uniform float u_hat;
 uniform float u_level;
 uniform float u_energy;
+uniform float u_tryMotion;  // A/B ?try=motion: 1 = the extra pattern motion, 0 = exactly as before
 uniform float u_drop;
 uniform float u_build;
 uniform float u_calm;       // 1 in breakdowns
@@ -1018,14 +1019,14 @@ vec3 gen(vec2 p){
 { name: 'SHARDS', style: 'graphic', energy: .65, cost: 2, prim: 1.0, sec: .6, xf: [8, 2, 1, 1, 1, 0, 0], fb: .3, zoom: 1.0, src: `
 vec3 gen(vec2 p){
   float bstep = floor(u_beatPos) + smoothstep(0., .3, fract(u_beatPos));
-  vec2 pr = rot(u_mtime * .08 + bstep * TAU / 32.) * p / (1. + .08 * u_kick * bpulse(3.));   // turns, snaps each beat, punches on the kick
+  vec2 pr = rot(u_tryMotion * (u_mtime * .08 + bstep * TAU / 32.)) * p / (1. + u_tryMotion * .08 * u_kick * bpulse(3.));   // try=motion: turns, snaps each beat, punches on the kick
   vec2 x = pr * (3.5 + u_bass * .5) + vec2(0., u_mtime * .1);
   vec2 n = floor(x), f = fract(x);
   float md = 8., md2 = 8.; vec2 mg = vec2(0.);
   for(int j = -1; j <= 1; j++) for(int i = -1; i <= 1; i++){
     vec2 g = vec2(float(i), float(j));
     vec2 o = hash22(n + g);
-    o = .5 + .4 * sin(u_mtime * (.3 + .6 * u_energy) + TAU * o);          // the cells drift faster when the music is fuller
+    o = .5 + .4 * sin(u_mtime * (.3 + u_tryMotion * .6 * u_energy) + TAU * o);   // try=motion: the cells drift faster when the music is fuller
     float d = length(g + o - f);
     if(d < md){ md2 = md; md = d; mg = g; } else if(d < md2) md2 = d;
   }
