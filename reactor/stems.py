@@ -59,9 +59,26 @@ def chroma(x):
     X = np.abs(np.fft.rfft(x * np.hanning(len(x)))) ** 2; f = np.fft.rfftfreq(len(x), 1 / SR)
     m = (f > 55) & (f < 5000); pc = (np.round(69 + 12 * np.log2(f[m] / 440)) % 12).astype(int)
     c = np.bincount(pc, weights=X[m], minlength=12); s = c.sum() or 1; return (c / s).round(4).tolist()
-def measure(stems):        # stems: (S, 2, n) slice
+RAWB = (("sub", 25, 90), ("kick", 40, 150), ("lowmid", 150, 400), ("mid", 400, 2000), ("high", 2000, 6000), ("air", 6000, 16000))
+def raw_features(mix, n_out):
+    """CLASSICAL readings of the RAW mix (what the live detector can hear instantly): per 10 ms, band energies (dB), spectral
+    centroid (Hz) and spectral flux, from a 1024-point Hann FFT per 10 ms step. mix: mono numpy that ENDS where the slice ends
+    and starts 1024 samples before it (context for the first frame)."""
+    step, N = int(SR * MSEC), 1024; f = np.fft.rfftfreq(N, 1 / SR); win = np.hanning(N)
+    masks = {b: (f >= lo) & (f < hi) for b, lo, hi in RAWB}; out = {b: [] for b, _, _ in RAWB}; out["centroid"] = []; out["flux"] = []
+    prev = None
+    for j in range(n_out):
+        e = len(mix) - (n_out - 1 - j) * step; seg = mix[max(0, e - N): e]
+        if len(seg) < N: seg = np.pad(seg, (N - len(seg), 0))
+        mag = np.abs(np.fft.rfft(seg * win)); pw_ = mag ** 2
+        for b in masks: out[b].append(round(float(10 * np.log10(pw_[masks[b]].mean() + 1e-12)), 1))
+        out["centroid"].append(round(float((f * pw_).sum() / (pw_.sum() + 1e-12)), 0))
+        out["flux"].append(round(float(np.maximum(mag - prev, 0).sum()) if prev is not None else 0.0, 3)); prev = mag
+    return out
+def measure(stems, mix=None):        # stems: (S, 2, n) slice; mix: raw mono incl. 1024 samples of context before the slice
     n = stems.shape[-1]; step = int(SR * MSEC); k = n // step
     out = {"t": time.time(), "dt": MSEC, "stems": {}, "drumparts": {}, "chroma": {}}
+    if mix is not None: out["raw"] = raw_features(mix, k)
     for i, name in enumerate(SOURCES):
         m = stems[i].mean(0)[: k * step].reshape(k, step)
         out["stems"][name] = {"mn": m.min(1).round(4).tolist(), "mx": m.max(1).round(4).tolist(), "db": (10 * np.log10((m ** 2).mean(1) + 1e-12)).round(1).tolist()}
@@ -92,7 +109,8 @@ def worker():
         with torch.no_grad():
             y = apply_model(model, x[None], device=dev, split=False, progress=False)[0]     # (S, 2, n)
         n = y.shape[-1]; a, b = n - int(SR * (LOOK + HOP)), n - int(SR * LOOK)
-        msg = measure(y[..., a:b].float().cpu().numpy())
+        mix = x.mean(0)[max(0, a - 1024): b].float().cpu().numpy()                     # the RAW mix of the same slice (+ FFT context)
+        msg = measure(y[..., a:b].float().cpu().numpy(), mix)
         msg["lag"] = round(LOOK + (time.perf_counter() - t0), 3); msg["compute"] = round(time.perf_counter() - t0, 3)
         data = json.dumps(msg)
         if msg["stems"]["drums"]["db"] and max(max(v["db"]) for v in msg["stems"].values()) > -80: recf.write(data + chr(10)); recf.flush()   # only while music plays
