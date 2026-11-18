@@ -167,7 +167,11 @@ const D = {
       const GATHER = ['MANDALA', 'RINGS', 'SQUARES', 'RIDGES', 'HEX', 'SPECTRUM', 'WARP', 'YANTRA', 'METATRON', 'GRID', 'RINGMANDALA', 'TORUS', 'RIBBONS', 'FLOWER', 'RADAR'];
       const psyP = i => Math.max(.02, (G[i].flv || {})[flavor] === undefined ? .5 : G[i].flv[flavor]);
       const gatherG = () => Math.random() < .45 && gi('AEIOU') >= 0 ? gi('AEIOU') : wpick(GATHER.map(gi).filter(i => i >= 0 && ok(i)), i => (recent(i) + .2) * Math.pow(1 + PLAYED.n(G[i].name), -1.6));   /* night memory: no same openers after a restart */
-      const SM = A.SMART, jOn = journeyOn(), cands = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3) && (!jOn || isJourneyGen(G[i])));
+      const SM = A.SMART, jOn = journeyOn(), cands0 = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3) && (!jOn || isJourneyGen(G[i])));
+      // try=classic: a DROP picks only from patterns that are rated hard AND fill the screen (smart matching still chooses among them)
+      const cover = i => (A.COVER && A.COVER[G[i].name] !== undefined ? A.COVER[G[i].name] : .3);
+      const strong = this.forDrop ? cands0.filter(i => G[i].energy >= .65 && cover(i) >= .12 && !G[i].showpiece && !G[i].monster && !G[i].strokes) : [];
+      const cands = strong.length >= 8 ? strong : cands0;
       const special = i => (G[i].monster || G[i].showpiece) ? -4 : G[i].strokes ? -2 : 0;
       const smartScore = i => special(i) + SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - 1.6 * Math.log1p(PLAYED.n(G[i].name)) - famPen(G[i].name) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
       let g1;
@@ -611,10 +615,12 @@ function triggerDrop(auto, src, mag){
   flash = Math.max(flash, (0.3 + 0.6 * S.flashAmt) * CH.hypeMag);
   flashCol = [1, 1, 1];
   if(!auto) audio.drop = 1;
+  D.forDrop = TRY.has('classic');                          // try=classic: every drop (director's or classical) picks hard, screen-filling
   let c = D.make('hard', undefined, chooseFlavor(true));
   if(TRY.has('drops') || TRY.has('stems') || classic) for(let k = 0; k < 6 && G[c.L[0].g].energy < .55; k++) c = D.make('hard', undefined, c.flavor);   // the drop scene: never a calm pattern
+  D.forDrop = false;
   // SHOWPIECE MOMENT: some drops (about 1 in 3, at most every 4 min) bring a giant neon face mask or a dragon, alone on stage
-  if(auto && S.show === 'party' && !journeyOn() && CH.hypeMag > .8 && !classic &&   /* a classical drop = a beat-locked pattern, never a showpiece */
+  if(auto && S.show === 'party' && !journeyOn() && CH.hypeMag > .8 && !TRY.has('classic') &&   /* try=classic: drops land on beat-locked patterns, never a showpiece */
      performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
     const sc = showpieceScene(); if(sc){ c = sc; CH.note('showpiece: ' + G[c.L[0].g].name); } }
   if(Math.random() < .35 && !(G[c.L[0].g].monster || G[c.L[0].g].showpiece)) c.pal = 14;                  // white is rare: some drops only
