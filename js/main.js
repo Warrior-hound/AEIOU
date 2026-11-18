@@ -152,7 +152,7 @@ const D = {
       const fit = g => Math.exp(-Math.pow((g.energy - E) / .35, 2));
       const recent = i => this.genHist.lastIndexOf(i) >= 0 ? (this.genHist.length - this.genHist.lastIndexOf(i) < 3 ? .1 : .5) : 1;
       const brand = i => G[i].name === 'AEIOU' && this.sinceAEIOU > 2 ? 4 : 1;
-      const ok = i => R.genOk(i) && (S.show === 'gathering' || !G[i].text) && !G[i].world && (!G[i].dancer || (A.DANCERS && A.DANCERS.ready(G[i].dancer))) && (!G[i].glyph || (A.OM && A.OM.ready())) && !G[i].physics3d && (!G[i].tex || (A.TEX && A.TEX.count(S.show) > 0)) && (!G[i].strokes || (A.STROKES && A.STROKES.ready()));
+      const ok = i => R.genOk(i) && (S.show === 'gathering' || !G[i].text) && !G[i].world && (!G[i].dancer || (A.DANCERS && A.DANCERS.ready(G[i].dancer))) && (!G[i].glyph || (A.OM && A.OM.ready())) && (!G[i].crowd || (A.CROWD && A.CROWD.ready())) && !G[i].physics3d && (!G[i].tex || (A.TEX && A.TEX.count(S.show) > 0)) && (!G[i].strokes || (A.STROKES && A.STROKES.ready()));
       const GATHER = ['OM_FIRE', 'MANDALA', 'RINGS', 'SQUARES', 'RIDGES', 'HEX', 'SPECTRUM', 'WARP', 'YANTRA', 'METATRON', 'GRID', 'RINGMANDALA', 'TORUS', 'RIBBONS', 'FLOWER', 'RADAR'];
       const psyP = i => Math.max(.02, (G[i].flv || {})[flavor] === undefined ? .5 : G[i].flv[flavor]);
       const gatherG = () => Math.random() < .45 && gi('AEIOU') >= 0 ? gi('AEIOU') : wpick(GATHER.map(gi).filter(i => i >= 0 && ok(i)), i => recent(i) + .2);
@@ -166,7 +166,7 @@ const D = {
       else g1 = wpick(cands, i => G[i].prim * fit(G[i]) * recent(i) * psyP(i));
       const pSec = { calm: .15, mid: .3, hard: .45 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);
       let g2 = -1;
-      const solo = G[g1].strokes || G[g1].showpiece || G[g1].monster;    /* drawings & showpieces are never blended with a 2nd pattern */
+      const solo = G[g1].strokes || G[g1].showpiece || G[g1].monster || G[g1].crowd;    /* drawings & showpieces are never blended with a 2nd pattern */
       if(!solo && Math.random() < (S.show === 'gathering' ? .3 : pSec)){
         const c = [...Array(NG).keys()].filter(i => i !== g1 && ok(i) && (!G[i].text || S.show === 'gathering') && (S.show !== 'gathering' || G[i].style !== 'psy') && G[i].sec > 0 && !(G[i].cost >= 2 && G[g1].cost >= 2) && !(G[i].cost >= 3));
         if(c.length) g2 = S.smart && S.show !== 'gathering' ? A.SMART.pick(c, i => A.SMART.score(A.SMART.GEN[G[i].name] || []) + .5 * Math.log(G[i].sec + .05) + .5 * Math.log(recent(i)) + .3 * Math.log(psyP(i) + .05) - .6 * Math.log1p(PLAYED.n(G[i].name)), .3, c.length).i   /* every overlay can be chosen; shown ones step back */ : wpick(c, i => G[i].sec * (.3 + fit(G[i])) * recent(i) * psyP(i));
@@ -507,12 +507,15 @@ function layersTick(dt){
 function onArrangement(prev, sig, dist){
   const c = D.B || D.A, dens = [...sig].filter(x => x !== '.').length;
   LY.maxD = Math.max(LY.maxD, dens);
-  if(c){ LY.looks = LY.looks.filter(l => l.sig !== prev); LY.looks.push({ sig: prev, c: structuredClone(c) }); if(LY.looks.length > 12) LY.looks.shift(); }
+  if(c){ const old = LY.looks.find(l => l.sig === prev); LY.looks = LY.looks.filter(l => l.sig !== prev); LY.looks.push({ sig: prev, c: structuredClone(c), t: performance.now() / 1000, used: old ? old.used : 0 }); if(LY.looks.length > 12) LY.looks.shift(); }
   CH.note('section (bars): ' + prev + ' -> ' + sig);
   if(A.mapping && A.mapping.onChange) A.mapping.onChange({ kind: 'section', mag: 3 });
   if(!S.auto || S.show !== 'party' || audio.lastBeatInt < D.hold) return;
   if(audio.lastBeatInt - D.lastNewBeat < 16) return;                         // a scene that just started keeps its bars
-  const back = LY.looks.filter(l => dist(l.sig, sig) <= 1).pop();
+  // a section only gets its look back when it genuinely RETURNS (away 45 s+, like a chorus after a verse) - at most twice;
+  // quick back-and-forth flips of a layer get fresh scenes instead
+  const back = LY.looks.filter(l => dist(l.sig, sig) <= 1 && performance.now() / 1000 - l.t > 45 && (l.used || 0) < 2).pop();
+  if(back) back.used = (back.used || 0) + 1;
   if(back){ const c2 = structuredClone(back.c); c2.amt2T = undefined; if(PALETTES[c2.pal].name === 'TECHNO WHITE'){ const fp = FLAVOR_PALS[c2.flavor || FL.cur] || [15]; c2.pal = fp[(Math.random() * fp.length) | 0]; }   /* white stays a drop thing */ D.fade(c2, beatSec() * 8, 4); toast('section returns: ' + sig + ' - its look comes back'); return; }
   const mood = dens >= LY.maxD ? 'hard' : dens <= Math.max(1, LY.maxD - 3) ? 'calm' : 'mid';
   D.fade(D.make(mood, undefined, (c || {}).flavor || FL.cur), beatSec() * 4);
@@ -528,7 +531,7 @@ function layersChanged(ins, outs){
   const L0 = c.L[0], did = [], amt = () => (c.amt2T !== undefined ? c.amt2T : c.amt2);
   for(const [k, away] of ins){
     if(k === 'bass'){                                     // bass joins: a second pattern joins the picture (or the existing one rises)
-      if(G[L0.g].strokes || G[L0.g].showpiece || G[L0.g].monster){ /* solo pieces stay solo */ }
+      if(G[L0.g].strokes || G[L0.g].showpiece || G[L0.g].monster || G[L0.g].crowd){ /* solo pieces stay solo */ }
       else if(!c.L[1]){
         const ok = i => R.genOk(i) && !G[i].text && G[i].sec > 0 && G[i].cost < 2 && i !== L0.g;
         const cand = [...Array(NG).keys()].filter(ok);
