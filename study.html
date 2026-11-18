@@ -94,11 +94,18 @@ $('bFile').onclick = () => $('fIn').click();
 $('fIn').onchange = () => { const f = $('fIn').files[0]; if(f) audio.useFile(f).then(l => { $('src').textContent = l; }); };
 $('bLog').onclick = () => { const b = new Blob([MS.log.map(x => JSON.stringify(x)).join('\n')], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'music-study-' + Date.now() + '.jsonl'; a.click(); };
 window.addEventListener('keydown', e => { if(e.code === 'Space'){ e.preventDefault(); MS.tap('drop'); } });
-let last = performance.now(), chgT = 0;
-function loop(now){
-  const dt = Math.min(.1, (now - last) / 1000); last = now;
+let last = performance.now(), chgT = 0, latest = null;
+// the ANALYSIS ticks from a worker timer (~60 Hz), which Chrome does not pause in a background tab;
+// only the drawing below uses the animation timer (that one stops while the tab is hidden, which is fine)
+function tick(){
+  const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now;
   audio.update(dt);
-  const st = MS.frame(audio.F, dt, audio);
+  const st = MS.frame(audio.F, dt, audio); if(st) latest = st;
+}
+try { const wk = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 16)'], { type: 'text/javascript' }))); wk.onmessage = tick; }
+catch(e){ setInterval(tick, 16); }
+function loop(now){
+  const st = latest; latest = null;
   if(st){
     $('sec').textContent = st.section;
     $('where').textContent = `track ${st.track} · ${clock()} in · bar ${st.bar} · beat ${st.beatInBar + 1}/4 · ${Math.round(st.bpm || 0)} bpm (beat sure ${Math.round((st.conf || 0) * 100)}%)`;
