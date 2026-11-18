@@ -57,6 +57,9 @@ const MS = {
     const bandDb = this.bins.B.map(pw).map(db), onDb = this.bins.O.map(pw).map(db);
     if(!this.pcMap){ const hz = audio.ctx.sampleRate / audio.analyser.fftSize; this.pcMap = []; for(let i = 1; i < f.length; i++){ const fr = i * hz; if(fr >= 130 && fr <= 5000) this.pcMap.push([i, ((Math.round(69 + 12 * Math.log2(fr / 440)) % 12) + 12) % 12, fr]); } this.chAcc = new Array(12).fill(0); this.melAcc = {}; }
     const chF = new Array(12).fill(0);
+    if(!this.richB){ const hz = audio.ctx.sampleRate / audio.analyser.fftSize; this.richB = [Math.round(200 / hz), Math.round(8000 / hz)]; }
+    let rich = 0; { let lg = 0, ar = 0, n = 0; for(let i = this.richB[0]; i < this.richB[1]; i++){ const pw0 = Math.pow(10, f[i] / 10) + 1e-12; lg += Math.log(pw0); ar += pw0; n++; } rich = Math.exp(lg / n) / (ar / n); }   // flatness 0..1
+    const wide = audio.waveWidth || 0;
     { let mx = -1e9, mb = null;
       for(const [i, pc, fr] of this.pcMap){ const pwr = Math.pow(10, f[i] / 10); chF[pc] += pwr; this.chAcc[pc] += pwr * dt; if(fr >= 250 && fr <= 2500 && f[i] > mx){ mx = f[i]; mb = fr; } }
       if(mb){ const note = Math.round(69 + 12 * Math.log2(mb / 440)); this.melAcc[note] = (this.melAcc[note] || 0) + Math.pow(10, mx / 10) * dt; } }
@@ -74,7 +77,7 @@ const MS = {
     //      contrast = this beat's energy vs the last 4 bars; novelty = how different the whole sound is from the last 4 bars.
     //      A DROP = one of this song's very biggest releases, right after the energy sat below the song's usual level.
     if(this.att && !this.att.done){
-      const at = this.att; at.n++; bandDb.forEach((v, k) => at.p[k] += Math.pow(10, v / 10)); onFlux.forEach((v, k) => at.o[k] = Math.max(at.o[k], v)); chF.forEach((v, k) => at.ch[k] += v);
+      const at = this.att; at.n++; bandDb.forEach((v, k) => at.p[k] += Math.pow(10, v / 10)); onFlux.forEach((v, k) => at.o[k] = Math.max(at.o[k], v)); chF.forEach((v, k) => at.ch[k] += v); at.rich += rich; at.wide += wide;
       if(this.t - at.t0 >= Math.min(.12, .3 * (this.beat.T || .5))){ at.done = true; this.judgeAttack(at); }
     }
     // ---- onset envelope at 100 Hz
@@ -100,7 +103,7 @@ const MS = {
     const down = Bt.downVote.indexOf(Math.max(...Bt.downVote));
     const beatInBar = ((pos - down) % 4 + 4) % 4;
     const bv = { db: this.beatAcc.p.map(p => db(p / Math.max(this.beatAcc.n, 1e-3))), on: this.beatAcc.o.slice() };
-    this.att = { t0: this.t, p: BANDS.map(() => 0), o: ONS.map(() => 0), ch: new Array(12).fill(0), n: 0, beatInBar, done: false };
+    this.att = { t0: this.t, p: BANDS.map(() => 0), o: ONS.map(() => 0), ch: new Array(12).fill(0), rich: 0, wide: 0, n: 0, beatInBar, done: false };
     this.beatAcc = null;
     return this.onBeat(bv, beatInBar, F);
   },
@@ -133,7 +136,7 @@ const MS = {
     T.att = T.att || []; const H = T.att;
     const chs = at.ch.reduce((a, b) => a + b, 0) || 1, ch = at.ch.map(x => x / chs), prevCh = H.slice(-16).filter(h => h.ch);
     const harm = prevCh.length ? 1 - cosv(ch, ch.map((_, i) => mean(prevCh.map(h => h.ch[i])))) : 0;   // the notes vs the last 4 bars' notes
-    const v = [db(tot), db(P[0] + P[1]), db(P[2] + P[3]), db(P[4] + P[5]) - db(tot), at.o[0], at.o[1] + at.o[2], harm];   // loud, low, mids, brightness, kick, percussion, notes
+    const v = [db(tot), db(P[0] + P[1]), db(P[2] + P[3]), db(P[4] + P[5]) - db(tot), at.o[0], at.o[1] + at.o[2], harm, at.rich / Math.max(1, at.n), at.wide / Math.max(1, at.n)];   // loud, low, mids, brightness, kick, percussion, notes, richness, width
     let res = null;
     if(H.length >= 32){
       const dims = v.length, mu = [], sg = [];
@@ -157,7 +160,7 @@ const MS = {
       if(kind){
         if(kind === 'DROP'){ T.lastDropT = this.t; T.dropMax = Math.max(T.dropMax || 0, score); }
         res = { kind, mag: kind === 'DROP' ? +(score / T.dropMax).toFixed(2) : 0, score: +score.toFixed(2), contrast: +contrast.toFixed(2), novelty: +novelty.toFixed(2), beforeBars: +el.toFixed(2), onBar1: at.beatInBar === 0, beat: at.beatInBar + 1, bar: T.bars.length,
-          what: ['loud', 'low', 'mids', 'bright', 'kick', 'perc', 'notes'].map((nm, d) => [nm, zn[d] - ref[d]]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0] + ' +' + x[1].toFixed(1)) };
+          what: ['loud', 'low', 'mids', 'bright', 'kick', 'perc', 'notes', 'richness', 'width'].map((nm, d) => [nm, zn[d] - ref[d]]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0] + ' +' + x[1].toFixed(1)) };
         this.emit('release', res);
       }
     }
