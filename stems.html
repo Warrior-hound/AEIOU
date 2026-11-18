@@ -67,17 +67,21 @@ function hop(msg){
   const rate8 = H.length >= 16 ? H[H.length - 16].rate : rate;
   const fullNow = kick.on;
   // BUILD-UP: five pieces of evidence, each 0..1, counted equally
+  // a BUILD is something RISING (the roll accelerating and getting dense for this song, vocals swelling, a riser climbing);
+  // kick / bass being out only says the beat was pulled (an intro or a breakdown has that too) - it strengthens a rise, never replaces it
+  S.rateMax = Math.max(S.rateMax || 4, rate);
   const ev = {
-    'roll speeding up': Math.max(0, Math.min(1, (rate - rate8) / Math.max(2, rate8))),
+    'roll speeding up': Math.max(0, Math.min(1, (rate - rate8) / Math.max(2, rate8))) * Math.min(1, rate / (.5 * S.rateMax)),
     'vocals rising': Math.max(0, Math.min(1, slope('vocals') / .3)),
-    'melody / riser rising': Math.max(0, Math.min(1, slope('other') / .3)),
-    'kick out': kick.on ? 0 : 1,
-    'bass out': bass.on ? 0 : 1
+    'melody / riser rising': Math.max(0, Math.min(1, slope('other') / .3))
   };
-  const buildScore = Object.values(ev).reduce((a, b) => a + b, 0) / 5;
-  const building = !fullNow && buildScore >= .5;
+  const rising = Math.min(1, (ev['roll speeding up'] + ev['vocals rising'] + ev['melody / riser rising']) / 2);   // one strong rise is enough
+  const pulled = ((kick.on ? 0 : 1) + (bass.on ? 0 : 1)) / 2;
+  const buildScore = rising * (.5 + .5 * pulled);
+  S.riseT = buildScore >= .5 ? (S.riseT || 0) + .5 : 0;
+  const building = !fullNow && S.riseT >= 2;                                  // a rise that held for 2 s
   S.buildHist = S.buildHist || []; S.buildHist.push(buildScore); if(S.buildHist.length > 16) S.buildHist.shift();
-  if(building) S.buildWhy = Object.entries(ev).filter(([, v]) => v >= .5).map(([k]) => k);
+  if(building) S.buildWhy = Object.entries(ev).filter(([, v]) => v >= .4).map(([k]) => k).concat(kick.on ? [] : ['kick out'], bass.on ? [] : ['bass out']);
   // DROP: how much the WHOLE picture changes from just before to now, after a build, ranked in this song
   if(H.length >= 6){
     const before = H.slice(-6, -1), d = k => H[H.length - 1].p[k] - before.reduce((a, h) => a + h.p[k], 0) / before.length;
@@ -90,6 +94,7 @@ function hop(msg){
       const so = S.rel.slice().sort((a, b) => a - b), p75 = so[Math.floor(.75 * (so.length - 1))];
       const isDrop = tNow - S.lastDropT > 15 && preBuild >= .5 && (S.rel.length === 1 || size >= p75);
       if(isDrop){ S.lastDropT = tNow; marks.push({ col: head, kind: 'drop' }); line(`${clock()} DROP: ${what.join(', ')} - after a build: ${(S.buildWhy || []).join(', ')} (change ${change.toFixed(2)}, build ${Math.round(preBuild * 100)}%)`, 'drop'); flash('DROP!'); }
+      else if(preBuild < .3){ marks.push({ col: head, kind: 're' }); line(`${clock()} beat comes in: ${what.join(', ') || 'kick'} (no build-up before it)`, 're'); }
       else { marks.push({ col: head, kind: 're' }); line(`${clock()} re-entry: ${what.join(', ') || 'kick back'} (build before ${Math.round(preBuild * 100)}%)`, 're'); }
     }
   }
