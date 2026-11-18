@@ -39,8 +39,10 @@ class ClassicDrop:
         self.pending = 0
         self.reset()
 
-    def reset(self):
+    def reset(self, why="new track"):
         """a new song (or a pause): forget everything about the last one."""
+        self.resets = getattr(self, "resets", -1) + 1; self.reset_why = why
+        self.now = {}; self.last_ev = None
         self.k = 0                                    # 10 ms frames since reset
         self.prev_mag = None
         self.low = np.full(50, -120.0); self.risebuf = np.zeros(50); self.cen = np.zeros(50); self.air = np.full(50, -120.0); self.flux = np.zeros(50)
@@ -94,13 +96,15 @@ class ClassicDrop:
                                kick=.5 * np.median(H["rise"][pres]), cen=np.percentile(H["cen"][pres], 90),
                                air=np.percentile(H["air"][pres], 90), flux=np.percentile(H["flux"][pres], 90),
                                sound=np.percentile(H["lvl"][pres], 50) - 30)
+        self.now = dict(lowpk=round(float(lowpk), 1), lvl=round(float(lvl), 1), rise=round(float(risepk), 1),
+                        cen=round(cen_s), air=round(float(air_s), 1), flux=round(flux_s, 1))
         st = self.st
         if st is None:
             return
         # a long silence (pause, between songs) = start over: the music coming back is not a drop
         self.silent_s = self.silent_s + 0.01 if lvl < st["sound"] else 0.0
         if self.silent_s > 2.0:
-            self.reset(); ev.append(dict(type="classic_reset", t=t)); return
+            self.reset("silence 2 s"); ev.append(dict(type="classic_reset", t=t)); return
         sound = lvl >= st["sound"]
         loud = [q for q, v in (("centroid", cen_s), ("air", air_s), ("roll", flux_s)) if sound and v > st[{"centroid": "cen", "air": "air", "roll": "flux"}[q]]]
         if lowpk < st["dip"]:                                                    # in a DIP
@@ -108,15 +112,23 @@ class ClassicDrop:
                 self.vac_t = t; self.dip = dict(why=set(), min=lowpk, ref=st["full"], down=0.0)
             d = self.dip; d["why"] |= set(loud); d["min"] = min(d["min"], lowpk); d["down"] += 0.01; self.back_t = None
             if d["why"] and not d.get("said") and (d["ref"] - d["min"] >= 12 or d["down"] >= 4):
-                d["said"] = True; ev.append(dict(type="classic_build", t=t, why=",".join(sorted(d["why"]))))
+                d["said"] = True; self.last_ev = ("build", round(t, 2)); ev.append(dict(type="classic_build", t=t, why=",".join(sorted(d["why"]))))
         elif self.vac_t is not None:
             d = self.dip; depth = d["ref"] - d["min"]
             real = depth >= 12 or d["down"] >= 4
             slam = low > st["full"] and max(self.risebuf[(self.k - 1 - q) % 50] for q in range(4)) >= st["kick"]
             if slam and d["down"] >= 1.0 and real and d["why"] and t - self.last_drop > 20:
-                ev.append(dict(type="classic_drop", t=t, depth=round(float(depth), 1), down=round(float(d["down"]), 2), why=",".join(sorted(d["why"]))))
+                self.last_ev = ("drop", round(t, 2)); ev.append(dict(type="classic_drop", t=t, depth=round(float(depth), 1), down=round(float(d["down"]), 2), why=",".join(sorted(d["why"]))))
                 self.last_drop = t; self.vac_t = None
             else:
                 self.back_t = t if self.back_t is None else self.back_t
                 if t - self.back_t >= 2:                                          # the low end really is back: the dip is over
                     self.vac_t = None
+
+    def status(self):
+        """what the detector is thinking right now (sent once a second in the reactor's stats)."""
+        st = self.st; d = self.dip if self.vac_t is not None else None
+        return dict(learned=st is not None, song_s=round(self.k * 0.01, 1), resets=self.resets, reset_why=self.reset_why,
+                    now=self.now, last=self.last_ev,
+                    thr=(dict((k, round(float(v), 1)) for k, v in st.items()) if st else None),
+                    dip=(dict(down=round(d["down"], 1), depth=round(float(d["ref"] - d["min"]), 1), build=sorted(d["why"])) if d else None))

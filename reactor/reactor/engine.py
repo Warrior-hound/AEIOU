@@ -578,7 +578,7 @@ class Engine:
 
     def _reset_track(self, t):
         self.track_start_t = t
-        self.classic.reset()
+        self.classic.reset("reactor saw a new track")
         self.last_kick_lock_t = -1e9
         self.kick_bias = 0.0
         self.kick_bias_hist.clear()

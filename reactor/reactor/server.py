@@ -521,6 +521,7 @@ class Reactor:
                     clap=(dict(ready=self.clap.ready, err=self.clap.err, ms=(self.clap.latest or {}).get("ms"),
                                top=(self.clap.latest or {}).get("top")) if self.clap else None),
                     session=self.session_name,
+                    classic=(self.engine.classic.status() if getattr(self.engine, "classic", None) else None),
                     nn=(None if self.nn is None else dict(ready=self.nn.ready, err=self.nn.err, dropped=self.nn.dropped)))
 
     def process_request(self, connection, request):
