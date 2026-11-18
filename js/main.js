@@ -217,7 +217,7 @@ const D = {
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b16' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b17' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
@@ -311,11 +311,19 @@ function handleEvents(){
           D.fade(sc || D.make(mood, undefined, (D.A || {}).flavor || FL.cur), beatSec() * 8);
           CH.note((sc ? 'showpiece ' + G[sc.L[0].g].name + ' / ' : '') + 'timely change after ' + Math.round((b - D.lastNewBeat) / 4) + ' bars (' + mood + ')');
         } } }
-      // MID-SCENE LAYER: ~3 bars into a scene a second animation joins on top (3 in 4 scenes), so a held scene builds up
+      // MID-SCENE MOTION: ~3 bars into a scene the pattern ITSELF starts a new movement (zoom in, spin, swirl, drift, breathe),
+      // easing in over 2 bars on the bar's "1" - the same pattern comes alive instead of sitting still
       { const c = D.A, toD = F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4;
         if(S.auto && S.show === 'party' && c && !D.B && !D.q && !c.midDone && toD === 0 && b - D.lastNewBeat >= 12){
           c.midDone = true;
-          if(Math.random() < .75){ const nm = addOverlay(c); if(nm) CH.note('mid-scene layer: + ' + nm); }
+          const L0 = c.L[0], g0 = G[L0.g];
+          if(!(g0.strokes || g0.showpiece || g0.monster || g0.crowd)){
+            const flat = !g0.orient && L0.xf === 0;
+            const k = pick(flat ? ['push', 'spin', 'swirl', 'drift', 'breathe'] : ['push', 'drift', 'breathe']);
+            L0.ma = { k, b0: b, dir: Math.random() < .5 ? 1 : -1 };
+            if(k === 'swirl'){ L0.xf = 5; L0.xn = 0; }
+            CH.note('mid-scene motion: ' + k);
+          }
         } }
       // FALLBACK only: no musical change for 4+ phrases -> gentle evolution (never a full combo jump)
       if(S.auto && b >= D.hold && b % S.phrase === 0 && b - CH.lastAny >= S.phrase * 4 && b - CH.lastVaryFallback >= S.phrase){
@@ -592,7 +600,17 @@ function smartPal(p, SD, k){
 }
 const NIGHT0 = performance.now() / 1000;
 // entrance / exit motion during a transition: layers 0-1 leave, 2-3 arrive (u = how far from home)
+function midMotion(L, src){
+  const ma = src && src.ma; if(!L || !ma) return;
+  const bp = audio.F.beatPos || audio.lastBeatInt, el = Math.max(0, bp - ma.b0), u = el >= 8 ? 1 : (el / 8) * (el / 8) * (3 - 2 * el / 8);
+  if(ma.k === 'push') L.xzoom *= 1 - .3 * u;                                                   // the camera pushes in
+  else if(ma.k === 'spin') L.xrot += ma.dir * .09 * Math.max(0, el - 4 + 4 * u) * u;          // starts turning, gathering speed
+  else if(ma.k === 'swirl') L.xn = .7 * u;                                                     // twists into a swirl
+  else if(ma.k === 'drift') L.xoff = [ma.dir * .12 * u * Math.sin(el * .09), .06 * u * Math.cos(el * .07)];   // drifts across
+  else if(ma.k === 'breathe') L.xzoom *= 1 + .12 * u * Math.sin(el * Math.PI / 2);           // breathes on the half-bar
+}
 function travel(Ls, e){
+  midMotion(Ls[0], D.A && D.A.L[0]); if(D.B) midMotion(Ls[2], D.B.L[0]);
   if(e < 0 || !D.mt) return Ls;
   const d = D.mdir || [1, 0];
   Ls.forEach((L, k) => {
