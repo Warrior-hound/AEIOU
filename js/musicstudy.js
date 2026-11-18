@@ -136,31 +136,32 @@ const MS = {
     T.att = T.att || []; const H = T.att;
     const chs = at.ch.reduce((a, b) => a + b, 0) || 1, ch = at.ch.map(x => x / chs), prevCh = H.slice(-16).filter(h => h.ch);
     const harm = prevCh.length ? 1 - cosv(ch, ch.map((_, i) => mean(prevCh.map(h => h.ch[i])))) : 0;   // the notes vs the last 4 bars' notes
-    const v = [db(tot), db(P[0] + P[1]), db(P[2] + P[3]), db(P[4] + P[5]) - db(tot), at.o[0], at.o[1] + at.o[2], harm, at.rich / Math.max(1, at.n), at.wide / Math.max(1, at.n)];   // loud, low, mids, brightness, kick, percussion, notes, richness, width
+    const v = [db(tot), db(P[0] + P[1]), db(P[2] + P[3]), db(P[4] + P[5]) - db(tot), at.o[0], at.o[1] + at.o[2], harm, at.rich / Math.max(1, at.n)];   // loud, low, mids, brightness, kick, percussion, notes, richness
     let res = null;
     if(H.length >= 32){
       const dims = v.length, mu = [], sg = [];
       for(let d = 0; d < dims; d++){ const col = H.map(h => h.v[d]); mu.push(mean(col)); sg.push(sd(col)); }
-      const z = x => x.map((y, d) => (y - mu[d]) / sg[d]);
+      const z = x => x.map((y, d) => clamp((y - mu[d]) / sg[d], -3, 3));   // capped: no single measure can carry the score
       const zn = z(v), en = mean(zn);
       const last = H.slice(-16), zl = last.map(h => z(h.v)), el = mean(zl.map(mean));
       const ref = zn.map((_, d) => mean(zl.map(r => r[d])));
       const contrast = en - el, novelty = Math.sqrt(mean(zn.map((y, d) => (y - ref[d]) ** 2)));
+      const agree = zn.filter((y, d) => y - ref[d] > 1).length;              // how many measures jumped clearly (> 1 song-sd) together
       const score = contrast + novelty * Math.sign(contrast) + Math.max(0, -el);   // + tension bonus: the last 4 bars sat below this song's usual energy
       T.scores = T.scores || []; const so = T.scores.slice().sort((a, b) => a - b);
       const q = p => so.length ? so[Math.floor(p * (so.length - 1))] : Infinity;
       const barSec = 4 * 60 / (this.beat.bpm || 128), sinceDrop = this.t - (T.lastDropT || -1e9);
       let kind = null;
       if(contrast > 0 && sinceDrop > 8 * barSec){
-        if(so.length >= 64 && score >= q(.99) && score >= Math.max(...so.slice(-128)) * .85) kind = 'DROP';   // one of this song's very biggest releases
-        else if(so.length < 64 && score > 2.5) kind = 'DROP';                    // early in a song: a clearly huge release
+        if(agree >= 3 && so.length >= 64 && score >= q(.99) && score >= Math.max(...so.slice(-128)) * .85) kind = 'DROP';   // one of this song's very biggest releases, many things at once
+        else if(agree >= 3 && so.length < 64 && score > 2.5) kind = 'DROP';      // early in a song: a clearly huge release
         else if(so.length >= 32 && score >= q(.95)) kind = 'lift';
       }
       T.scores.push(score);
       if(kind){
         if(kind === 'DROP'){ T.lastDropT = this.t; T.dropMax = Math.max(T.dropMax || 0, score); }
-        res = { kind, mag: kind === 'DROP' ? +(score / T.dropMax).toFixed(2) : 0, score: +score.toFixed(2), contrast: +contrast.toFixed(2), novelty: +novelty.toFixed(2), beforeBars: +el.toFixed(2), onBar1: at.beatInBar === 0, beat: at.beatInBar + 1, bar: T.bars.length,
-          what: ['loud', 'low', 'mids', 'bright', 'kick', 'perc', 'notes', 'richness', 'width'].map((nm, d) => [nm, zn[d] - ref[d]]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0] + ' +' + x[1].toFixed(1)) };
+        res = { kind, agree, mag: kind === 'DROP' ? +(score / T.dropMax).toFixed(2) : 0, score: +score.toFixed(2), contrast: +contrast.toFixed(2), novelty: +novelty.toFixed(2), beforeBars: +el.toFixed(2), onBar1: at.beatInBar === 0, beat: at.beatInBar + 1, bar: T.bars.length,
+          what: ['loud', 'low', 'mids', 'bright', 'kick', 'perc', 'notes', 'richness'].map((nm, d) => [nm, zn[d] - ref[d]]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0] + ' +' + x[1].toFixed(1)) };
         this.emit('release', res);
       }
     }
