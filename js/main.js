@@ -120,7 +120,7 @@ const D = {
     const sm = S.smart && A.SMART ? i => Math.exp(A.SMART.score(A.SMART.XF[i]) * 2.5) : () => 1;
     // 3D camera modes (floor / globe / card): for flat abstract patterns, mostly on the main layer
     // only CURATED patterns get a 3D mode (most look best flat): even tilings -> floor, dense fills -> globe, centred shapes -> card
-    const base = xfw.slice(0, 7).reduce((a, b) => a + (b || 0), 0), k3 = primary ? .35 : 0;
+    const base = xfw.slice(0, 7).reduce((a, b) => a + (b || 0), 0), k3 = primary ? .8 : 0;   /* a 3D-capable pattern goes 3D a bit under half the time - it comes up naturally */
     if(XF3D.floor.has(gen.name)) xfw[7] = base * k3;
     if(XF3D.globe.has(gen.name)) xfw[8] = base * k3 * .7;
     if(XF3D.card.has(gen.name)) xfw[9] = base * k3;
