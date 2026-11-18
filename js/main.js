@@ -417,7 +417,11 @@ function handleEvents(){
         const depth = +((c.classic && c.classic.depth) || 0), k = clamp(depth / 24, .2, 1);
         CH.dipOn = false; CH.backT = performance.now() / 1000; CH.backK = k;          // the beat picks up again: a re-punch sized by the dip
         flash = Math.max(flash, (0.15 + 0.35 * k) * S.flashAmt); flashCol = currentPalette()[0].slice();
-        if(k > .5 && S.auto && audio.lastBeatInt - D.lastNewBeat >= 8) D.vary();
+        const down = +((c.classic && c.classic.down) || 0);
+        if(S.auto && audio.lastBeatInt - D.lastNewBeat >= 4){                          // the beat picks up = a new section: a new pattern ON the kick
+          if(down >= 1 || depth >= 8){ D.cut(D.make(hype > .4 ? 'hard' : 'mid', undefined, (D.A || {}).flavor || FL.cur)); CH.note('pick-up: new pattern on the kick'); }
+          else D.vary();
+        }
         CH.note('pick-up after a ' + depth.toFixed(0) + ' dB dip');
       }
       LOGWS.send({ type: 'plan_event', ev: 'classic', src: 'show', k: ev.slice(8) });

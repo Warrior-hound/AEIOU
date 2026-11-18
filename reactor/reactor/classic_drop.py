@@ -146,8 +146,8 @@ class ClassicDrop:
                 self.last_ev = ("drop", round(t, 2)); ev.append(dict(type="classic_drop", t=t, depth=round(float(depth), 1), down=round(float(d["down"]), 2), why=",".join(sorted(d["why"]))))
                 self.last_drop = t; self.vac_t = None
             elif lowpk >= st["full"]:                 # back at FULL strength (not just partly - a pre-drop bass hit / riser)
-                if self.back_t is None and d.get("dsaid") and not d.get("bsaid") and not d["why"]:   # PICK-UP: the beat comes back
-                    # (only after a dip WITHOUT a build: with a build a drop is coming - a pre-drop hit must not flash early)
+                if self.back_t is None and d.get("dsaid") and not d.get("bsaid") and (not d["why"] or not real):   # PICK-UP: the beat is back
+                    # (not inside a deep vacuum WITH a build: a drop is coming there - a pre-drop hit must not fire early)
                     d["bsaid"] = True; ev.append(dict(type="classic_back", t=t, depth=round(float(depth), 1), down=round(float(d["down"]), 2), punch=bool(slam)))
                 self.back_t = t if self.back_t is None else self.back_t
                 if t - self.back_t >= 2:                                          # the low end really is back: the dip is over
