@@ -28,6 +28,7 @@ uniform float u_energy;
 uniform float u_drop;
 uniform float u_build;
 uniform float u_calm;       // 1 in breakdowns
+uniform float u_hype;       // 0 normal groove .. 1 at a drop (fades over ~25 s): fast switching / flicker only when high
 uniform float u_seed;
 uniform float u_gene;      // fixed per appearance (u_seed drifts slowly) - use for discrete genome choices
 uniform float u_neon;      // 0 off, 1 contour, 2 highlights (neonize dense patterns)

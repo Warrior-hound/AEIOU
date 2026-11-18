@@ -174,7 +174,7 @@ class Renderer {
     this._f(P, 'u_snare', st.snare); this._f(P, 'u_hat', st.hat);
     { const vo = st.voice; this._f(P, 'u_voice', vo ? vo.p : 0); this._f(P, 'u_vowel', vo ? vo.v : -1); this._v4(P, 'u_vowelMix', vo ? vo.mix : [.2, .2, .2, .2]); this._f(P, 'u_vowelU', vo ? vo.u : .2); }
     this._f(P, 'u_level', st.level); this._f(P, 'u_energy', st.energy);
-    this._f(P, 'u_drop', st.drop); this._f(P, 'u_build', st.build); this._f(P, 'u_calm', st.calm);
+    this._f(P, 'u_drop', st.drop); this._f(P, 'u_build', st.build); this._f(P, 'u_calm', st.calm); this._f(P, 'u_hype', st.hype || 0);
     this._f(P, 'u_seed', L.seed); this._f(P, 'u_gene', L.gene != null ? L.gene : L.seed); this._f(P, 'u_neon', L.neon || 0); this._f(P, 'u_neonAmt', L.neonAmt != null ? L.neonAmt : 1); this._f(P, 'u_bpm', st.bpm);
     const pl = L.pal || st.pal;
     this._v3(P, 'u_palA', pl[0]); this._v3(P, 'u_palB', pl[1]); this._v3(P, 'u_palC', pl[2]); this._v3(P, 'u_palD', pl[3]);
