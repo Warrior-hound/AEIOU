@@ -39,7 +39,7 @@ for i in range(N):
         h = lowpk[:i:10]; mid, vlo, vhi = two_groups(h)
         pres = h > mid
         st = dict(mid=np.percentile(h[pres], 5), pres=vhi - 1.0 * h[pres].std(),   # DIP = below the low end's own normal range (5th pct while present)
-                  kick=np.percentile(risepk[:i:10][pres], 25),             # a normal kick attack in this song's groove
+                  kick=.5 * np.median(risepk[:i:10][pres]),               # half this song's normal kick attack
                   cen=np.percentile(cen_s[:i:10][pres], 90), air=np.percentile(air_s[:i:10][pres], 90), flux=np.percentile(flux_s[:i:10][pres], 90))
     if st is None: continue
     loud = [n for n, x, ref in (('centroid', cen_s[i], st['cen']), ('air', air_s[i], st['air']), ('roll', flux_s[i], st['flux'])) if x > ref]

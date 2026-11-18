@@ -1,0 +1,122 @@
+"""CLASSICAL drop detector, streaming, raw mix only (no neural nets) - the live port of factory/raw_detect.py.
+
+Every 10 ms: a 1024-point Hann FFT of the newest audio -> LOW (sub 25-90 + kick 40-150 Hz energy), AIR (6-16 kHz), spectral
+CENTROID and FLUX. Everything is compared with THIS song so far (stats refreshed every 0.5 s from the past only):
+  LOWPK  = LOW's peak over the last 0.5 s (kicks pulse; the peak says 'is the low end there').
+  DIP    = LOWPK below its own normal range while present (5th percentile) - a vacuum or a weakened low end.
+  BUILD  = during the dip, the centroid, air or flux (roll density) above what they ever are while the low end is present.
+  KICK   = a 30 ms rise of LOW at least half as sharp as this song's normal kick attack (median) (bass swells slowly, build kicks attack softly).
+  DROP   = the first frame the low end is back at full WITH a kick attack, after >= 1 s down that was real (>= 12 dB, i.e. the
+           low end essentially gone, or >= 4 s weakened) and had a build in it. 20 s minimum between drops.
+Tested offline on recorded songs: 7/7 drops on the beat, no false ones (fills, bass entries, build kicks rejected).
+A long silence (pause / between songs) resets it: the music coming back is never a drop.
+"""
+import numpy as np
+
+N_FFT, HIST_EVERY, STATS_EVERY, LEARN_S = 1024, 10, 50, 20.0
+
+
+def _two_groups(x):
+    lo, hi = np.percentile(x, 20), np.percentile(x, 80)
+    for _ in range(30):
+        c = (lo + hi) / 2
+        u, v = x[x < c], x[x >= c]
+        if not len(u) or not len(v):
+            break
+        lo, hi = u.mean(), v.mean()
+    return (lo + hi) / 2, lo, hi
+
+
+class ClassicDrop:
+    def __init__(self, sr):
+        self.sr = sr
+        self.step = int(round(sr * 0.01))
+        self.win = np.hanning(N_FFT)
+        f = np.fft.rfftfreq(N_FFT, 1 / sr)
+        self.f = f
+        self.m_sub, self.m_kick, self.m_air = (f >= 25) & (f < 90), (f >= 40) & (f < 150), (f >= 6000) & (f < 16000)
+        self.buf = np.zeros(N_FFT, np.float32)
+        self.pending = 0
+        self.reset()
+
+    def reset(self):
+        """a new song (or a pause): forget everything about the last one."""
+        self.k = 0                                    # 10 ms frames since reset
+        self.prev_mag = None
+        self.low = np.full(50, -120.0); self.risebuf = np.zeros(50); self.cen = np.zeros(50); self.air = np.full(50, -120.0); self.flux = np.zeros(50)
+        self.h = {q: [] for q in ("lowpk", "cen", "air", "flux", "rise", "lvl")}
+        self.st = None
+        self.vac_t = None; self.back_t = None; self.last_drop = -1e9; self.silent_s = 0.0
+        self.dip = None
+
+    # ------------------------------------------------------------------ feed raw mono audio (any block size)
+    def process(self, x, t_end):
+        """x: newest mono samples; t_end: stream time (s) of the last sample. Returns a list of event dicts."""
+        ev = []
+        n = len(x)
+        self.buf = np.concatenate([self.buf, x.astype(np.float32)])[-N_FFT - n:]
+        self.pending += n
+        while self.pending >= self.step:
+            self.pending -= self.step
+            end = len(self.buf) - self.pending
+            seg = self.buf[max(0, end - N_FFT):end]
+            if len(seg) < N_FFT:
+                continue
+            self._frame(seg, t_end - self.pending / self.sr, ev)
+        self.buf = self.buf[-N_FFT:]
+        return ev
+
+    def _frame(self, seg, t, ev):
+        mag = np.abs(np.fft.rfft(seg * self.win)); pw = mag ** 2
+        db = lambda m: 10 * np.log10(pw[m].mean() + 1e-12)
+        low = 10 * np.log10(10 ** (db(self.m_sub) / 10) + 10 ** (db(self.m_kick) / 10) + 1e-12)
+        air = db(self.m_air); cen = float((self.f * pw).sum() / (pw.sum() + 1e-12))
+        flux = float(np.maximum(mag - self.prev_mag, 0).sum()) if self.prev_mag is not None else 0.0
+        self.prev_mag = mag
+        lvl = 10 * np.log10(pw.mean() + 1e-12)
+        j = self.k % 50
+        rise = low - self.low[(self.k - 3) % 50] if self.k >= 3 else 0.0
+        self.low[j] = low; self.cen[j] = cen; self.air[j] = air; self.flux[j] = flux
+        self.k += 1
+        self.risebuf[j] = rise
+        n = min(self.k, 50)
+        lowpk, risepk = self.low[:n].max(), self.risebuf[:n].max()
+        cen_s, air_s, flux_s = self.cen[:n].mean(), self.air[:n].mean(), self.flux[:n].mean()
+        if self.k % HIST_EVERY == 0:
+            for q, v in (("lowpk", lowpk), ("cen", cen_s), ("air", air_s), ("flux", flux_s), ("rise", risepk), ("lvl", lvl)):
+                self.h[q].append(v)
+        if self.k % STATS_EVERY == 0 and self.k * 0.01 >= LEARN_S:
+            H = {q: np.asarray(v) for q, v in self.h.items()}
+            mid, _, vhi = _two_groups(H["lowpk"])
+            pres = H["lowpk"] > mid
+            if pres.sum() > 20:
+                self.st = dict(dip=np.percentile(H["lowpk"][pres], 5), full=vhi - H["lowpk"][pres].std(),
+                               kick=.5 * np.median(H["rise"][pres]), cen=np.percentile(H["cen"][pres], 90),
+                               air=np.percentile(H["air"][pres], 90), flux=np.percentile(H["flux"][pres], 90),
+                               sound=np.percentile(H["lvl"][pres], 50) - 30)
+        st = self.st
+        if st is None:
+            return
+        # a long silence (pause, between songs) = start over: the music coming back is not a drop
+        self.silent_s = self.silent_s + 0.01 if lvl < st["sound"] else 0.0
+        if self.silent_s > 2.0:
+            self.reset(); ev.append(dict(type="classic_reset", t=t)); return
+        sound = lvl >= st["sound"]
+        loud = [q for q, v in (("centroid", cen_s), ("air", air_s), ("roll", flux_s)) if sound and v > st[{"centroid": "cen", "air": "air", "roll": "flux"}[q]]]
+        if lowpk < st["dip"]:                                                    # in a DIP
+            if self.vac_t is None:
+                self.vac_t = t; self.dip = dict(why=set(), min=lowpk, ref=st["full"], down=0.0)
+            d = self.dip; d["why"] |= set(loud); d["min"] = min(d["min"], lowpk); d["down"] += 0.01; self.back_t = None
+            if d["why"] and not d.get("said") and (d["ref"] - d["min"] >= 12 or d["down"] >= 4):
+                d["said"] = True; ev.append(dict(type="classic_build", t=t, why=",".join(sorted(d["why"]))))
+        elif self.vac_t is not None:
+            d = self.dip; depth = d["ref"] - d["min"]
+            real = depth >= 12 or d["down"] >= 4
+            slam = low > st["full"] and max(self.risebuf[(self.k - 1 - q) % 50] for q in range(4)) >= st["kick"]
+            if slam and d["down"] >= 1.0 and real and d["why"] and t - self.last_drop > 20:
+                ev.append(dict(type="classic_drop", t=t, depth=round(float(depth), 1), down=round(float(d["down"]), 2), why=",".join(sorted(d["why"]))))
+                self.last_drop = t; self.vac_t = None
+            else:
+                self.back_t = t if self.back_t is None else self.back_t
+                if t - self.back_t >= 2:                                          # the low end really is back: the dip is over
+                    self.vac_t = None

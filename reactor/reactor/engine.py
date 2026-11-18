@@ -201,6 +201,8 @@ class Engine:
         c.update({k: v for k, v in cfg.items() if v is not None})
         self.cfg = c
         self.sr = sr
+        from .classic_drop import ClassicDrop
+        self.classic = ClassicDrop(sr)          # classical raw-mix drop detector (events classic_build / classic_drop / classic_reset)
         self.hop = c["hop"]
         self.fhop = self.hop * c["frame_hops"]
         self.nfft = c["nfft"]
@@ -390,6 +392,7 @@ class Engine:
             self._hopcount += 1
             if self._hopcount % self.cfg["frame_hops"] == 0:
                 self._frame(t, events)
+        events += self.classic.process(body, self.t)
         return events
 
     # ======================================================================== onsets
@@ -575,6 +578,7 @@ class Engine:
 
     def _reset_track(self, t):
         self.track_start_t = t
+        self.classic.reset()
         self.last_kick_lock_t = -1e9
         self.kick_bias = 0.0
         self.kick_bias_hist.clear()
