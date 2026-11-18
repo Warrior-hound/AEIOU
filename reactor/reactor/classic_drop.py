@@ -3,10 +3,11 @@
 Every 10 ms: a 1024-point Hann FFT of the newest audio -> LOW (sub 25-90 + kick 40-150 Hz energy), AIR (6-16 kHz), spectral
 CENTROID and FLUX. Everything is compared with THIS song so far (stats refreshed every 0.5 s from the past only):
   LOWPK  = LOW's peak over the last 0.5 s (kicks pulse; the peak says 'is the low end there').
-  DIP    = LOWPK 6 dB+ below its present level (and below its 5th percentile) - the low end clearly down.
+  DIP    = LOWPK 6 dB+ below the groove level (and below its 5th percentile), or 6 dB+ below it without a break for 8 s+
+           (a breakdown that keeps some low end) - the low end clearly down.
   BUILD  = during the dip, the centroid, air or flux (roll density) above what they ever are while the low end is present.
   KICK   = a 30 ms rise of LOW at least half as sharp as this song's normal kick attack (median) (bass swells slowly, build kicks attack softly).
-  DROP   = the first frame the low end is back at full WITH a kick attack, after >= 1 s down that was a real vacuum
+  DROP   = the first frame the low end is back at full WITH a kick attack, straight out of (<= 0.5 s after) a real vacuum of >= 1 s
            (>= 12 dB down, < 6 % of the power) with a build in it. 20 s minimum between drops.
 Tested offline on recorded songs: 7/7 drops on the beat, no false ones (fills, bass entries, build kicks rejected).
 Silence never counts as a build (so a pause can't make a drop); a gap > 1.5 s between songs cancels an open dip; the
@@ -102,7 +103,7 @@ class ClassicDrop:
             mid, _, vhi = _two_groups(H["lowpk"])
             pres = H["lowpk"] > mid
             if pres.sum() > 20:
-                self.st = dict(dip=min(np.percentile(H["lowpk"][pres], 5), vhi - 6), full=vhi - H["lowpk"][pres].std(),   # a dip = 6 dB+ down
+                self.st = dict(dip=min(np.percentile(H["lowpk"][pres], 5), vhi - 6), soft=vhi - 6, full=vhi - H["lowpk"][pres].std(),   # a dip = 6 dB+ down
                                kick=.5 * np.median(H["rise"][pres]), cen=np.percentile(H["cen"][pres], 90),
                                air=np.percentile(H["air"][pres], 90), flux=np.percentile(H["flux"][pres], 90),
                                sound=np.percentile(H["lvl"][pres], 50) - 40)
@@ -113,7 +114,15 @@ class ClassicDrop:
             return
         sound = lvl >= st["sound"]                    # real sound (mids / highs); silence never counts as a build
         loud = [q for q, v in (("centroid", cen_s), ("air", air_s), ("roll", flux_s)) if sound and v > st[{"centroid": "cen", "air": "air", "roll": "flux"}[q]]]
-        if lowpk < st["dip"]:                                                    # in a DIP
+        # a BREAKDOWN: the low end 6 dB+ under the groove level without a break for 8 s+ (it may not vanish - Mandala keeps
+        # some low end in its breakdown) counts as a vacuum too; short dips inside a build don't
+        if lowpk < st["soft"]:
+            self.soft_since = t if getattr(self, "soft_since", None) is None else self.soft_since
+        else:
+            self.soft_since = None
+        down_now = lowpk < st["dip"] or (self.soft_since is not None and t - self.soft_since >= 8)
+        if down_now: self.last_below = t
+        if down_now:                                                             # in a DIP
             if self.vac_t is None:
                 self.vac_t = t; self.dip = dict(why=set(), min=lowpk, ref=st["full"], down=0.0)
             d = self.dip; d["why"] |= set(loud); d["min"] = min(d["min"], lowpk); d["down"] += 0.01; self.back_t = None
@@ -123,7 +132,8 @@ class ClassicDrop:
             d = self.dip; depth = d["ref"] - d["min"]
             real = depth >= 12                       # a real vacuum: the low end down to < 6 % of its power (drops measured: 14-58 dB)
             slam = low > st["full"] and max(self.risebuf[(self.k - 1 - q) % 50] for q in range(4)) >= st["kick"]
-            if slam and d["down"] >= 1.0 and real and d["why"] and t - self.last_drop > 20:
+            fresh = t - getattr(self, "last_below", -1e9) <= 0.5   # the slam comes STRAIGHT out of the vacuum (not after build kicks)
+            if slam and fresh and d["down"] >= 1.0 and real and d["why"] and t - self.last_drop > 20:
                 self.last_ev = ("drop", round(t, 2)); ev.append(dict(type="classic_drop", t=t, depth=round(float(depth), 1), down=round(float(d["down"]), 2), why=",".join(sorted(d["why"]))))
                 self.last_drop = t; self.vac_t = None
             else:

@@ -586,7 +586,6 @@ function blackWatch(){
 }
 function triggerDrop(auto, src, mag){
   if(TRY.has('drops') && auto && !/^study:/.test(src || '')) return;          // try=drops: only the study detector fires drops
-  if(TRY.has('classic') && auto && !/^classic:/.test(src || '')) return;      // try=classic: only the classical detector fires drops
   if(TRY.has('stems') && auto && !/^stems:/.test(src || '') && A.STEMDROP && A.STEMDROP.connected){   // try=stems: the stems judge
     // a real drop comes after a build AND the drums cutting out (recorded shows: every real drop had a cut within 8 s, the false
     // ones fired mid-build before it). A short cut right before the kick the stems only hear ~1.5 s later, so the live low end
@@ -598,7 +597,8 @@ function triggerDrop(auto, src, mag){
     LOGWS.send({ type: 'plan_event', ev: 'stems', src: 'show', k: 'pass', why: (src || 'auto') + (A.STEMDROP.cutRecent() ? ' (stems heard the cut)' : ' (live low end cut)') });
   }
   const bNow = audio.lastBeatInt;
-  if(auto && bNow - (CH.lastDropB !== undefined ? CH.lastDropB : -999) < 32){ return; }   /* a real drop never follows another within 8 bars */
+  const classic = /^classic:/.test(src || '');            // try=classic: the original director + the classical drops ON TOP
+  if(auto && !classic && bNow - (CH.lastDropB !== undefined ? CH.lastDropB : -999) < 32){ return; }   // (a classical drop always lands; the reactor spaces those itself)   /* a real drop never follows another within 8 bars */
   CH.lastDropB = bNow; CH.note('drop (' + (src || (auto ? 'auto' : 'manual')) + ')');
   if(TRY.has('stems') && auto && !/^stems:/.test(src || '')){ CH.fastDropT = performance.now() / 1000; CH.fastDropSrc = src || 'auto'; }   // waits for the stems' confirmation
   if(A.mapping && A.mapping.hit) A.mapping.hit();
@@ -608,9 +608,10 @@ function triggerDrop(auto, src, mag){
   flashCol = [1, 1, 1];
   if(!auto) audio.drop = 1;
   let c = D.make('hard', undefined, chooseFlavor(true));
-  if(TRY.has('drops') || TRY.has('stems') || TRY.has('classic')) for(let k = 0; k < 6 && G[c.L[0].g].energy < .55; k++) c = D.make('hard', undefined, c.flavor);   // the drop scene: never a calm pattern
+  if(TRY.has('drops') || TRY.has('stems') || classic) for(let k = 0; k < 6 && G[c.L[0].g].energy < .55; k++) c = D.make('hard', undefined, c.flavor);   // the drop scene: never a calm pattern
   // SHOWPIECE MOMENT: some drops (about 1 in 3, at most every 4 min) bring a giant neon face mask or a dragon, alone on stage
-  if(auto && S.show === 'party' && !journeyOn() && CH.hypeMag > .8 && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
+  if(auto && S.show === 'party' && !journeyOn() && CH.hypeMag > .8 && !classic &&   /* a classical drop = a beat-locked pattern, never a showpiece */
+     performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
     const sc = showpieceScene(); if(sc){ c = sc; CH.note('showpiece: ' + G[c.L[0].g].name); } }
   if(Math.random() < .35 && !(G[c.L[0].g].monster || G[c.L[0].g].showpiece)) c.pal = 14;                  // white is rare: some drops only
   if(S.auto || !auto){ D.cut(c); if(Math.random() < .7 && CH.hypeMag > .6) roomStart('drop', 16); }
