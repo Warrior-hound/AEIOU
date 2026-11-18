@@ -175,7 +175,7 @@ class ClassicDrop:
                     d["bsaid"] = True; ev.append(dict(type="classic_back", t=t, depth=round(float(depth), 1), down=round(float(d["down"]), 2), punch=bool(slam)))
                 self.back_t = t if self.back_t is None else self.back_t
                 if t - self.back_t >= 2:                                          # the low end really is back: the dip is over
-                    self.vac_t = None
+                    self.vac_t = None; ev.append(dict(type="classic_end", t=t))       # (no drop came: the show releases its hold)
             else:
                 self.back_t = None                    # only partly back: the vacuum is still on
 
