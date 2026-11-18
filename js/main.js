@@ -562,7 +562,14 @@ if(TRY.has('stems') && A.STEMDROP && !IS_OUTPUT){
 function triggerDrop(auto, src, mag){
   if(TRY.has('drops') && auto && !/^study:/.test(src || '')) return;          // try=drops: only the study detector fires drops
   if(TRY.has('stems') && auto && !/^stems:/.test(src || '') && A.STEMDROP && A.STEMDROP.connected){   // try=stems: the stems judge
-    if(!A.STEMDROP.armed()){ CH.note('stems vetoed a drop (' + (src || 'auto') + '): no build heard'); return; }
+    // a real drop comes after a build AND the drums cutting out (recorded shows: every real drop had a cut within 8 s, the false
+    // ones fired mid-build before it). A short cut right before the kick the stems only hear ~1.5 s later, so the live low end
+    // going near silent in the last 2.5 s (vs its own level over the last 30 s) counts too - the show hears that instantly.
+    const lo = CH.lowHist || [], med = lo.length ? lo.map(x => x[1]).sort((a, b) => a - b)[lo.length >> 1] : 0, nowS = performance.now() / 1000;
+    const rawCut = lo.length > 60 && Math.min(...lo.filter(x => nowS - x[0] < 2.5).map(x => x[1])) < .25 * med;
+    const why = !A.STEMDROP.armed() ? 'no build heard' : !(A.STEMDROP.cutRecent() || rawCut) ? 'build but the drums never cut' : '';
+    if(why){ CH.note('stems vetoed a drop (' + (src || 'auto') + '): ' + why); LOGWS.send({ type: 'plan_event', ev: 'stems', src: 'show', k: 'veto', why: (src || 'auto') + ': ' + why }); return; }
+    LOGWS.send({ type: 'plan_event', ev: 'stems', src: 'show', k: 'pass', why: (src || 'auto') + (A.STEMDROP.cutRecent() ? ' (stems heard the cut)' : ' (live low end cut)') });
   }
   const bNow = audio.lastBeatInt;
   if(auto && bNow - (CH.lastDropB !== undefined ? CH.lastDropB : -999) < 32){ return; }   /* a real drop never follows another within 8 bars */
@@ -1285,6 +1292,8 @@ function frame(){
   } else {
     audio.update(dt);
     if(TRY.has('drops') && A.MUSICSTUDY && !IS_OUTPUT) try { A.MUSICSTUDY.frame(audio.F, dt, audio); } catch(e){}
+    if(TRY.has('stems') && !IS_OUTPUT && audio.F){ const H = CH.lowHist || (CH.lowHist = []), n = performance.now() / 1000;   // live low end, last 30 s
+      if(!H.length || n - H[H.length - 1][0] > .05) H.push([n, audio.F.bass || 0]); while(H.length && n - H[0][0] > 30) H.shift(); }
     handleEvents();
     D.update(dt); layersTick(dt);
     if(S.show === 'party' && D.A && [D.A, D.B].some(c => c && c.L.some(L => L && G[L.g].text))){ D.cut(D.make('hard', undefined, FL.cur)); }
