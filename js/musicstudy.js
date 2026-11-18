@@ -60,7 +60,8 @@ const MS = {
     // ---- THE DROP IS NOW: within a frame of the low end coming back to its usual level after a gap (this song's own levels);
     //      DROP or re-entry by how long the gap was compared with this song's other gaps
     { const T = this.T, lowNow = (bandDb[0] + bandDb[1]) / 2; this.lowF = this.lowF === undefined ? lowNow : this.lowF + (lowNow - this.lowF) * Math.min(1, dt / .05);
-      if(T.gapBars >= 1 && T.lowUsual !== undefined && this.lowF >= T.lowUsual - .5 * T.lowSd && !quiet){
+      const kickTyp = T.bars.length ? mean(T.bars.slice(-32).map(x => x.on[0])) : Infinity;    // this song's typical kick hit
+      if(T.gapBars >= 1 && T.lowUsual !== undefined && this.lowF >= T.lowUsual - .5 * T.lowSd && onFlux[0] >= kickTyp && !quiet){   // the drop = the first KICK with the low end back
         const g = T.gapBars; T.gaps = T.gaps || []; T.gaps.push(g);
         const so = T.gaps.slice().sort((a, b) => a - b), p75 = so[Math.floor(.75 * (so.length - 1))];
         const kind = g >= 2 && (T.gaps.length === 1 || g >= p75) ? 'DROP' : 're-entry';
