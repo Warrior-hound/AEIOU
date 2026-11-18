@@ -66,7 +66,8 @@ function hop(msg){
   const pw10 = d => Math.pow(10, d / 10), mdb = a => 10 * Math.log10(a.reduce((p, d) => p + pw10(d), 0) / a.length + 1e-12);
   const kpk = Math.max(...msg.drumparts.kick), rl = 10 * Math.log10(pw10(mdb(msg.drumparts.snare)) + pw10(mdb(msg.drumparts.hats)) + 1e-12);
   const oth = mdb(msg.stems.other.db), vo = mdb(msg.stems.vocals.db);
-  const H = S.hist || (S.hist = []); H.push({ k: kpk, r: rl, o: oth, v: vo }); if(H.length > 4000) H.shift();
+  const pr = msg.drumparts.snare.map((d, i) => pw10(d) + pw10(msg.drumparts.hats[i])), sq = pr.reduce((a, b) => a + b, 0) / pr.length / Math.max(...pr);   // SQUEEZE: average / peak = hits merging into a solid band
+  const H = S.hist || (S.hist = []); H.push({ k: kpk, r: rl, o: oth, v: vo, s: sq }); if(H.length > 4000) H.shift();
   const twoGroups = xs => { const so = xs.slice().sort((a, b) => a - b); let lo = so[Math.floor(.2 * so.length)], hi = so[Math.floor(.8 * so.length)];
     for(let it = 0; it < 30; it++){ const c = (lo + hi) / 2, a = xs.filter(x => x < c), b = xs.filter(x => x >= c); if(!a.length || !b.length) break; lo = a.reduce((p, q) => p + q, 0) / a.length; hi = b.reduce((p, q) => p + q, 0) / b.length; } return [(lo + hi) / 2, lo, hi]; };
   const pct = (xs, q) => { const so = xs.slice().sort((a, b) => a - b); return so[Math.min(so.length - 1, Math.floor(q * so.length))]; };
@@ -79,12 +80,12 @@ function hop(msg){
     S.run = full ? (S.run || 0) + 1 : 0;
     const groove = H.filter((h, j) => j >= 3 && [0, 1, 2, 3].every(q => H[j - q].k > kfull));
     if(groove.length >= 8){
-      const hi = { r: pct(groove.map(h => h.r), .9), o: pct(groove.map(h => h.o), .9), v: pct(groove.map(h => h.v), .9) };
+      const hi = { r: pct(groove.map(h => h.r), .9), o: pct(groove.map(h => h.o), .9), v: pct(groove.map(h => h.v), .9), s: pct(groove.map(h => h.s), .9) };
       const medR = pct(groove.map(h => h.r), .5), silK = pct(ks, .05), silR = pct(H.map(h => h.r), .05);
       if(S.run >= 4){ inGroove = true; S.known = true; S.away = 0; S.tension = 0; S.cut = -1e9; S.saidBuild = S.saidCut = false; }
       else if(S.known){
         S.away = (S.away || 0) + 1;
-        const now = { r: rl, o: oth, v: vo }, NAME = { r: 'roll', o: 'synths / riser', v: 'vocals' }, loud = Object.keys(hi).filter(q => now[q] > hi[q]);
+        const audible = rl > (medR + silR) / 2, now = { r: rl, o: oth, v: vo, s: audible ? sq : 0 }, NAME = { r: 'roll', o: 'synths / riser', v: 'vocals', s: 'roll squeezing' }, loud = Object.keys(hi).filter(q => now[q] > hi[q]);
         if(loud.length) S.tension = (S.tension || 0) + 1;
         building = S.away >= 8 && S.tension >= 2;
         if(building && !S.saidBuild){ S.saidBuild = true; marks.push({ col: head, kind: 'build' }); line(`${clock()} BUILD - ${loud.length ? loud.map(q => NAME[q]).join(' + ') + ' louder than this song\'s groove ever is' : 'tension building'}, no groove for ${(S.away / 2).toFixed(0)} s`, 'build'); }
@@ -96,7 +97,7 @@ function hop(msg){
       }
       if(inGroove && !S.wasGroove && tNow - S.lastDropT > 3) line(`${clock()} groove back (no build before - not a drop)`, 're');
       S.wasGroove = inGroove;
-      $('bld').textContent = !S.known ? 'waiting for the groove (after a pause we don\'t know where we are)' : building ? 'BUILDING - no groove for ' + (S.away / 2).toFixed(0) + ' s' : '-';
+      $('bld').textContent = !S.known ? 'waiting for the groove (after a pause we don\'t know where we are)' : building ? 'BUILDING - no groove for ' + (S.away / 2).toFixed(0) + ' s, squeeze ' + Math.round(sq * 100) + '% (groove ' + Math.round(hi.s * 100) + '%)' : 'squeeze ' + Math.round(sq * 100) + '% (groove up to ' + Math.round(hi.s * 100) + '%)';
     } else $('bld').textContent = 'learning this song\'s groove';
   } else $('bld').textContent = 'learning this song (' + Math.round(H.length / 2) + ' / 20 s)';
   const state = inGroove ? (tNow - S.lastDropT < 30 ? 'DROP SECTION' : 'GROOVE') : building ? 'BUILD' : 'BREAK';

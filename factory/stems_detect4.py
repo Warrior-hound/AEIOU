@@ -30,9 +30,10 @@ S = dict(known=False, run=0, away=0, tension=0, cut=-1, last_drop=-99, said_buil
 for i, r in enumerate(rows):
     if fake(i): S.update(known=False, run=0, away=0, tension=0, cut=-1, said_build=False, said_cut=False); continue   # paused = live 'idle': a resume is not a drop
     k = max(r['drumparts']['kick']); roll = db(pw(r['drumparts']['snare']).mean() + pw(r['drumparts']['hats']).mean())
+    pr = pw(r['drumparts']['snare']) + pw(r['drumparts']['hats']); sq = float(pr.mean() / pr.max())   # SQUEEZE: hits merging into a solid band
     oth, voc = db(pw(r['stems']['other']['db']).mean()), db(pw(r['stems']['vocals']['db']).mean())
     t = (a + i) * .5
-    H.append(dict(k=k, r=roll, o=oth, v=voc, t=t))
+    H.append(dict(k=k, r=roll, o=oth, v=voc, s=sq, t=t))
     if len(H) < 40: continue                                    # learning this song (20 s)
     ks = np.array([h['k'] for h in H]); c1, _, _ = two_groups(ks); kc, kweak, _ = two_groups(ks[ks > c1])
     top = ks[ks > kc]; kc = top.mean() - 2 * top.std()        # FULL kick: inside the spread of this song's strong kicks
@@ -40,15 +41,16 @@ for i, r in enumerate(rows):
     S['run'] = S['run'] + 1 if strong else 0
     groove = [h for j, h in enumerate(H) if j >= 3 and all(H[j - q]['k'] > kc for q in range(4))]
     if len(groove) < 8: continue
-    hi = {q: np.percentile([h[q] for h in groove], 90) for q in 'rov'}
+    hi = {q: np.percentile([h[q] for h in groove], 90) for q in 'rovs'}
     med_r = np.median([h['r'] for h in groove]); sil_k, sil_r = np.percentile(ks, 5), np.percentile([h['r'] for h in H], 5)
     if S['run'] >= 4: S.update(known=True, away=0, tension=0, cut=-1, said_build=False, said_cut=False); continue   # in the groove
     if not S['known']: continue                                 # after a pause / seek: wait for the groove, we don't know where we are
     S['away'] += 1
-    loud = [q for q in 'rov' if {'r': roll, 'o': oth, 'v': voc}[q] > hi[q]]
+    audible = roll > (med_r + sil_r) / 2                        # squeeze only means something while the roll is heard
+    loud = [q for q in 'rovs' if {'r': roll, 'o': oth, 'v': voc, 's': sq if audible else 0}[q] > hi[q]]
     S['tension'] = S['tension'] + 1 if loud else max(0, S['tension'] - 0) # beats with something louder than the groove ever is
     if S['away'] >= 8 and S['tension'] >= 2 and not S['said_build']:
-        ev.append((t, 'BUILD', 'louder than the groove: ' + ','.join({'r': 'roll', 'o': 'synths', 'v': 'vocals'}[q] for q in loud) if loud else 'tension so far')); S['said_build'] = True
+        ev.append((t, 'BUILD', 'louder than the groove: ' + ','.join({'r': 'roll', 'o': 'synths', 'v': 'vocals', 's': 'roll squeezing'}[q] for q in loud) if loud else 'tension so far')); S['said_build'] = True
     if k < (kweak + sil_k) / 2 and roll < (med_r + sil_r) / 2:
         S['cut'] = t
         if S['said_build'] and not S['said_cut']: ev.append((t, 'drums cut', f'kick {k:.0f} roll {roll:.0f}')); S['said_cut'] = True
