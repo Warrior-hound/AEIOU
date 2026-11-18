@@ -83,8 +83,27 @@ class ClassicDrop:
                     centroid=float((self.f * pw).sum() / (pw.sum() + 1e-12)), flux=flux)
         self.step(feat, t, ev)
 
+    def start_recording(self, path):
+        """record the raw READINGS (numbers only, never audio) per 0.5 s while music plays, in the stems.py 'raw' format,
+        so every song played live can be replayed through this exact code (reactor/eval/classic_replay.py)."""
+        import os, time as _t
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        self._rec = open(path, "a", encoding="utf-8"); self._rbuf = []; self._wall = _t.time
+
+    def _record(self, feat):
+        self._rbuf.append(feat)
+        if len(self._rbuf) >= 50:
+            if max(max(f["mid"], f["high"], f["air"]) for f in self._rbuf) > -90:    # only while there is sound
+                import json
+                raw = {k: [round(float(f[k]), 1 if k != "flux" else 3) for f in self._rbuf] for k in self._rbuf[0]}
+                self._rec.write(json.dumps({"t": round(self._wall(), 3), "raw": raw}) + chr(10)); self._rec.flush()
+            self._rbuf = []
+
     def step(self, feat, t, ev):
         """one 10 ms frame of readings (the same as stems.py records: band dB, centroid Hz, flux) -> decisions."""
+        if getattr(self, "_rec", None) is not None:
+            try: self._record(feat)
+            except Exception: self._rec = None
         P = lambda d: 10 ** (d / 10)
         low = 10 * np.log10(P(feat["sub"]) + P(feat["kick"]) + 1e-12)
         air, cen, flux = feat["air"], feat["centroid"], feat["flux"]

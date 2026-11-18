@@ -116,6 +116,9 @@ class Reactor:
             self.src = LiveCapture(dev, self.on_block, frames_per_buffer=args.frames or cfg["frames_per_buffer"])
         self.sr = int(self.src.sr if hasattr(self.src, "sr") else self.src.info["defaultSampleRate"])
         self.engine = Engine(self.sr, lead=(cfg["lead_ms"] + max(cfg["offset_ms"], 0.0)) / 1000.0)
+        if not getattr(args, "file", None):          # live input: record the classic detector's readings (numbers only) for replays
+            from pathlib import Path as _P
+            self.engine.classic.start_recording(str(_P(__file__).resolve().parents[2] / "factory" / "classic_log" / time.strftime("%Y%m%d-%H%M%S.jsonl")))
         self.device_name = self.src.info["name"]
 
         if args.teacher:
