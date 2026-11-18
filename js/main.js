@@ -404,6 +404,7 @@ function handleEvents(){
       if(S.autoPal && b % 16 === 8 && !(D.A && D.A.mood === 'calm')) { /* palette stays tied to combo; gentle drift */ }
     } else if(ev === 'kick'){
       flash = Math.max(flash, S.flashAmt * 0.05 * F.kick * hype * (1 - calm * .7));   // kick flash only around drops / peaks
+      { const dh = danceH(); if(dh > 0) flash = Math.max(flash, (.12 + .3 * S.flashAmt) * dh * F.kick); }   // try=classic: every kick of the drop flashes
       flashCol = currentPalette()[0].slice();
     } else if(ev === 'drop'){
       if(S.show === 'gathering'){ if(SHOW.armDrop){ startParty('drop'); } else if(S.auto){ D.fade(D.make('mid'), beatSec() * 4); } }
@@ -618,14 +619,17 @@ function triggerDrop(auto, src, mag){
   if(auto && !classic && bNow - (CH.lastDropB !== undefined ? CH.lastDropB : -999) < 32){ return; }   // (a classical drop always lands; the reactor spaces those itself)   /* a real drop never follows another within 8 bars */
   if(classic && performance.now() / 1000 - (CH.lastDropT || -1e9) < 2){                 // the director already dropped on this slam:
     CH.hypeMag = Math.max(CH.hypeMag || 0, mag === undefined ? 1 : clamp(.35 + .65 * mag, .35, 1)); CH.hypeT = performance.now() / 1000;   // confirm + size it, no second cut
+    CH.danceT = performance.now() / 1000; CH.danceK = mag === undefined ? 1 : clamp(.55 + .45 * mag, .55, 1); flash = Math.max(flash, 1);   // the dance starts
     CH.note('classical drop confirms the drop'); return; }
   CH.lastDropT = performance.now() / 1000;
+  if(classic){ CH.danceT = CH.lastDropT; CH.danceK = mag === undefined ? 1 : clamp(.55 + .45 * mag, .55, 1); }   // try=classic: the DROP DANCE
   CH.lastDropB = bNow; CH.note('drop (' + (src || (auto ? 'auto' : 'manual')) + ')');
   if(TRY.has('stems') && auto && !/^stems:/.test(src || '')){ CH.fastDropT = performance.now() / 1000; CH.fastDropSrc = src || 'auto'; }   // waits for the stems' confirmation
   if(A.mapping && A.mapping.hit) A.mapping.hit();
   CH.hypeMag = mag === undefined ? 1 : clamp(.35 + .65 * mag, .35, 1);       // try=drops: a smaller drop = a smaller hit (1 = this song's biggest)
   CH.hypeT = performance.now() / 1000;
   flash = Math.max(flash, (0.3 + 0.6 * S.flashAmt) * CH.hypeMag);
+  if(classic) flash = Math.max(flash, 1);                                // a classical drop hits like a wall
   flashCol = [1, 1, 1];
   if(!auto) audio.drop = 1;
   D.forDrop = TRY.has('classic');                          // try=classic: every drop (director's or classical) picks hard, screen-filling
@@ -817,9 +821,22 @@ function startJourney(){
   D.fade(c, beatSec() * 2, 0, true); D.mt = 2; D.mdir = [1, 0]; D.trans = 0;
   toast('JOURNEY MODE: 32 bars of spatial journeys'); CH.note('journey mode on');
 }
+// try=classic DROP DANCE: after a classical drop, for ~16 bars (fading over ~20 s, sized by the drop), the pattern hits EVERY beat:
+// a bounce + a zoom punch + a rotation snap alternating left / right on each kick, and a liquid wobble in between.
+function danceH(){ if(!TRY.has('classic') || !CH.danceT) return 0; const s = performance.now() / 1000 - CH.danceT; return s < 0 || s > 40 ? 0 : (CH.danceK || 1) * Math.exp(-s / 20); }
+function dropDance(L, c){
+  const h = danceH(); if(h <= 0 || !L || !c || isJourney(c)) return;
+  const g = G[L.g]; if(!g || g.showpiece || g.monster || g.crowd || g.strokes) return;
+  const F = audio.F, k = clamp(F.kick || 0, 0, 1), side = (audio.lastBeatInt % 2) ? 1 : -1;
+  const w = L.warp ? L.warp.slice() : [0, 0, 0, 0]; w[0] = Math.max(w[0], .55 * h); w[2] = Math.max(w[2], .4 * h); L.warp = w;
+  L.bulge = (L.bulge || 0) + .7 * h * k;                      // bounce
+  L.xzoom *= 1 + .14 * h * k;                                 // zoom punch
+  L.xrot += side * .07 * h * k;                               // rotation snap, alternating each beat
+}
 function travel(Ls, e){
   rideApply(Ls[0], D.A && D.A.L[0]); if(D.B) rideApply(Ls[2], D.B.L[0]);
   midMotion(Ls[0], D.A && D.A.L[0]); if(D.B) midMotion(Ls[2], D.B.L[0]);
+  dropDance(Ls[0], D.A); if(D.B) dropDance(Ls[2], D.B);                  // after the director's own motion, so it isn't overwritten
   if(e < 0 || !D.mt) return Ls;
   const d = D.mdir || [1, 0];
   Ls.forEach((L, k) => {
