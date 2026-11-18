@@ -542,22 +542,32 @@ if(TRY.has('drops') && A.MUSICSTUDY && !IS_OUTPUT){
     if(e.k === 'release' && e.kind === 'DROP' && S.show === 'party') triggerDrop(true, 'study: drop ' + Math.round(e.mag * 100) + '% (release ' + e.score + ', biggest: ' + (e.what || []).join(' ') + ')', e.mag);
   };
 }
-// try=stems: the STEM detector (js/stemdrop.js, needs reactor/stems.py on :8771) is the ONLY drop source - build -> drums cut ->
-// the full kick back on 2 beats (it hears the music ~1.5 s late: Demucs listens 1 s ahead + 0.5 s to confirm the 2nd beat)
+// try=stems: HYBRID. The director's own detectors still fire drops the instant they hear them (unchanged), but the STEMS judge
+// them (js/stemdrop.js, needs reactor/stems.py on :8771): a drop only passes when the stems have heard a real build (armed);
+// out of nowhere = vetoed. The stems' own drop (~1.5 s late) confirms it, or fires it if the director missed it.
+// Without the stem service the director works exactly as before.
 if(TRY.has('stems') && A.STEMDROP && !IS_OUTPUT){
   A.STEMDROP.connect();
   A.STEMDROP.onEvent = e => {
     LOGWS.send(Object.assign({ type: 'plan_event', ev: 'stems', src: 'show' }, e));
-    if(e.k === 'drop' && S.show === 'party') triggerDrop(true, 'stems: ' + e.why);
+    if(e.k === 'drop' && S.show === 'party'){
+      const ago = performance.now() / 1000 - (CH.fastDropT || -1e9);
+      if(ago < 4){ CH.note('stems: confirmed the drop (' + ago.toFixed(1) + ' s ago)'); CH.fastDropT = -1e9; }
+      else triggerDrop(true, 'stems: missed by the director - ' + e.why);
+    }
     else if(e.k === 'build' || e.k === 'cut') CH.note('stems: ' + e.k + ' (' + e.why + ')');
   };
+  setInterval(() => { if(CH.fastDropT > 0 && performance.now() / 1000 - CH.fastDropT > 4){ CH.note('stems: did NOT confirm the drop at ' + CH.fastDropSrc); LOGWS.send({ type: 'plan_event', ev: 'stems', src: 'show', k: 'unconfirmed', why: CH.fastDropSrc }); CH.fastDropT = -1e9; } }, 500);
 }
 function triggerDrop(auto, src, mag){
   if(TRY.has('drops') && auto && !/^study:/.test(src || '')) return;          // try=drops: only the study detector fires drops
-  if(TRY.has('stems') && auto && !/^stems:/.test(src || '')) return;          // try=stems: only the stem detector fires drops
+  if(TRY.has('stems') && auto && !/^stems:/.test(src || '') && A.STEMDROP && A.STEMDROP.connected){   // try=stems: the stems judge
+    if(!A.STEMDROP.armed()){ CH.note('stems vetoed a drop (' + (src || 'auto') + '): no build heard'); return; }
+  }
   const bNow = audio.lastBeatInt;
   if(auto && bNow - (CH.lastDropB !== undefined ? CH.lastDropB : -999) < 32){ return; }   /* a real drop never follows another within 8 bars */
   CH.lastDropB = bNow; CH.note('drop (' + (src || (auto ? 'auto' : 'manual')) + ')');
+  if(TRY.has('stems') && auto && !/^stems:/.test(src || '')){ CH.fastDropT = performance.now() / 1000; CH.fastDropSrc = src || 'auto'; }   // waits for the stems' confirmation
   if(A.mapping && A.mapping.hit) A.mapping.hit();
   CH.hypeMag = mag === undefined ? 1 : clamp(.35 + .65 * mag, .35, 1);       // try=drops: a smaller drop = a smaller hit (1 = this song's biggest)
   CH.hypeT = performance.now() / 1000;

@@ -50,5 +50,8 @@ SD.connect = function(){
   ws.onerror = () => {};
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch(err){ return; } if(m.hello) return; if(m.idle){ reset(); return; } if(m.stems) hop(m); };
 };
+// ARMED = the stems have heard a real build (no groove 5 s+, something louder than the groove ever is) and no drop yet. Their
+// knowledge is ~1.5 s old, which is fine: builds last much longer. The director's own instant detectors fire; this only judges.
+SD.armed = () => SD.connected && SD.S.known && SD.S.away >= 10 && SD.S.tension >= 2 && SD.t - SD.S.lastDrop > 20;
 SD.hop = hop; SD.reset = reset;                                               // for offline replay tests
 })();
