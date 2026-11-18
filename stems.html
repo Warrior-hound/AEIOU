@@ -57,52 +57,38 @@ function hop(msg){
   head += n; tNow += n / RATE;
   for(const l of LANES) presence(l, l.part ? msg.drumparts[l.k] : msg.stems[l.k].db);
   const drums = L('drums'), bass = L('bass'), kick = L('kick'), other = L('other'), voc = L('vocals'), snare = L('snare');
-  // ---------------- read EVERYTHING at once (each instrument relative to its own level in this song)
-  const hatsL = L('hats');
-  const hits = (l, dbs) => { let c = 0, last = -9; for(let i = 3; i < dbs.length; i++) if(dbs[i] - dbs[i - 3] > 6 && dbs[i] > l.peak - 30 && i - last > 3){ c++; last = i; } return c / (dbs.length * .01); };   // hits per second
-  const rate = hits(snare, msg.drumparts.snare) + hits(hatsL, msg.drumparts.hats);
-  const H = S.hist || (S.hist = []);
-  H.push({ p: Object.fromEntries(LANES.map(l => [l.k, l.p])), rate }); if(H.length > 64) H.shift();
-  const slope = k => { const n = Math.min(16, H.length); if(n < 6) return 0; const ys = H.slice(-n).map(h => h.p[k]), xm = (n - 1) / 2, ym = ys.reduce((a, b) => a + b, 0) / n; let num = 0, den = 0; ys.forEach((y, x) => { num += (x - xm) * (y - ym); den += (x - xm) ** 2; }); return num / den * n; };   // change over the last 8 s
-  const rate8 = H.length >= 16 ? H[H.length - 16].rate : rate;
-  const fullNow = kick.on;
-  // BUILD-UP: five pieces of evidence, each 0..1, counted equally
-  // a BUILD is something RISING (the roll accelerating and getting dense for this song, vocals swelling, a riser climbing);
-  // kick / bass being out only says the beat was pulled (an intro or a breakdown has that too) - it strengthens a rise, never replaces it
-  S.rateMax = Math.max(S.rateMax || 4, rate);
-  const ev = {
-    'roll building': Math.max(0, Math.min(1, (slope('snare') + slope('hats')) / .4)),        // the roll's ENERGY climbs as it gets denser
-    'roll speeding up': Math.max(0, Math.min(1, (rate - rate8) / Math.max(2, rate8))) * Math.min(1, rate / (.5 * S.rateMax)),
-    'vocals rising': Math.max(0, Math.min(1, slope('vocals') / .3)),
-    'melody / riser rising': Math.max(0, Math.min(1, slope('other') / .3))
-  };
-  const rising = Math.min(1, Math.max(ev['roll building'], ev['roll speeding up']) + (ev['vocals rising'] + ev['melody / riser rising']) / 2);   // one strong rise is enough
-  const pulled = ((kick.on ? 0 : 1) + (bass.on ? 0 : 1)) / 2;
-  const buildScore = rising * (.5 + .5 * pulled);
-  S.riseT = buildScore >= .5 ? (S.riseT || 0) + .5 : 0;
-  const building = !fullNow && S.riseT >= 2;                                  // a rise that held for 2 s
-  S.buildHist = S.buildHist || []; S.buildHist.push(buildScore); if(S.buildHist.length > 32) S.buildHist.shift();
-  S.tension = fullNow ? (S.tension || 0) * .9 : (S.tension || 0) + .5 * buildScore;      // seconds of build, weighted by how strong
-  if(building) S.buildWhy = Object.entries(ev).filter(([, v]) => v >= .4).map(([k]) => k).concat(kick.on ? [] : ['kick out'], bass.on ? [] : ['bass out']);
-  // DROP: how much the WHOLE picture changes from just before to now, after a build, ranked in this song
-  if(H.length >= 6){
-    const before = H.slice(-6, -1), d = k => H[H.length - 1].p[k] - before.reduce((a, h) => a + h.p[k], 0) / before.length;
-    const change = LANES.reduce((a, l) => a + Math.abs(d(l.k)), 0), kickUp = d('kick'), preBuild = Math.max(...S.buildHist.slice(0, -1), 0);
-    const what = [kickUp > .3 ? 'kick back' : null, d('bass') > .3 ? 'bass back' : null, d('snare') < -.3 || d('hats') < -.3 ? 'roll stopped' : null, d('vocals') < -.3 ? 'vocals cut' : null, d('other') > .3 ? 'melody / synths in' : null].filter(Boolean);
-    if(kickUp > .3 && tNow - (S.lastRelT || -1e9) > 4){
-      S.lastRelT = tNow;
-      const size = change * (.5 + preBuild);
-      S.rel.push(size);
-      const so = S.rel.slice().sort((a, b) => a - b), p75 = so[Math.floor(.75 * (so.length - 1))];
-      const isDrop = tNow - S.lastDropT > 15 && (S.tensionAtRel = Math.max(S.tension || 0, S.lastTension || 0)) >= 3 && preBuild >= .35;   // a real build (3+ s of rising, kick out) then the kick: THE drop
-      if(isDrop){ S.lastDropT = tNow; S.tension = 0; marks.push({ col: head, kind: 'drop' }); line(`${clock()} DROP: ${what.join(', ')} - after a build: ${(S.buildWhy || []).join(', ')} (build ${S.tensionAtRel.toFixed(1)} s strong, peak ${Math.round(preBuild * 100)}%)`, 'drop'); flash('DROP!'); }
-      else if(preBuild < .3){ marks.push({ col: head, kind: 're' }); line(`${clock()} beat comes in: ${what.join(', ') || 'kick'} (no build-up before it)`, 're'); }
-      else { marks.push({ col: head, kind: 're' }); line(`${clock()} re-entry: ${what.join(', ') || 'kick back'} (build before ${Math.round(preBuild * 100)}%)`, 're'); }
+  // ---------------- per beat (~0.5 s), everything relative to THIS song's own groove (tested offline on a recorded song:
+  //                  builds, gaps and both drops on the exact beat, no false drops)
+  const pw10 = d => Math.pow(10, d / 10);
+  const kpk = Math.max(...msg.drumparts.kick), rl = 10 * Math.log10(msg.drumparts.snare.reduce((a, d) => a + pw10(d), 0) / msg.drumparts.snare.length + msg.drumparts.hats.reduce((a, d) => a + pw10(d), 0) / msg.drumparts.hats.length + 1e-12);
+  const H = S.hist || (S.hist = []); H.push({ k: kpk, r: rl }); if(H.length > 4000) H.shift();
+  const twoGroups = xs => { const so = xs.slice().sort((a, b) => a - b); let lo = so[Math.floor(.2 * so.length)], hi = so[Math.floor(.8 * so.length)];
+    for(let it = 0; it < 30; it++){ const c = (lo + hi) / 2, a = xs.filter(x => x < c), b = xs.filter(x => x >= c); if(!a.length || !b.length) break; lo = a.reduce((p, q) => p + q, 0) / a.length; hi = b.reduce((p, q) => p + q, 0) / b.length; } return [(lo + hi) / 2, lo, hi]; };
+  const pct = (xs, q) => { const so = xs.slice().sort((a, b) => a - b); return so[Math.min(so.length - 1, Math.floor(q * so.length))]; };
+  let fullNow = false, building = false;
+  if(H.length >= 40){                                                         // 20 s of this song first
+    const ks = H.map(h => h.k), [c1] = twoGroups(ks), present = ks.filter(k => k > c1), [kc, kweak] = present.length > 8 ? twoGroups(present) : [c1, c1];
+    const strong = kpk > kc, steady = strong && H.length > 1 && H[H.length - 2].k > kc;
+    H[H.length - 1].steady = steady;
+    const grooveRolls = H.filter(h => h.steady).map(h => h.r), grooveHi = grooveRolls.length > 8 ? pct(grooveRolls, .9) : pct(H.map(h => h.r), .7);
+    const silentK = pct(ks, .1), silentR = pct(H.map(h => h.r), .1);
+    fullNow = steady;
+    const loudRoll = rl > grooveHi && !steady;
+    S.above = loudRoll ? (S.above || 0) + 1 : 0;
+    if(S.above === 8 && !S.inBuild){ S.inBuild = true; marks.push({ col: head, kind: 'build' }); line(`${clock()} BUILD - the roll is louder than this song's groove (${rl.toFixed(0)} vs ${grooveHi.toFixed(0)} dB) for 4 s, no steady kick`, 'build'); }
+    if(S.inBuild && S.above) S.buildEnd = tNow;
+    building = S.inBuild && S.above > 0;
+    const collapse = kpk < (kweak + silentK) / 2 && rl < (grooveHi + silentR) / 2;
+    if(S.inBuild && collapse && tNow - S.buildEnd <= 1.5 && !(S.gapT >= S.buildEnd)){ S.gapT = tNow; line(`${clock()} gap - everything drops out`, 'build'); }
+    if(S.inBuild && strong && !loudRoll && rl <= grooveHi && tNow - S.buildEnd <= 4 && tNow - S.lastDropT > 20 && (S.gapT >= S.buildEnd - .5 || steady)){
+      S.lastDropT = tNow; S.inBuild = false; marks.push({ col: head, kind: 'drop' });
+      line(`${clock()} DROP - the kick slams back (${kpk.toFixed(0)} dB) after the build${S.gapT >= S.buildEnd - .5 ? ' and the gap' : ''}`, 'drop'); flash('DROP!');
     }
-  }
-  if(!fullNow) S.lastTension = S.tension;
-  $('bld').textContent = Math.round(buildScore * 100) + '% (tension ' + (S.tension || 0).toFixed(1) + ' s)' + (building ? ' - ' + S.buildWhy.join(', ') : '');
-  if(LOGWS && LOGWS.readyState === 1) try { LOGWS.send(JSON.stringify({ type: 'plan_event', ev: 'stems', t: +tNow.toFixed(1), st: S.state, build: +buildScore.toFixed(2), tension: +(S.tension || 0).toFixed(1), ev2: Object.fromEntries(Object.entries(ev).map(([k, v]) => [k, +v.toFixed(2)])), p: Object.fromEntries(LANES.map(l => [l.k, +l.p.toFixed(2)])), on: LANES.filter(l => l.on).map(l => l.k).join(' '), rate: +rate.toFixed(1) })); } catch(e){}
+    if(S.inBuild && tNow - S.buildEnd > 4){ S.inBuild = false; }
+    if(steady && !S.wasSteady && rl <= grooveHi && tNow - S.lastDropT > 1) line(`${clock()} beat in - steady kick (no build before)`, 're');
+    S.wasSteady = steady;
+    $('bld').textContent = building ? 'BUILDING (roll ' + rl.toFixed(0) + ' vs groove ' + grooveHi.toFixed(0) + ' dB)' : '-';
+  } else $('bld').textContent = 'learning this song (' + Math.round(H.length / 2) + ' / 20 s)';
   const state = fullNow ? (tNow - S.lastDropT < 30 ? 'DROP SECTION' : 'GROOVE') : building ? 'BUILD' : 'BREAK';
   if(state !== S.state){ if(state === 'BUILD') { marks.push({ col: head, kind: 'build' }); line(`${clock()} build-up: ${(S.buildWhy || []).join(', ')}`, 'build'); } S.state = state; }
   $('state').textContent = state; $('state').style.color = { 'DROP SECTION': '#ff2a4f', GROOVE: '#3fd18a', BUILD: '#ffb020', BREAK: '#8a8aa0' }[state];
