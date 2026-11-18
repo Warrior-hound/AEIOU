@@ -203,6 +203,7 @@ class Engine:
         self.sr = sr
         from .classic_drop import ClassicDrop
         self.classic = ClassicDrop(sr)          # classical raw-mix drop detector (events classic_build / classic_drop / classic_reset)
+        self.classic.twin = ClassicDrop(sr, fakeout=True)   # A/B twin (?try=classic,fakeout): events classicb_*
         self.hop = c["hop"]
         self.fhop = self.hop * c["frame_hops"]
         self.nfft = c["nfft"]

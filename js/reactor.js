@@ -61,7 +61,7 @@ AEIOU.mapReactorMessage = function(msg, out){
   const list = Array.isArray(ev) ? ev : (ev !== undefined && typeof ev !== 'object' ? [ev] : []);
   for(const e of list){
     const name = String(typeof e === 'object' && e ? (e.type || e.name || e.event || '') : e).toLowerCase();
-    if(/^classic_/.test(name)){ out.events.push(name); out.classic = msg; continue; }   // classical detector: only ?try=classic uses it
+    if(/^classicb?_/.test(name)){ out.events.push(name); if(/^classicb_/.test(name)) out.classicb = msg; else out.classic = msg; continue; }   // classical detector (classicb_ = its A/B twin, ?try=fakeout)
     if(/kick|onset/.test(name)) out.events.push('kick');
     else if(/snare|clap/.test(name)) out.events.push('snare');
     else if(/hat/.test(name)) out.events.push('hat');

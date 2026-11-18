@@ -554,7 +554,7 @@ class AudioEngine {
       else if(ev === 'snare'){ this.snare = 1; this.reactorHasKicks = now; this.events.push('snare'); }
       else if(ev === 'hat'){ this.hat = 1; this.events.push('hat'); }
       else if(ev === 'drop'){ if(now - this.lastDrop > 4) this._drop(now); }
-      else if(/^classic_/.test(ev)) this.events.push(ev);            // classical drop detector (reactor) -> main.js, ?try=classic only
+      else if(/^classicb?_/.test(ev)) this.events.push(ev);          // classical drop detector (+ its A/B twin) -> main.js, ?try=classic only
       else if(ev === 'breakdown'){ if(!this.breakdown){ this.breakdown = true; this.breakdownAt = now; this.events.push('breakdown'); } }
     }
     this.silent = L.silence === true;

@@ -33,7 +33,9 @@ def _two_groups(x):
 
 
 class ClassicDrop:
-    def __init__(self, sr):
+    def __init__(self, sr, fakeout=False):
+        self.fakeout = fakeout    # A/B: the Indian Spirit fix (fake-out then real drop); the twin detector runs with it on
+        self.twin = None
         self.sr = sr
         self.hop10 = int(round(sr * 0.01))
         self.win = np.hanning(N_FFT)
@@ -82,6 +84,9 @@ class ClassicDrop:
         feat = dict(sub=db(self.m_sub), kick=db(self.m_kick), mid=db(self.m_mid), high=db(self.m_high), air=db(self.m_air),
                     centroid=float((self.f * pw).sum() / (pw.sum() + 1e-12)), flux=flux)
         self.step(feat, t, ev)
+        if self.twin is not None:                     # A/B twin: same readings, its events renamed classicb_*
+            ev2 = []; self.twin.step(feat, t, ev2)
+            for e in ev2: e["type"] = "classicb_" + e["type"][8:]; ev.append(e)
 
     def start_recording(self, path):
         """record the raw READINGS (numbers only, never audio) per 0.5 s while music plays, in the stems.py 'raw' format,
@@ -138,8 +143,8 @@ class ClassicDrop:
         # ZERO: true digital silence (the player stopped / the gap between songs) for > 1 s ends any open vacuum. The quiet
         # right before a drop is NOT zero (reverb tails, noise ~ -20 dB): it stays part of the drop.
         self.zero_s = getattr(self, "zero_s", 0.0) + 0.01 if max(low, lvl) < -90 else 0.0
-        if self.zero_s > 1.0 and self.vac_t is not None:
-            self.vac_t = None; self.dip = None; self.back_t = None
+        if self.zero_s > 1.0 and (self.vac_t is not None or self.fakeout):
+            self.vac_t = None; self.dip = None; self.back_t = None; self.last_build_t = -1e9
         loud = [q for q, v in (("centroid", cen_s), ("air", air_s), ("roll", flux_s)) if sound and v > st[{"centroid": "cen", "air": "air", "roll": "flux"}[q]]]
         # a BREAKDOWN: the low end 6 dB+ under the groove level without a break for 8 s+ (it may not vanish - Mandala keeps
         # some low end in its breakdown) counts as a vacuum too; short dips inside a build don't
@@ -157,13 +162,21 @@ class ClassicDrop:
                 d["dsaid"] = True; ev.append(dict(type="classic_dip", t=t, depth=round(float(d["ref"] - d["min"]), 1)))
             if d["why"] and not d.get("said") and d["ref"] - d["min"] >= 12:
                 d["said"] = True; self.last_ev = ("build", round(t, 2)); ev.append(dict(type="classic_build", t=t, why=",".join(sorted(d["why"]))))
+            if self.fakeout and d["why"]: self.last_build_t = t; self.last_build_why = set(d["why"])   # TENSION MEMORY: a build carries 16 s
         elif self.vac_t is not None:
             d = self.dip; depth = d["ref"] - d["min"]
             real = depth >= 12                       # a real vacuum: the low end down to < 6 % of its power (drops measured: 14-58 dB)
             slam = low > st["full"] and max(self.risebuf[(self.k - 1 - q) % 50] for q in range(4)) >= st["kick"]
-            if slam and d["down"] >= 1.0 and real and d["why"] and t - self.last_drop > 20:
-                self.last_ev = ("drop", round(t, 2)); ev.append(dict(type="classic_drop", t=t, depth=round(float(depth), 1), down=round(float(d["down"]), 2), why=",".join(sorted(d["why"]))))
-                self.last_drop = t; self.vac_t = None
+            if self.fakeout:                          # A/B fix: fake-out then the real drop (Indian Spirit)
+                recent = t - getattr(self, "last_build_t", -1e9) <= 16          # a build heard in the last 16 s (its own dip may have closed)
+                why = d["why"] or (getattr(self, "last_build_why", set()) if recent else set())
+                long_enough = d["down"] >= 1.0 or (recent and depth >= 12 and d["down"] >= 0.5)   # one beat of total stop after a build
+                spaced = t - self.last_drop > 20 or depth >= getattr(self, "last_depth", 99)     # the real drop right after a fake-out
+            else:
+                why = d["why"]; long_enough = d["down"] >= 1.0; spaced = t - self.last_drop > 20
+            if slam and long_enough and real and why and spaced:
+                self.last_ev = ("drop", round(t, 2)); ev.append(dict(type="classic_drop", t=t, depth=round(float(depth), 1), down=round(float(d["down"]), 2), why=",".join(sorted(why))))
+                self.last_drop = t; self.last_depth = depth; self.vac_t = None; self.last_build_t = -1e9
             elif lowpk >= st["full"]:                 # back at FULL strength (not just partly - a pre-drop bass hit / riser)
                 if self.back_t is None and d.get("dsaid") and not d.get("bsaid") and (not d["why"] or not real):   # PICK-UP: the beat is back
                     # (not inside a deep vacuum WITH a build: a drop is coming there - a pre-drop hit must not fire early)
@@ -186,4 +199,5 @@ class ClassicDrop:
         """the reactor heard real silence for gap_s seconds and then sound again (pause or next song). A short one can be the
         silence right before a drop - keep everything; a long one (> 5 s) cancels an open dip; true digital silence > 1 s (between songs) does too (see ZERO) (the music coming back is not a drop)."""
         if gap_s > 5.0:                                   # (digital silence between songs is handled in step(): see ZERO)
-            self.vac_t = None; self.dip = None; self.back_t = None
+            self.vac_t = None; self.dip = None; self.back_t = None; self.last_build_t = -1e9
+        if self.twin is not None: self.twin.on_gap(gap_s)

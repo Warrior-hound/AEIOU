@@ -342,7 +342,10 @@ const beatSec = () => 60 / audio.bpm;
 
 function handleEvents(){
   const F = audio.F;
-  for(const ev of F.events){
+  for(let ev of F.events){
+    // A/B ?try=classic,fakeout: the twin detector (Indian Spirit fix) drives the show and the perfection one is ignored; else the reverse
+    if(/^classicb_/.test(ev)){ if(!TRY.has('fakeout')) continue; ev = 'classic_' + ev.slice(9); }
+    else if(/^classic_/.test(ev) && TRY.has('fakeout')) continue;
     if(ev === 'beat'){
       const b = audio.lastBeatInt;
       { const F0 = audio.F; armTick(b, F0.downAnchor !== undefined ? (((F0.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4); }
@@ -414,7 +417,7 @@ function handleEvents(){
       else triggerDrop(true, 'reactor drop');
     } else if(ev === 'classic_dip' || ev === 'classic_back'){       // try=classic: the show BREATHES with the low end between drops
       if(!TRY.has('classic') || IS_OUTPUT || S.show !== 'party') continue;
-      const c = (audio.reactor && audio.reactor.latest) || {};
+      const c0 = (audio.reactor && audio.reactor.latest) || {}, c = { classic: TRY.has('fakeout') ? c0.classicb : c0.classic };
       if(ev === 'classic_dip'){ CH.dipOn = true; CH.dipT = performance.now() / 1000; }
       else {
         const depth = +((c.classic && c.classic.depth) || 0), k = clamp(depth / 24, .2, 1);
@@ -430,7 +433,7 @@ function handleEvents(){
       LOGWS.send({ type: 'plan_event', ev: 'classic', src: 'show', k: ev.slice(8) });
     } else if(ev === 'classic_drop' || ev === 'classic_build' || ev === 'classic_reset'){   // the classical raw-mix detector (reactor)
       if(!TRY.has('classic') || IS_OUTPUT) continue;
-      const c = (audio.reactor && audio.reactor.latest && audio.reactor.latest.classic) || {};
+      const c = (audio.reactor && audio.reactor.latest && (TRY.has('fakeout') ? audio.reactor.latest.classicb : audio.reactor.latest.classic)) || {};
       LOGWS.send({ type: 'plan_event', ev: 'classic', src: 'show', k: ev.slice(8), depth: c.depth, down: c.down, why: c.why });
       if(ev === 'classic_drop') CH.dipOn = false;
       if(ev === 'classic_drop' && S.show === 'party') triggerDrop(true, 'classic: low end slams back after ' + (c.down || '?') + ' s down (' + (c.depth || '?') + ' dB), build: ' + (c.why || '?'), c.depth !== undefined ? clamp((c.depth - 8) / 24, 0, 1) : undefined);
