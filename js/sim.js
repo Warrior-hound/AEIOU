@@ -28,6 +28,7 @@ uniform highp sampler2D u_sh1;
 uniform mat4 u_pv0; uniform mat4 u_pv1;
 uniform vec3 u_pp0; uniform vec3 u_pp1;
 uniform float u_gain;
+uniform float u_two;
 uniform int u_self;
 out vec4 o;
 vec3 proj(mat4 pv, vec3 pp, highp sampler2D sh, float half_){
@@ -51,7 +52,7 @@ vec3 proj(mat4 pv, vec3 pp, highp sampler2D sh, float half_){
 }
 void main(){
   if(u_self == 1){ o = vec4(.05, .05, .06, 1.); return; }
-  vec3 light = proj(u_pv0, u_pp0, u_sh0, 0.) + proj(u_pv1, u_pp1, u_sh1, 1.);
+  vec3 light = proj(u_pv0, u_pp0, u_sh0, 0.) + proj(u_pv1, u_pp1, u_sh1, 1.) * u_two;
   vec3 c = v_alb * (light * u_gain + vec3(.012, .012, .016));
   c = c / (1. + c);
   o = vec4(pow(c * 1.15, vec3(1. / 2.2)), 1.);
@@ -109,6 +110,7 @@ const S = {
       const u = {}; const loc = n => (n in u) ? u[n] : (u[n] = gl.getUniformLocation(p, n));
       return { p, loc };
     };
+    if(R.CORNER){ this.target = [.6, 1.8, .6]; this.dist = 2.7; this.yaw = -.62; this.pitch = -.15; }   // standing in the room, facing the corner
     this.room = mk(ROOM_FS, 'room'); this.depth = mk(DEPTH_FS, 'depth'); this.blit = mk(BLIT_FS, 'blit');
     const v = [];
     R.boxes.forEach(b => boxTris(b, v));
@@ -173,7 +175,7 @@ const S = {
     gl.uniformMatrix4fv(P.loc('u_mvp'), false, mvp);
     gl.uniformMatrix4fv(P.loc('u_pv0'), false, this.pv[0]); gl.uniformMatrix4fv(P.loc('u_pv1'), false, this.pv[1]);
     gl.uniform3fv(P.loc('u_pp0'), SR.projectors[0].pos); gl.uniform3fv(P.loc('u_pp1'), SR.projectors[1].pos);
-    gl.uniform1f(P.loc('u_gain'), 5.0);
+    gl.uniform1f(P.loc('u_gain'), 5.0); gl.uniform1f(P.loc('u_two'), SR.oneProj ? 0 : 1);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, outTex); gl.uniform1i(P.loc('u_out'), 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.sh[0].t); gl.uniform1i(P.loc('u_sh0'), 1);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.sh[1].t); gl.uniform1i(P.loc('u_sh1'), 2);

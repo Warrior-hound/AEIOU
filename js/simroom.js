@@ -135,6 +135,56 @@ R.buildMapping = function(){
   return { version: 1, simRev: R.REV, split: 2, wall: 'auto', wallDim: 0.28, room: R.room(), outputs: [{ warp: [[0, 0], [1, 0], [1, 1], [0, 1]], shapes: out0 }, { warp: [[0, 0], [1, 0], [1, 1], [0, 1]], shapes: out1 }] };
 };
 
+// ---- CORNER ROOM (sim.html?room=corner): ONE projector thrown up into a corner - the ceiling, a steep left wall and a big right
+// wall in one beam, with a pendant lamp in it. The mapping is generated from the true geometry: 3 'show' surfaces (exact real
+// aspect) + a black mask over the lamp - what you would get by aligning the test card perfectly in the real room.
+if(typeof location !== 'undefined' && /[?&]room=corner\b/.test(location.search)){
+  const H = 2.6;
+  R.CORNER = true; R.REV = 'corner1'; R.oneProj = true;
+  R.boxes = [
+    { n: 'floor', min: [0, -.05, 0], max: [5, 0, 5], alb: DARK },
+    { n: 'wallA', min: [0, 0, -.1], max: [5, H, 0], alb: WALL },                 // right wall
+    { n: 'wallB', min: [-.1, 0, 0], max: [0, H, 5], alb: WALL },                 // left wall
+    { n: 'ceiling', min: [-.1, H, -.1], max: [5, H + .1, 5], alb: WALL },
+    { n: 'lampShade', min: [1.12, H - .34, .82], max: [1.48, H - .2, 1.18], alb: [.86, .83, .76] },
+    { n: 'lampCord', min: [1.29, H - .2, .99], max: [1.31, H, 1.01], alb: DARK }
+  ];
+  R.prisms = [];
+  R.projectors = [
+    { name: 'A', pos: [1.5, 1.0, 3.3], target: [.9, 2.0, 0], vfov: 36, aspect: 16 / 9 },
+    { name: 'B', pos: [4.6, .3, 4.6], target: [4.6, 0, 4.5], vfov: 10, aspect: 16 / 9 }      // unused (switched off)
+  ];
+  R.room = () => {
+    const cs = n => [[0, 0], [1, 0], [1, 1], [0, 1]].map(c => R.unproject(0, c[0], c[1], n, 0));
+    return { fixed: true, params: { wA: 5, wB: 5, h: H, angle: 90, viewer: [2.6, 1.6, 2.6] },
+             outputs: [{ wall: 0, corners: cs([0, 0, 1]) }, { wall: 1, corners: cs([1, 0, 0]) }] };
+  };
+  R.buildMapping = function(){
+    const P = corners => corners.map(c => R.project(0, c).map(r4));
+    const surf = (name, s, corners, aspect) => ({ name, tag: 'wall', group: 'surfaces', type: 'quad', pts: P(corners), fill: 'show', border: 'auto', role: 'auto', surf: s, aspect: r4(aspect) });
+    // the lamp as the projector sees it: convex hull of the shade + cord corners, grown a little
+    const pts = [];
+    R.boxes.filter(b => /^lamp/.test(b.n)).forEach(b => { for(let k = 0; k < 8; k++) pts.push(R.project(0, [k & 1 ? b.max[0] : b.min[0], k & 2 ? b.max[1] : b.min[1], k & 4 ? b.max[2] : b.min[2]])); });
+    pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    pts.forEach(p => { while(lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); });
+    pts.slice().reverse().forEach(p => { while(up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); });
+    const hull = lo.slice(0, -1).concat(up.slice(0, -1));
+    const cx = hull.reduce((a, p) => a + p[0], 0) / hull.length, cy = hull.reduce((a, p) => a + p[1], 0) / hull.length;
+    const lamp = { name: 'lamp', tag: 'other', group: 'surfaces', type: 'poly', mask: true, fill: 'auto', border: 'auto', role: 'auto',
+                   pts: hull.map(p => [r4(cx + (p[0] - cx) * 1.12), r4(cy + (p[1] - cy) * 1.12)]) };
+    const shapes = [
+      surf('ceiling', 'ceiling', [[0, H, 1.9], [3.4, H, 1.9], [3.4, H, 0], [0, H, 0]], 3.4 / 1.9),
+      surf('left wall', 'side', onB(0, 1.7, 0, H, 0), 1.7 / H),
+      surf('right wall', 'main', onA(0, 3.4, 0, H, 0), 3.4 / H),
+      lamp
+    ];
+    const I = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    return { version: 1, simRev: R.REV, split: 2, wall: 'auto', wallDim: .28, surfMode: 'auto', room: R.room(), outputs: [{ warp: I, shapes }, { warp: I.map(p => p.slice()), shapes: [] }] };
+  };
+}
+
 if(typeof module !== 'undefined' && module.exports) module.exports = R;
 else { root.AEIOU = root.AEIOU || {}; root.AEIOU.simRoom = R; }
 })(typeof window !== 'undefined' ? window : globalThis);

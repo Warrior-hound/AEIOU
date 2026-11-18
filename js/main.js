@@ -203,6 +203,11 @@ const D = {
       if(S.show === 'gathering'){ L1.speed *= .6; if(L2) L2.speed *= .6; combo.fx.edge = 0; combo.fx.sort = 0; combo.fx.glitch *= .3; }
       if(isJourney(combo)){ combo.L[1] = null; combo.amt2 = 0; combo.fx.edge = 0; combo.fx.sort = 0; combo.fx.glitch = 0; }   // a clean journey
       if(flavor === 'techno'){ combo.fx.edge = 0; combo.fx.sort = 0; combo.fbHue = 0; combo.fb = Math.min(combo.fb, .45); }
+      // FEEDBACK TUNNEL (a variation, ~1 in 9 scenes): every frame shrinks and turns into the centre, and the live picture gives way
+      // to its echoes there - the pattern becomes an endless tunnel of itself. It falls at the music's smooth pace (no kick jerk).
+      if(S.show !== 'gathering' && !solo && !isJourney(combo) && Math.random() < .11){
+        combo.tun = 1; combo.tunRot = pick([-1, 1]) * rnd(.004, .012); combo.fbHue = flavor === 'techno' ? 0 : rnd(.015, .05);
+      }
       const sig = g1 + '-' + g2 + '-' + L1.xf;
       combo.sig = sig;
       best = combo;
@@ -225,7 +230,7 @@ const D = {
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b28' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b29' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
@@ -790,6 +795,9 @@ function buildState(dt){
   const mTau = mTgt < master ? 0.3 : 0.06;
   master += (mTgt - master) * (1 - Math.exp(-dt / (blackout ? 0.25 : mTau)));
   const fb = lerp(cA.fb, cB ? cB.fb : cA.fb, m);
+  const tun = lerp(cA.tun || 0, cB ? (cB.tun || 0) : (cA.tun || 0), m), fr60 = dt * 60;
+  const tunZ = Math.pow(1 - (.01 + .014 * clamp(mtRate, .3, 2.5)), fr60);           // the fall: faster when the music drives, never on a kick
+  const tunR = lerp(cA.tunRot || 0, cB ? (cB.tunRot || 0) : (cA.tunRot || 0), m) * (.6 + .4 * clamp(mtRate, .3, 2.5)) * fr60;
   const fx = ref.fx;
   const ang = fx.sortAng;
   const st = {
@@ -800,9 +808,9 @@ function buildState(dt){
     L: travel([layerPack(cA.L[0], F, I), layerPack(cA.L[1], F, I), cB ? layerPack(cB.L[0], F, I) : null, cB ? layerPack(cB.L[1], F, I) : null], cB ? m : -1),
     blendA: cA.blend, amtA: cA.amt2 * midiAmt2, blendB: cB ? cB.blend : 0, amtB: cB ? cB.amt2 * midiAmt2 : 0,
     mix: m, trans: D.trans,
-    fb: clamp(fb * midiFb * (0.85 + 0.15 * F.energy + .1 * calm) * (1 + sk * ((SD[7] + 1 - SD[4]) / 2 - .5) * .5), 0, .8),   /* trails never pile up into a haze */
-    fbZoom: lerp(cA.fbZoom, cB ? cB.fbZoom : cA.fbZoom, m) + F.kick * I * 0.012 + F.drop * 0.02 + F.build * 0.025,
-    fbRot: lerp(cA.fbRot, cB ? cB.fbRot : cA.fbRot, m) * (1 + 2 * F.build),
+    fb: lerp(clamp(fb * midiFb * (0.85 + 0.15 * F.energy + .1 * calm) * (1 + sk * ((SD[7] + 1 - SD[4]) / 2 - .5) * .5), 0, .8), Math.pow(.92, fr60), tun),   /* trails never pile up into a haze */
+    fbZoom: lerp(lerp(cA.fbZoom, cB ? cB.fbZoom : cA.fbZoom, m) + F.kick * I * 0.012 + F.drop * 0.02 + F.build * 0.025, tunZ, tun),
+    fbRot: lerp(lerp(cA.fbRot, cB ? cB.fbRot : cA.fbRot, m) * (1 + 2 * F.build), tunR, tun), tun,
     fbHue: lerp(cA.fbHue, cB ? cB.fbHue : cA.fbHue, m) + midiHue,
     fx: {
       glitch: clamp(F.snare * I * hype * fx.glitch * midiGlitch * (1 - .8 * calm) * (1 + sk * (SD[2] * .8 + SD[6] * .4 - .6)) + F.drop * .15 * (fx.glitch > 0 ? 1 : 0), 0, 1.2),

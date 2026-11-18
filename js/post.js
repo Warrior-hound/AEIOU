@@ -27,6 +27,7 @@ uniform float u_amtB;
 uniform float u_mix;
 uniform int   u_trans;
 uniform float u_fb;
+uniform float u_tun;     // feedback tunnel: the live picture gives way to its own echoes toward the centre
 uniform float u_zoom;
 uniform float u_rot;
 uniform float u_hue;
@@ -124,6 +125,7 @@ void main(){
   vec2 fuv = (c / vec2(u_aspect, 1.) + .5 - u_view.xy) / u_view.zw;
   vec3 prev = max(hueShift(texture(u_prev, fuv).rgb, u_hue), 0.);
   float inb = step(0., fuv.x) * step(fuv.x, 1.) * step(0., fuv.y) * step(fuv.y, 1.);
+  col *= mix(1., smoothstep(.03, .4, length((g - .5) * vec2(u_aspect, 1.))), u_tun);
   col = max(col, prev * u_fb * inb);
   o = vec4(min(col, vec3(64.)), 1.);
 }`;

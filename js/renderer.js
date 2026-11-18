@@ -281,7 +281,7 @@ class Renderer {
     this._f(P, 'u_amtA', amtA); this._f(P, 'u_amtB', amtB);
     this._f(P, 'u_mix', fading ? st.mix : 0);
     this._i(P, 'u_trans', st.trans | 0);
-    this._f(P, 'u_fb', fr.trails ? st.fb : 0);
+    this._f(P, 'u_fb', fr.trails ? st.fb : 0); this._f(P, 'u_tun', fr.trails ? (st.tun || 0) : 0);
     this._f(P, 'u_zoom', st.fbZoom); this._f(P, 'u_rot', st.fbRot); this._f(P, 'u_hue', st.fbHue);
     this._f(P, 'u_aspect', fr.aspect);
     this._v4(P, 'u_view', fr.view);

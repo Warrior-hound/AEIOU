@@ -810,7 +810,7 @@ const API = {
     const had = load();
     // simulator: (re)build the default mapping when none is stored or the simulated room changed since it was saved
     if(A.SIM_MODE && STUDIO){ if(!had){ M = normalize(Object.assign(blank(), { wall: 'black', room: A.simRoom ? A.simRoom.room() : undefined })); changed(true); } }
-    else if(A.SIM_MODE && A.simRoom && (!had || (A.simRoom.REV && M.simRev !== A.simRoom.REV && !M.userEdited))){ M = normalize(A.simRoom.buildMapping()); changed(true); }
+    else if(A.SIM_MODE && A.simRoom && (!had || (A.simRoom.REV && M.simRev !== A.simRoom.REV && (!M.userEdited || A.simRoom.CORNER || /^corner/.test(M.simRev || ''))))){ M = normalize(A.simRoom.buildMapping()); changed(true); }
     if(A.SIM_MODE && A.simRoom && !(M.room && M.room.fixed)){ M.room = A.simRoom.room(); }
     M = normalize(M);
     if(bc) bc.addEventListener('message', e => {
