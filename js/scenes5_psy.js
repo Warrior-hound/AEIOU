@@ -661,7 +661,10 @@ vec3 gen(vec2 p){
   float SP = min(u_aspect * .5, 1.75) * 2. / 7.;
   float ci = clamp(floor(p.x / SP + 3.5), 0., 6.);
   float cx = (ci - 3.) * SP;
-  vec2 q = p - vec2(cx, 0.);
+  float dir = mod(ci, 2.) * 2. - 1.;                                       // neighbours turn opposite ways
+  float bstep = floor(u_beatPos) + smoothstep(0., .3, fract(u_beatPos));    // a snap forward on every beat
+  float bob = SP * .12 * sin(u_mtime * .6 + ci * .9) * (.5 + .5 * u_energy); // the balls float in a slow wave
+  vec2 q = rot(dir * (u_mtime * .25 + bstep * TAU / 12.)) * (p - vec2(cx, bob));   // each ball's symbol + petals rotate
   float r = length(q), a = atan(q.y, q.x);
   float e = fftAt(.02 + ci * .09);
   float rise = (u_build > .01 ? fract(u_beatPos / 16.) * 7.5 : -1.) ;

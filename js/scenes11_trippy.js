@@ -24,8 +24,9 @@ float sdTri(vec2 p, vec2 a, vec2 b, vec2 c){
 vec3 gen(vec2 p){
   float px = length(fwidth(p)), t = u_mtime, cd = 3.2;
   float N = 26. + floor(hS(1.) * 18.);
-  mat2 Ra = rot(t * .06 + hS(2.) * 6.28), Rb = rot(.35 * sin(t * .043));
-  float blast = 1. + 1.5 * u_drop + .25 * u_build;                     // the drop blows the shards outward
+  float bstep = floor(u_beatPos) + smoothstep(0., .3, fract(u_beatPos));
+  mat2 Ra = rot(t * .06 + bstep * TAU / 24. + hS(2.) * 6.28), Rb = rot(.35 * sin(t * .043));   // turns, snapping on every beat
+  float blast = 1. + 1.5 * u_drop + .25 * u_build + .18 * u_kick * bpulse(3.);   // the drop blows them out; every kick bursts them
   float sw = floor(u_beatPos), fast = step(.45, u_hype);
   vec3 col = vec3(0.);
   for(int i = 0; i < 44; i++){
