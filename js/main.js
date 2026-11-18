@@ -70,6 +70,8 @@ const G = A.GENS, NG = G.length;
 const gi = name => G.findIndex(g => g.name === name);
 
 // ------------------------------------------------------------------ settings
+// A/B SWITCHES: ?try=drops,tunnel turns new behaviour on for a comparison; without ?try the show is exactly the approved build
+const TRY = new Set((new URLSearchParams(location.search).get('try') || '').split(',').map(x => x.trim()).filter(Boolean));
 const DEFAULTS = { scale: 0.8, autoQ: true, layout: 'span', view: 'full', gain: 1, intensity: 1, flashAmt: 0.35,
   trails: true, autoPal: true, auto: true, phrase: 32, deviceId: '', visLat: 30, reactor: false, echoBeats: 1, debug: false, flavor: 'auto', show: 'gathering', ember: true, smart: true, ai: false, aiEvery: 2, vib: 1, bright: 1 };
 let S = Object.assign({}, DEFAULTS);
@@ -225,7 +227,7 @@ const D = {
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b36' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b37' + (TRY.size ? ' try=' + [...TRY].join(',') : '') }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
@@ -251,7 +253,7 @@ const D = {
     // ENTRANCES / EXITS: the new scene travels in while the old one leaves (slide / fly-through / spin / drop)
     this.mt = 0;
     if(journeyOn() && q.c.L[0] && !q.evo){ const F = audio.F, b = audio.lastBeatInt; q.c.L[0].ride = { b0: b + (F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : 0) }; q.c.midDone = true; q.c.L[0].ma = null; this.mt = 2; this.mdir = [1, 0]; this.trans = 0; if(isJourney(this.A)){ this.dur = Math.min(this.dur, beatSec() * 1.5); this.A.exitBoost = true; } }
-    else if(!q.evo && isJourney(this.A)){ this.mt = 2; this.mdir = [1, 0]; this.trans = 0; this.dur = Math.min(this.dur, beatSec() * 1.5); this.A.exitBoost = true; }   // leaving a journey: a warp-speed exit
+    else if(!q.evo && isJourney(this.A)){ this.mt = 2; this.mdir = [1, 0]; this.trans = 0; this.dur = Math.min(this.dur, beatSec() * (TRY.has('tunnel') ? 4 : 1.5)); this.A.exitBoost = true; }   // leaving a journey: a warp-speed exit
     else if(q.trans === undefined && Math.random() < .33){   /* an extra variation: about a third of transitions travel */
       const orient = q.c.L[0] && G[q.c.L[0].g].orient;
       this.mt = wpick([1, 2, 3, 4], k => [2, 2, orient ? 0 : 1.5, 1][k - 1]);
@@ -337,6 +339,7 @@ function handleEvents(){
   for(const ev of F.events){
     if(ev === 'beat'){
       const b = audio.lastBeatInt;
+      { const F0 = audio.F; armTick(b, F0.downAnchor !== undefined ? (((F0.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4); }
       if(SHOW.countAt >= 0){
         const left = SHOW.countAt - b;
         if(left <= 0) startParty('countdown'); else if(left <= 4) toast('PARTY IN ' + left);
@@ -488,6 +491,7 @@ function onChange(c){
   // a scene is seen for at least 8 bars before an ordinary change replaces it; small tweaks at most every 4 bars
   const fresh = b - D.lastNewBeat < 32 || !!D.q, medOk = !fresh && b - CH.lastMedium >= 32, smallOk = b - CH.lastSmall >= 16;
   const mk = (mood, fl) => D.make(mood, undefined, fl || (D.B || D.A).flavor || FL.cur);
+  if(TRY.has('drops') && ARM.on && /lift|kick_return|kick_in|bass_change/.test(c.kind)){ triggerDrop(true, 'armed: ' + c.kind); CH.note('change: ' + label + ' -> the drop'); return; }
   switch(c.kind){
     case 'kick_return': case 'kick_in':
       if(performance.now() / 1000 - audio.lastDrop > 4 && CH.kickAwayB !== undefined && b - CH.kickAwayB >= 8 && b - D.lastNewBeat >= 16){ triggerDrop(true, 'kick return'); }   // the kick was really gone (2+ bars)
@@ -527,7 +531,22 @@ function showpieceScene(){
   CH.showLast = gi; CH.showT = performance.now() / 1000;
   const c = D.make('hard', gi, chooseFlavor(true)); c.L[1] = null; c.amt2 = 0; return c;
 }
+// DROP ANTICIPATION (try=drops): like a listener, the show knows a drop is coming once the song builds (a build or a breakdown,
+// 2+ bars) and stays ARMED however long the drop is stalled. While armed, the drop fires the moment the music arrives: the
+// reactor's drop, a lift, the kick / bass coming back, the return after a pre-drop stop, or the first bar's "1" where kick AND
+// bass are back after the build. Unarmed, the usual strict rules apply (no drops in wrong places).
+const ARM = { on: false, b0: 0, bb: 0, quietB: 0 };
+function armTick(b, toDown){
+  if(!TRY.has('drops') || S.show !== 'party') return;
+  const F = audio.F, building = F.build > .35 || F.breakdown;
+  if(building){ ARM.bb++; ARM.quietB = 0; if(!ARM.on && ARM.bb >= 8){ ARM.on = true; ARM.b0 = b; CH.note('drop armed (' + (F.breakdown ? 'breakdown' : 'build') + ')'); } }
+  else { ARM.bb = 0; if(ARM.on) ARM.quietB++; }
+  if(!ARM.on) return;
+  if(ARM.quietB > 0 && toDown === 0 && F.kick > .5 && F.bass > .45 && !F.silent){ triggerDrop(true, 'armed: the music arrived'); return; }
+  if(ARM.quietB > 24 || b - ARM.b0 > 192){ ARM.on = false; CH.note('drop disarmed (no drop came)'); }    // a false alarm: back to normal
+}
 function triggerDrop(auto, src){
+  if(TRY.has('drops')){ ARM.on = false; ARM.bb = 0; ARM.quietB = 0; }
   const bNow = audio.lastBeatInt;
   if(auto && bNow - (CH.lastDropB !== undefined ? CH.lastDropB : -999) < 32){ return; }   /* a real drop never follows another within 8 bars */
   CH.lastDropB = bNow; CH.note('drop (' + (src || (auto ? 'auto' : 'manual')) + ')');
@@ -537,6 +556,7 @@ function triggerDrop(auto, src){
   flashCol = [1, 1, 1];
   if(!auto) audio.drop = 1;
   let c = D.make('hard', undefined, chooseFlavor(true));
+  if(TRY.has('drops')) for(let k = 0; k < 6 && G[c.L[0].g].energy < .55; k++) c = D.make('hard', undefined, c.flavor);   // the drop scene: never a calm pattern
   // SHOWPIECE MOMENT: some drops (about 1 in 3, at most every 4 min) bring a giant neon face mask or a dragon, alone on stage
   if(auto && S.show === 'party' && !journeyOn() && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
     const sc = showpieceScene(); if(sc){ c = sc; CH.note('showpiece: ' + G[c.L[0].g].name); } }
@@ -699,7 +719,7 @@ function rideShape(el){
            rush: drop * .28 - crest * .06 };
 }
 function rideTick(dt){
-  if(D.B && D.A && D.A.exitBoost && D.A.L[0]){ const L = D.A.L[0]; L.tOff = (L.tOff || 0) + dt * 6 * (audio.bpm || 120) / 120; }   // rockets out of the tunnel
+  if(D.B && D.A && D.A.exitBoost && D.A.L[0]){ const L = D.A.L[0]; L.tOff = (L.tOff || 0) + dt * (TRY.has('tunnel') ? 14 * D.mix * D.mix : 6) * (audio.bpm || 120) / 120; }   // rockets out of the tunnel (try=tunnel: accelerating)
   const L0 = D.A && D.A.L[0]; if(!L0 || !L0.ride) return;
   const r = rideShape((audio.F.beatPos || audio.lastBeatInt) - L0.ride.b0);
   L0.tOff = (L0.tOff || 0) + dt * (r.speed - 1) * .8 * (audio.bpm || 120) / 120;    // the speed surges ride on top of the music clock
@@ -817,6 +837,10 @@ function buildState(dt){
     fft: F.fft.slice(), trails: S.trails, flavor: (cB || cA).flavor || FL.cur, strobeOk: strobeOn, show: S.show, aiOn: !!S.ai,
     room: { mode: RS.mode, amt: (document.getElementById('roomFx') || {}).checked ? RS.amt * (master < 0.002 ? 0 : master) : 0, dir: RS.dir, n: RS.n, seed: RS.seed }   /* Room FX box (default off) */
   };
+  if(TRY.has('tunnel') && D.B && D.A && D.A.exitBoost && st.trails !== false){
+    const e = D.mix, hz = Math.sin(Math.PI * Math.min(1, e * 1.15)) * Math.min(1, e * 3);   // builds up with the speed, gone as we land
+    st.fb = Math.max(st.fb, .5 + .42 * hz); st.fbZoom = st.fbZoom + (1.075 - st.fbZoom) * hz; st.fbRot *= 1 - hz; st.fbHue = st.fbHue * (1 - hz);
+  }
   return st;
 }
 
