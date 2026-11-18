@@ -142,8 +142,8 @@ const MS = {
       }
       T.scores.push(score);
       if(kind){
-        if(kind === 'DROP') T.lastDropT = this.t;
-        res = { kind, score: +score.toFixed(2), contrast: +contrast.toFixed(2), novelty: +novelty.toFixed(2), beforeBars: +el.toFixed(2), onBar1: at.beatInBar === 0, beat: at.beatInBar + 1, bar: T.bars.length,
+        if(kind === 'DROP'){ T.lastDropT = this.t; T.dropMax = Math.max(T.dropMax || 0, score); }
+        res = { kind, mag: kind === 'DROP' ? +(score / T.dropMax).toFixed(2) : 0, score: +score.toFixed(2), contrast: +contrast.toFixed(2), novelty: +novelty.toFixed(2), beforeBars: +el.toFixed(2), onBar1: at.beatInBar === 0, beat: at.beatInBar + 1, bar: T.bars.length,
           what: ['loud', 'low', 'mids', 'bright', 'kick', 'perc'].map((nm, d) => [nm, zn[d] - ref[d]]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0] + ' +' + x[1].toFixed(1)) };
         this.emit('release', res);
       }

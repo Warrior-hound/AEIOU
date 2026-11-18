@@ -539,26 +539,27 @@ if(TRY.has('drops') && A.MUSICSTUDY && !IS_OUTPUT){
   A.MUSICSTUDY.init();
   A.MUSICSTUDY.onEvent = e => {
     if(e.k === 'release' || e.k === 'track' || e.k === 'section') LOGWS.send(Object.assign({ type: 'plan_event', ev: 'study', src: 'show' }, e));
-    if(e.k === 'release' && e.kind === 'DROP' && S.show === 'party') triggerDrop(true, 'study: drop (release ' + e.score + ', biggest: ' + (e.what || []).join(' ') + ')');
+    if(e.k === 'release' && e.kind === 'DROP' && S.show === 'party') triggerDrop(true, 'study: drop ' + Math.round(e.mag * 100) + '% (release ' + e.score + ', biggest: ' + (e.what || []).join(' ') + ')', e.mag);
   };
 }
-function triggerDrop(auto, src){
+function triggerDrop(auto, src, mag){
   if(TRY.has('drops') && auto && !/^study:/.test(src || '')) return;          // try=drops: only the study detector fires drops
   const bNow = audio.lastBeatInt;
   if(auto && bNow - (CH.lastDropB !== undefined ? CH.lastDropB : -999) < 32){ return; }   /* a real drop never follows another within 8 bars */
   CH.lastDropB = bNow; CH.note('drop (' + (src || (auto ? 'auto' : 'manual')) + ')');
   if(A.mapping && A.mapping.hit) A.mapping.hit();
+  CH.hypeMag = mag === undefined ? 1 : clamp(.35 + .65 * mag, .35, 1);       // try=drops: a smaller drop = a smaller hit (1 = this song's biggest)
   CH.hypeT = performance.now() / 1000;
-  flash = Math.max(flash, 0.3 + 0.6 * S.flashAmt);
+  flash = Math.max(flash, (0.3 + 0.6 * S.flashAmt) * CH.hypeMag);
   flashCol = [1, 1, 1];
   if(!auto) audio.drop = 1;
   let c = D.make('hard', undefined, chooseFlavor(true));
   if(TRY.has('drops')) for(let k = 0; k < 6 && G[c.L[0].g].energy < .55; k++) c = D.make('hard', undefined, c.flavor);   // the drop scene: never a calm pattern
   // SHOWPIECE MOMENT: some drops (about 1 in 3, at most every 4 min) bring a giant neon face mask or a dragon, alone on stage
-  if(auto && S.show === 'party' && !journeyOn() && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
+  if(auto && S.show === 'party' && !journeyOn() && CH.hypeMag > .8 && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
     const sc = showpieceScene(); if(sc){ c = sc; CH.note('showpiece: ' + G[c.L[0].g].name); } }
   if(Math.random() < .35 && !(G[c.L[0].g].monster || G[c.L[0].g].showpiece)) c.pal = 14;                  // white is rare: some drops only
-  if(S.auto || !auto){ D.cut(c); if(Math.random() < .7) roomStart('drop', 16); }
+  if(S.auto || !auto){ D.cut(c); if(Math.random() < .7 && CH.hypeMag > .6) roomStart('drop', 16); }
   if(A.AI && S.show === 'party') A.AI.onBigDrop(S.aiEvery);
   if(c.fx.invertOnDrop || !auto) invertPulse = 1;
   toast('DROP! ' + D.describe(c));
@@ -787,7 +788,7 @@ function buildState(dt){
   const ref = cB && m > .5 ? cB : cA;
   let strobe = 0;
   { const sinceDrop = performance.now() / 1000 - (CH.hypeT || -99);
-    const hT = Math.max(Math.exp(-sinceDrop / 25), .7 * F.build);
+    const hT = Math.max(Math.exp(-sinceDrop / 25) * (CH.hypeMag === undefined ? 1 : CH.hypeMag), .7 * F.build);
     hype += (hT - hype) * (1 - Math.exp(-dt / (hT > hype ? .05 : 1.5))); }
   if(strobeOn && !F.silent && F.beat < 0.07) strobe = 0.9;
   flash *= Math.exp(-dt * 8);
