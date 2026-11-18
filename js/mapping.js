@@ -32,7 +32,7 @@ const DUO = [duo('CYAN', [0, .8, 1]), duo('MAGENTA', [1, 0, .7]), duo('RED', [1,
   duo('MAGENTA+CYAN', [1, 0, .7], 0, [0, .85, 1]), duo('RED+AMBER', [1, .02, .05], 0, [1, .6, 0])];
 
 // ------------------------------------------------------------------ catalogue
-const FILLS = ['none', 'generator', 'solid', 'gradient', 'radial', 'inside', 'outside', 'corner', 'stripes', 'hypnotic', 'mosaic', 'swipe', 'glow'];
+const FILLS = ['none', 'generator', 'solid', 'gradient', 'radial', 'inside', 'outside', 'corner', 'stripes', 'hypnotic', 'mosaic', 'swipe', 'glow', 'show'];
 const BORDERS = ['none', 'glow', 'chase', 'march', 'electric', 'half', 'quarter', 'boomerang', 'yoyo', 'corners', 'blink'];
 const PATTERNS = ['chase', 'pingpong', 'random', 'wave', 'alternate', 'kicksnare', 'all', 'build', 'breathe', 'hits'];
 const TAGS = ['trim', 'door', 'doorframe', 'window', 'pane', 'table', 'shelf', 'pillar', 'round', 'wall', 'floor', 'other'];
@@ -217,6 +217,14 @@ uniform int u_fill;
 uniform int u_fillSrc;
 uniform sampler2D u_fill0;
 uniform sampler2D u_fill1;
+uniform sampler2D u_show;   // the main show (room texture)
+uniform sampler2D u_sky;    // the ceiling's calm sky layer
+uniform vec4 u_view;        // surface uv -> texture: off.xy + uv * scale.zw
+uniform vec4 u_clip;
+uniform int u_vsrc;
+uniform float u_aspect;     // the surface's real width / height
+uniform float u_card;
+uniform vec3 u_ccol;
 uniform int u_border;
 uniform float u_bw;
 uniform float u_level;
@@ -299,6 +307,16 @@ void main(){
   else if(u_fill == 10){ vec2 c = floor(uv * 6.); fill = pal(h21(c + floor(bp))) * step(.45, h21(c * 1.7 + floor(bp))); }
   else if(u_fill == 11){ float gx = (gl_FragCoord.x) / u_tw; float s = fract(bp * .25); float dd = abs(gx - s); dd = min(dd, 1. - dd); fill = pal(hue + gx) * (exp(-dd * 18.) * 1.4 + .04); }
   else if(u_fill == 12) fill = pal(hue) * exp(-length(p - u_center) / max(u_inset, 1.) * 1.3) * (.6 + .9 * u_kick) * 1.4;
+  else if(u_fill == 13){
+    vec2 t = clamp(u_view.xy + uv * u_view.zw, u_clip.xy, u_clip.zw);
+    fill = u_vsrc == 1 ? texture(u_sky, t).rgb : texture(u_show, t).rgb;
+    if(u_card > .5){   // alignment card: squares + a circle in REAL surface units (round circles = correct corners + aspect)
+      vec2 c = vec2((uv.x - .5) * u_aspect, uv.y - .5) * 8.;
+      vec2 gq = abs(fract(c + .5) - .5) / max(fwidth(c), vec2(1e-4));
+      float r = length(c), rr = abs(r - 3.) / max(fwidth(r), 1e-4);
+      fill = u_ccol * (1. - clamp(min(gq.x, gq.y) - .5, 0., 1.)) * .7 + vec3(1.) * (1. - clamp(rr - 1., 0., 1.));
+    }
+  }
   fill *= u_level;
   float bw = u_bw * (1. + .9 * u_kick);
   float line = 1. - smoothstep(bw * .5, bw * .5 + 1., e);
@@ -513,7 +531,7 @@ function initGL(R){
   G = { shape: R._program(SHAPE_FS, 'map:shape'), wall: R._program(WALL_FS, 'map:wall'), warp: R._program(WARP_FS, 'map:warp'), room: null, roomP: R._program(ROOM_FS, 'map:room'),
         room: null, map: null, fill: [null, null], key: '' };
   [G.shape, G.wall, G.warp, G.roomP].forEach(P => R.check(P));
-  G.fill = [R._target(512, 512), R._target(512, 512)];
+  G.fill = [R._target(512, 512), R._target(512, 512)]; G.sky = R._target(512, 512);
 }
 let sfxInited = false;
 function sfxInit(){
@@ -723,6 +741,51 @@ function pickFillGen(fl){
   return Math.max(0, A.GENS.findIndex(g => g.name === name));
 }
 
+// ------------------------------------------------------------------ ROOM SURFACES (one projector over the ceiling + walls)
+// A quad with fill 'show' is a real surface: the main show is drawn inside it perspective-corrected (its 4 corners sit on a real
+// rectangle of the wall / ceiling, so circles stay round). s.surf: main | side | ceiling; s.aspect: the real width / height.
+// Modes: same (every surface shows the show), mirror (the side wall mirrors the main wall around the corner; ceiling = calm sky),
+// pano (the walls are one continuous strip across the corner; the ceiling shows the show). Auto: journeys -> pano, drops -> same,
+// otherwise each scene mirror (most) / same / pano.
+const SURF_MODES = ['auto', 'same', 'mirror', 'pano'];
+const SF = { scene: null, mode: 'mirror', sky: -1, cur: null, prev: null, t0: 0 };
+const isSurf = s => s.fill === 'show' && s.pts.length === 4 && roleOf(s) !== 'mask';
+function surfAspect(s, d){
+  if(s.aspect) return s.aspect;
+  const P = i => [d.P[i * 2], d.P[i * 2 + 1]], L = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  return Math.max(.2, (L(P(0), P(1)) + L(P(3), P(2))) / Math.max(1, L(P(0), P(3)) + L(P(1), P(2))));   // first guess: projector px
+}
+function pickSkyGen(){
+  const ok = ['AURORA', 'LM_AURORA', 'GALAXY', 'MANDALA', 'METATRON', 'YANTRA', 'RINGS'].map(n => A.GENS.findIndex(g => g.name === n)).filter(i => i >= 0);
+  return ok.length ? ok[(Math.random() * ok.length) | 0] : 0;
+}
+function surfAuto(st, D){
+  const sc = D && D.A;
+  if(sc !== SF.scene){ SF.scene = sc; const r = Math.random(); SF.mode = r < .6 ? 'mirror' : r < .85 ? 'same' : 'pano'; SF.sky = pickSkyGen(); }
+  return { surf: st.journey ? 'pano' : MD.phase === 'drop' ? 'same' : SF.mode, sky: SF.sky };
+}
+// per surface: where in the show (or sky) it samples, as [offU, offV, scaleU, scaleV] in show-normalized coords (cover fit, no stretch)
+function surfViews(list, mode, As){
+  const fit = (At, Asrc) => At > Asrc ? [0, (1 - Asrc / At) / 2, 1, Asrc / At] : [(1 - At / Asrc) / 2, 0, At / Asrc, 1];
+  const walls = list.filter(x => x.s.surf !== 'ceiling').sort((a, b) => a.cx - b.cx);
+  const main = walls.find(x => (x.s.surf || 'main') === 'main') || walls[0];
+  const out = new Map();
+  if(mode === 'pano' && walls.length){
+    const At = walls.reduce((t, x) => t + x.a, 0), f = fit(At, As); let acc = 0;
+    walls.forEach(x => { out.set(x.s, { src: 0, v: [f[0] + acc / At * f[2], f[1], x.a / At * f[2], f[3]] }); acc += x.a; });
+    list.filter(x => x.s.surf === 'ceiling').forEach(x => out.set(x.s, { src: 0, v: fit(x.a, As) }));
+    return out;
+  }
+  walls.forEach(x => {
+    if(mode === 'mirror' && main && x !== main){
+      const f = fit(main.a, As), k = x.a / main.a * f[2];           // the main wall's real scale, mirrored at the shared corner
+      out.set(x.s, { src: 0, v: x.cx < main.cx ? [f[0] + k, f[1], -k, f[3]] : [f[0] + f[2], f[1], -k, f[3]] });
+    } else out.set(x.s, { src: 0, v: fit(x.a, As) });
+  });
+  list.filter(x => x.s.surf === 'ceiling').forEach(x => out.set(x.s, mode === 'same' ? { src: 0, v: fit(x.a, As) } : { src: 1, v: fit(x.a, 1) }));
+  return out;
+}
+
 // ------------------------------------------------------------------ editor state
 const E = {
   open: false, tool: 'select', out: 0, sel: null, vsel: -1, vhole: false, drag: null, draft: null, card: false,
@@ -805,6 +868,7 @@ const API = {
       if(pc) A.SHAPEFX.onChange(pc, st, F, inf.list);
       st.map = Object.assign({}, MD.cur, { sfx: A.SHAPEFX.direct(st, F, inf.list, { stream: M.stream, perim: ROOM.perim, upoly: userPolys(), monster: M.monster || 'auto' }) });
     }
+    st.map = Object.assign({}, st.map, surfAuto(st, D));   // room surfaces: mode + sky pattern (broadcast)
   },
   onChange(c){ MD.pendingChange = c; },
   hit(){ MD.hit = true; },          // the main director fired a drop (any source): the shapes hit with it
@@ -839,12 +903,24 @@ const API = {
       R._gen({ g, seed: map.seed || .3, speed: 1, xf: map.fxf ? 1 : 0, xn: 6, xrot: st.t * .05, xzoom: 1, punch: st.kick * .5,
                kick: st.kick, bass: st.L[0] ? st.L[0].bass : 0, mid: st.L[0] ? st.L[0].mid : 0, high: st.hat, pal: mpal }, st, [0, 0, 1, 1], 1, G.fill[1]);
     }
+    // 2a) room surfaces: the mode (crossfades over a bar; drops cut) and the ceiling's sky layer
+    const hasSurf = M.outputs.some(o => o.shapes.some(s => isSurf(s) && shown(s)));
+    const swant = M.surfMode && M.surfMode !== 'auto' ? M.surfMode : (map.surf || 'mirror');
+    if(swant !== SF.cur){ SF.prev = SF.cur && st.drop < .5 ? SF.cur : null; SF.cur = swant; SF.t0 = st.t; }
+    let sfe = 1; if(SF.prev){ sfe = Math.min(1, (st.t - SF.t0) / (4 * 60 / (st.bpm || 120))); if(sfe >= 1) SF.prev = null; }
+    sfe = sfe * sfe * (3 - 2 * sfe);
+    if(hasSurf && (SF.cur === 'mirror' || SF.prev === 'mirror') && M.outputs.some(o => o.shapes.some(s => isSurf(s) && s.surf === 'ceiling'))){
+      const sg = map.sky >= 0 ? map.sky : (SF.sky >= 0 ? SF.sky : (SF.sky = pickSkyGen()));
+      R._gen({ g: sg, seed: .7, speed: .45, xf: 0, xn: 6, xrot: st.t * .02, xzoom: 1, punch: 0, kick: (st.kick || 0) * .4,
+               bass: st.L[0] ? st.L[0].bass * .5 : 0, mid: st.L[0] ? st.L[0].mid : 0, high: st.hat * .4, pal: st.pal }, st, [0, 0, 1, 1], 1, G.sky);
+    }
     // 2b) independent pattern generators for "own pattern" windows (rendered at reduced res into per-window targets)
     const winTex = renderWindowGens(R, st, map.sfx, W, H);
     // 3) per region: wall + shapes into map texture
     const regs = regions();
     let wallK = M.wall === 'full' ? 1 : M.wall === 'black' ? 0 : M.wall === 'auto' ? (map.patT === 'build' ? .3 + .7 * st.build : (map.wall === undefined ? 1 : map.wall)) : M.wallDim;
-    if(map.sfx && map.sfx.mode === 'monster') wallK = Math.min(wallK, .035);   // the face needs a dark room to read
+    if(map.sfx && map.sfx.mode === 'monster') wallK = Math.min(wallK, .035);
+    if(hasSurf && M.wall === 'auto') wallK = 0;                                  // the surfaces carry the show (rectified)   // the face needs a dark room to read
     gl.bindFramebuffer(gl.FRAMEBUFFER, G.map.f);
     gl.viewport(0, 0, W, H);
     gl.useProgram(G.wall.p);
@@ -917,21 +993,28 @@ const API = {
     gl.uniform1f(u('u_kick'), st.kick || 0); gl.uniform1f(u('u_snare'), st.snare); gl.uniform1f(u('u_hat'), st.hat);
     gl.uniform3fv(u('u_palA'), mpal[0]); gl.uniform3fv(u('u_palB'), mpal[1]); gl.uniform3fv(u('u_palC'), mpal[2]); gl.uniform3fv(u('u_palD'), mpal[3]);
     gl.uniform1f(u('u_tw'), W);
+    R._bind(3, G.room.t); R._bind(4, G.sky.t); gl.uniform1i(u('u_show'), 3); gl.uniform1i(u('u_sky'), 4);
+    gl.uniform1f(u('u_card'), E.open && E.card ? 1 : 0);
     for(const rg of regs){
       const rx = Math.round(rg.x * W), rw = Math.round(rg.w * W);
       const o = M.outputs[rg.out];
       gl.uniform2f(u('u_origin'), rx, 0);
-      const shapes = o.shapes.slice().sort((a, b) => (a.mask ? 1 : 0) - (b.mask ? 1 : 0));
+      const sk = s => s.mask ? 2 : isSurf(s) && s.surf === 'ceiling' ? 0 : 1;      // ceilings first (walls cover the bent wall/ceiling joint), masks last
+      const shapes = o.shapes.slice().sort((a, b) => sk(a) - sk(b));
+      const surfL = hasSurf ? o.shapes.filter(s => isSurf(s) && shown(s)).map(s => { const d = derive(s, rw, H); return { s, a: surfAspect(s, d), cx: (d.P[0] + d.P[2] + d.P[4] + d.P[6]) / 4 }; }) : [];
+      const VW = surfL.length ? { cur: surfViews(surfL, SF.cur, rw / H), prev: SF.prev ? surfViews(surfL, SF.prev, rw / H) : null } : null;
       for(const s of shapes){
         if(sfxDone.has(s) || !shown(s)) continue;
         const d = derive(s, rw, H);
         if(d.n < 3) continue;
         const role = roleOf(s);
-        for(const ps of passes){
-        const pm = ps.map;
-        const fm = resolveFill(s, role, pm);
+        const sp = VW && isSurf(s) ? (VW.prev ? [{ sv: VW.prev.get(s), w: 1 - sfe, add: false }, { sv: VW.cur.get(s), w: sfe, add: true }] : [{ sv: VW.cur.get(s), w: 1, add: false }]) : null;
+        for(const ps of (sp || passes)){
+        const pm = ps.map || map;
+        const fm = sp ? { fill: 13, src: 0, border: s.border === 'auto' ? (E.open && E.card ? 1 : 0) : Math.max(0, BORDERS.indexOf(s.border)) } : resolveFill(s, role, pm);
         let lvl = 1, blvl = 1;
-        if(role !== 'mask'){
+        if(sp){ lvl = ps.sv.src === 1 && !(E.open && E.card) ? .55 + .45 * Math.max(st.drop || 0, st.build || 0) : 1; blvl = fm.border ? 1 : 0; }   // the sky stays calm; no edge lines on room joints
+        else if(role !== 'mask'){
           const pat = role === 'border' ? pm.patT : pm.patF;
           lvl = patLevel(pat, s._ord || 0, s._N || 1, st, pm.seed || 0);
           if(st.drop > .4) lvl = Math.max(lvl, st.drop);
@@ -961,6 +1044,14 @@ const API = {
         gl.uniform1f(u('u_opaque'), s.opaque === false || ps.add ? 0 : 1);
         gl.uniform1f(u('u_sel'), E.open && E.sel === s ? 1 : 0);
         gl.uniform1f(u('u_blink'), st.strobeOk ? 1 : 0);
+        if(sp){
+          const v = ps.sv.v, sky = ps.sv.src === 1;
+          gl.uniform4f(u('u_view'), sky ? v[0] : rg.x + v[0] * rg.w, v[1], sky ? v[2] : v[2] * rg.w, v[3]);
+          gl.uniform4f(u('u_clip'), sky ? 0 : rg.x, 0, sky ? 1 : rg.x + rg.w, 1);
+          gl.uniform1i(u('u_vsrc'), sky ? 1 : 0);
+          gl.uniform1f(u('u_aspect'), surfL.find(x => x.s === s).a);
+          gl.uniform3fv(u('u_ccol'), s.surf === 'ceiling' ? [1, .6, .1] : s.surf === 'side' ? [1, .2, .8] : [.1, .7, 1]);
+        }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         }
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -1275,6 +1366,14 @@ function buildEditorDom(){
   wall.onchange = () => { snapshot(); M.wall = wall.value; changed(); wall.blur(); }; E.wallSel = wall;
   const dim = el('input', { type: 'range', min: 0, max: 1, step: .05, title: 'wall dim level' }, bar);
   dim.oninput = () => { M.wallDim = +dim.value; changed(); }; E.dimIn = dim;
+  sep();
+  const surf = el('select', { title: 'What the room surfaces (quads with fill: show) play' }, bar);
+  [['auto', 'Surfaces: auto (director)'], ['same', 'Surfaces: same show on all'], ['mirror', 'Surfaces: mirror walls + sky ceiling'], ['pano', 'Surfaces: panorama wrap']].forEach(([v, l]) => el('option', { value: v, textContent: l }, surf));
+  surf.onchange = () => { snapshot(); M.surfMode = surf.value; changed(); surf.blur(); }; E.surfSel = surf;
+  const rs = el('button', { textContent: '+ Room surfaces', title: 'Add ceiling + left wall + right wall quads that show the show perspective-corrected' }, bar);
+  rs.onclick = () => { snapshot(); const o = M.outputs[E.out], q = (name, surf, pts) => o.shapes.push(fixShape({ name, tag: 'wall', group: 'surfaces', type: 'quad', fill: 'show', surf, pts }));
+    q('ceiling', 'ceiling', [[0, 0], [1, 0], [1, .3], [0, .3]]); q('left wall', 'side', [[0, .3], [.33, .3], [.33, 1], [0, 1]]); q('right wall', 'main', [[.33, .3], [1, .3], [1, 1], [.33, 1]]);
+    changed(); refreshProps(); ctx.toast('3 surfaces added: drag their corners onto the room (C = test card)'); };
   if(!ctx.IS_OUTPUT && !A.SIM_MODE){
     const split = el('select', { title: 'Mapping outputs in this window' }, bar);
     [[2, '2 outputs (L/R halves)'], [1, '1 output (whole window)']].forEach(([v, l]) => el('option', { value: v, textContent: l }, split));
@@ -1304,6 +1403,7 @@ function refreshBar(){
   E.bar.querySelectorAll('button[data-snap]').forEach(b => b.classList.toggle('on', E.snap));
   E.bar.querySelectorAll('button[data-grid]').forEach(b => b.classList.toggle('on', E.grid));
   if(E.wallSel) E.wallSel.value = M.wall;
+  if(E.surfSel) E.surfSel.value = M.surfMode || 'auto';
   if(E.dimIn) E.dimIn.value = M.wallDim;
   if(E.splitSel) E.splitSel.value = M.split;
 }
@@ -1350,6 +1450,9 @@ function refreshProps(light){
     <label>group <input id="mpGroup" type="text" list="mpGroups" value="${esc(s.group)}"><datalist id="mpGroups">${groups.map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>
     <label>role <select id="mpRole">${opt(['auto', 'border', 'fill'], s.role)}</select></label>
     <label>fill <select id="mpFill">${opt(['auto'].concat(FILLS), s.fill)}</select></label>
+    ${s.fill === 'show' ? `<label>surface <select id="mpSurf">${opt(['main', 'side', 'ceiling'], s.surf || 'main')}</select></label>
+    <label>real width / height <input id="mpAsp" type="number" step="0.05" min="0.2" max="8" value="${s.aspect || ''}" placeholder="auto ${surfAspect(s, derive(s, regionOf(E.out).w * ctx.canvas.width, ctx.canvas.height)).toFixed(2)}"></label>
+    <div class="small">${s.pts.length !== 4 ? '<b>needs exactly 4 corners</b> ' : ''}Test card (C): put the 4 corners on a real rectangle of this surface (they may go past the screen edge: arrow keys or vertex x/y), then set width/height until the circle is round.</div>` : ''}
     <label>border <select id="mpBorder">${opt(['auto'].concat(BORDERS), s.border)}</select></label>
     <label>chase order <input id="mpOrder" type="number" value="${s.order !== undefined ? s.order : ''}" placeholder="auto (left to right)"></label>
     <label>line width <input id="mpBw" type="range" min="0.3" max="4" step="0.1" value="${s.bw || 1}"></label>
@@ -1362,7 +1465,8 @@ function refreshProps(light){
   const q = id => P.querySelector(id);
   const on = (id, f) => { const e = q(id); if(e){ e.addEventListener('change', () => { snapshot(); f(e); changed(); }); } };
   on('#mpName', e => s.name = e.value); on('#mpTag', e => s.tag = e.value); on('#mpGroup', e => s.group = e.value || 'default');
-  on('#mpRole', e => s.role = e.value); on('#mpFill', e => s.fill = e.value); on('#mpBorder', e => s.border = e.value);
+  on('#mpRole', e => s.role = e.value); on('#mpFill', e => { s.fill = e.value; setTimeout(refreshProps); });
+  on('#mpSurf', e => s.surf = e.value); on('#mpAsp', e => { if(+e.value > 0) s.aspect = +e.value; else delete s.aspect; }); on('#mpBorder', e => s.border = e.value);
   on('#mpOrder', e => { if(e.value === '') delete s.order; else s.order = +e.value; });
   on('#mpBw', e => s.bw = +e.value); on('#mpMask', e => s.mask = e.checked); on('#mpOpaque', e => s.opaque = e.checked);
   const vx = q('#mpVX'), vy = q('#mpVY');
