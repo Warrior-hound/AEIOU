@@ -542,8 +542,19 @@ if(TRY.has('drops') && A.MUSICSTUDY && !IS_OUTPUT){
     if(e.k === 'release' && e.kind === 'DROP' && S.show === 'party') triggerDrop(true, 'study: drop ' + Math.round(e.mag * 100) + '% (release ' + e.score + ', biggest: ' + (e.what || []).join(' ') + ')', e.mag);
   };
 }
+// try=stems: the STEM detector (js/stemdrop.js, needs reactor/stems.py on :8771) is the ONLY drop source - build -> drums cut ->
+// the full kick back on 2 beats (it hears the music ~1.5 s late: Demucs listens 1 s ahead + 0.5 s to confirm the 2nd beat)
+if(TRY.has('stems') && A.STEMDROP && !IS_OUTPUT){
+  A.STEMDROP.connect();
+  A.STEMDROP.onEvent = e => {
+    LOGWS.send(Object.assign({ type: 'plan_event', ev: 'stems', src: 'show' }, e));
+    if(e.k === 'drop' && S.show === 'party') triggerDrop(true, 'stems: ' + e.why);
+    else if(e.k === 'build' || e.k === 'cut') CH.note('stems: ' + e.k + ' (' + e.why + ')');
+  };
+}
 function triggerDrop(auto, src, mag){
   if(TRY.has('drops') && auto && !/^study:/.test(src || '')) return;          // try=drops: only the study detector fires drops
+  if(TRY.has('stems') && auto && !/^stems:/.test(src || '')) return;          // try=stems: only the stem detector fires drops
   const bNow = audio.lastBeatInt;
   if(auto && bNow - (CH.lastDropB !== undefined ? CH.lastDropB : -999) < 32){ return; }   /* a real drop never follows another within 8 bars */
   CH.lastDropB = bNow; CH.note('drop (' + (src || (auto ? 'auto' : 'manual')) + ')');
@@ -554,7 +565,7 @@ function triggerDrop(auto, src, mag){
   flashCol = [1, 1, 1];
   if(!auto) audio.drop = 1;
   let c = D.make('hard', undefined, chooseFlavor(true));
-  if(TRY.has('drops')) for(let k = 0; k < 6 && G[c.L[0].g].energy < .55; k++) c = D.make('hard', undefined, c.flavor);   // the drop scene: never a calm pattern
+  if(TRY.has('drops') || TRY.has('stems')) for(let k = 0; k < 6 && G[c.L[0].g].energy < .55; k++) c = D.make('hard', undefined, c.flavor);   // the drop scene: never a calm pattern
   // SHOWPIECE MOMENT: some drops (about 1 in 3, at most every 4 min) bring a giant neon face mask or a dragon, alone on stage
   if(auto && S.show === 'party' && !journeyOn() && CH.hypeMag > .8 && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
     const sc = showpieceScene(); if(sc){ c = sc; CH.note('showpiece: ' + G[c.L[0].g].name); } }
