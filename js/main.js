@@ -104,6 +104,10 @@ const PLAYED = (() => { let o = null; try { o = JSON.parse(localStorage.getItem(
   if(!o || !o.c || Date.now() - (o.t || 0) > 12 * 3600e3) o = { t: Date.now(), c: {} };
   return { c: o.c, n: nm => o.c[nm] || 0, add(nm, w){ o.c[nm] = (o.c[nm] || 0) + w; clearTimeout(this._s); this._s = setTimeout(() => { try { localStorage.setItem('aeiou.played', JSON.stringify(o)); } catch(e){} }, 2000); } };
 })();
+// pattern FAMILIES (name prefix): the director spreads picks across families so no batch clusters (e.g. 20 dancers in a row)
+const famOf = nm => { const m = /^(CR|T3|F3|PS|TG|LM|R|M|X|D|T|P|G_T|G_P|G_F|G)_/.exec(nm); return m ? m[1] : 'core'; };
+const FAMH = [];
+const famPen = nm => { const f = famOf(nm), n = FAMH.filter(x => x === f).length; return 1.2 * n + (f === 'CR' && FAMH.slice(-6).indexOf('CR') >= 0 ? 3 : 0); };
 const MOOD_E = { calm: .25, mid: .6, hard: .95 };
 const D = {
   A: null, B: null, mix: 0, dur: 1, trans: 0,
@@ -158,12 +162,12 @@ const D = {
       const gatherG = () => Math.random() < .45 && gi('AEIOU') >= 0 ? gi('AEIOU') : wpick(GATHER.map(gi).filter(i => i >= 0 && ok(i)), i => (recent(i) + .2) * Math.pow(1 + PLAYED.n(G[i].name), -1.6));   /* night memory: no same openers after a restart */
       const SM = A.SMART, cands = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3));
       const special = i => (G[i].monster || G[i].showpiece) ? -4 : G[i].strokes ? -2 : 0;
-      const smartScore = i => special(i) + SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - 1.6 * Math.log1p(PLAYED.n(G[i].name)) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
+      const smartScore = i => special(i) + SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - 1.6 * Math.log1p(PLAYED.n(G[i].name)) - famPen(G[i].name) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
       let g1;
       if(forceGen !== undefined) g1 = forceGen;
       else if(S.show === 'gathering') g1 = gatherG();
       else if(S.smart){ const pk = SM.pick(cands, smartScore, .45, cands.length); g1 = pk.i; this.lastScore = SM.score(SM.GEN[G[g1].name] || []); }   /* every pattern can be chosen; fit only weights it */
-      else g1 = wpick(cands, i => G[i].prim * fit(G[i]) * recent(i) * psyP(i) * Math.pow(1 + PLAYED.n(G[i].name), -1.6));
+      else g1 = wpick(cands, i => G[i].prim * fit(G[i]) * recent(i) * psyP(i) * Math.pow(1 + PLAYED.n(G[i].name), -1.6) * Math.exp(-famPen(G[i].name)));
       const pSec = { calm: .15, mid: .3, hard: .45 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);
       let g2 = -1;
       const solo = G[g1].strokes || G[g1].showpiece || G[g1].monster || G[g1].crowd;    /* drawings & showpieces are never blended with a 2nd pattern */
@@ -208,11 +212,12 @@ const D = {
   },
 
   _push(c){
+    FAMH.push(famOf(G[c.L[0].g].name)); if(FAMH.length > 12) FAMH.shift();
     PLAYED.add(G[c.L[0].g].name, 1); if(c.L[1]) PLAYED.add(G[c.L[1].g].name, .7);
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b15' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b16' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
@@ -306,6 +311,12 @@ function handleEvents(){
           D.fade(sc || D.make(mood, undefined, (D.A || {}).flavor || FL.cur), beatSec() * 8);
           CH.note((sc ? 'showpiece ' + G[sc.L[0].g].name + ' / ' : '') + 'timely change after ' + Math.round((b - D.lastNewBeat) / 4) + ' bars (' + mood + ')');
         } } }
+      // MID-SCENE LAYER: ~3 bars into a scene a second animation joins on top (3 in 4 scenes), so a held scene builds up
+      { const c = D.A, toD = F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4;
+        if(S.auto && S.show === 'party' && c && !D.B && !D.q && !c.midDone && toD === 0 && b - D.lastNewBeat >= 12){
+          c.midDone = true;
+          if(Math.random() < .75){ const nm = addOverlay(c); if(nm) CH.note('mid-scene layer: + ' + nm); }
+        } }
       // FALLBACK only: no musical change for 4+ phrases -> gentle evolution (never a full combo jump)
       if(S.auto && b >= D.hold && b % S.phrase === 0 && b - CH.lastAny >= S.phrase * 4 && b - CH.lastVaryFallback >= S.phrase){
         CH.lastVaryFallback = b; D.vary(); CH.note('evolve (no change for ' + Math.round((b - CH.lastAny) / 4) + ' bars)');
@@ -515,6 +526,16 @@ function onArrangement(prev, sig, dist){
   D.fade(D.make(mood, undefined, (c || {}).flavor || FL.cur), beatSec() * 4);
   toast('new section: ' + sig + ' (' + mood + ')');
 }
+// a second animation joins a scene on top of its pattern (fades in over ~2 beats); returns its name or null
+function addOverlay(c){
+  const L0 = c.L[0]; if(c.L[1] || G[L0.g].strokes || G[L0.g].showpiece || G[L0.g].monster || G[L0.g].crowd) return null;
+  const ok = i => R.genOk(i) && !G[i].text && G[i].sec > 0 && G[i].cost < 2 && i !== L0.g;
+  const cand = [...Array(NG).keys()].filter(ok); if(!cand.length) return null;
+  const g2 = wpick(cand, i => G[i].sec * (.3 + Math.exp(-Math.pow((G[i].energy - MOOD_E[c.mood || 'mid']) / .35, 2))) * Math.pow(1 + PLAYED.n(G[i].name), -1.6));
+  c.L[1] = D.makeLayer(g2, false, c.mood, c.flavor); c.blend = OVERLAY[G[g2].name] ? 0 : wpick([0, 1, 3, 4], b => [3, 2, 1, 1][b]);
+  c.amt2 = 0; c.amt2T = rnd(.4, .6); PLAYED.add(G[g2].name, .7);
+  return G[g2].name;
+}
 function layersChanged(ins, outs){
   if(!S.auto || S.show !== 'party' || audio.lastBeatInt < D.hold) return;
   const c = D.B || D.A; if(!c) return;
@@ -527,11 +548,7 @@ function layersChanged(ins, outs){
     if(k === 'bass'){                                     // bass joins: a second pattern joins the picture (or the existing one rises)
       if(G[L0.g].strokes || G[L0.g].showpiece || G[L0.g].monster || G[L0.g].crowd){ /* solo pieces stay solo */ }
       else if(!c.L[1]){
-        const ok = i => R.genOk(i) && !G[i].text && G[i].sec > 0 && G[i].cost < 2 && i !== L0.g;
-        const cand = [...Array(NG).keys()].filter(ok);
-        if(cand.length){ const g2 = wpick(cand, i => G[i].sec * (.3 + Math.exp(-Math.pow((G[i].energy - MOOD_E[c.mood || 'mid']) / .35, 2))));
-          c.L[1] = D.makeLayer(g2, false, c.mood, c.flavor); c.blend = OVERLAY[G[g2].name] ? 0 : wpick([0, 1, 3, 4], b => [3, 2, 1, 1][b]);
-          c.amt2 = 0; c.amt2T = rnd(.4, .6); did.push('bass in: + ' + G[g2].name); }
+        const nm = addOverlay(c); if(nm) did.push('bass in: + ' + nm);
       } else { c.amt2T = Math.min(1, amt() + .35); did.push('bass in: 2nd layer up'); }
       L0.route.bass = 'bass';
     }
@@ -1149,6 +1166,6 @@ window.__aeiou = {
   force: (g, g2, xf, xn) => { const c = D.make('mid', g); if(g2 !== undefined){ c.L[1] = g2 >= 0 ? D.makeLayer(g2, false, 'mid') : null; c.amt2 = g2 >= 0 ? .9 : 0; } if(xf !== undefined){ c.L[0].xf = xf; c.L[0].xn = xn || 6; } D.cut(c); },
   perf, Qa, setPalette, FL, chooseFlavor, onChange, CH, RS, roomStart, ROOM_MODES
 };
-A.ctl = { PLAYED, layersChanged: (a, b) => layersChanged(a, b), LY, onArrangement: (p, q) => onArrangement(p, q, (a, x) => { let d = 0; for(let i = 0; i < a.length; i++) if(a[i] !== x[i]) d++; return d; }), audio, D, S, toast, currentPalette, get state(){ return lastState; } };
+A.ctl = { PLAYED, FAMH, famOf, layersChanged: (a, b) => layersChanged(a, b), LY, onArrangement: (p, q) => onArrangement(p, q, (a, x) => { let d = 0; for(let i = 0; i < a.length; i++) if(a[i] !== x[i]) d++; return d; }), audio, D, S, toast, currentPalette, get state(){ return lastState; } };
 start();
 })();
