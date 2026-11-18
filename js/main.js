@@ -108,6 +108,11 @@ const PLAYED = (() => { let o = null; try { o = JSON.parse(localStorage.getItem(
 const famOf = nm => { const m = /^(CR|T3|F3|PS|TG|LM|R|M|X|D|T|P|G_T|G_P|G_F|G)_/.exec(nm); return m ? m[1] : 'core'; };
 const FAMH = [];
 const famPen = nm => { const f = famOf(nm), n = FAMH.filter(x => x === f).length; return 1.2 * n + (f === 'CR' && FAMH.slice(-6).indexOf('CR') >= 0 ? 3 : 0); };
+// SPATIAL JOURNEYS (3D flights, tunnels, warp, flyovers - and any pattern in a 3D camera mode): pure journeys - nothing drawn
+// over them (no 2nd pattern, no outlines / slices / sorting), and they get more time (~20 s instead of ~10 s)
+const JOURNEY = new Set(['T3_WORMHOLE', 'T3_SHARDS', 'TUNNEL', 'LINETUNNEL', 'HYPERSPACE', 'VORTEX', 'TERRAIN', 'WARP', 'CUBEFIELD', 'STAIRCASE', 'CRYSTALCAVE', 'GALAXY', 'BLACKHOLE']);
+const isJourneyGen = g => !!g && (/^F3_/.test(g.name) || JOURNEY.has(g.name));
+const isJourney = c => !!c && !!c.L[0] && (isJourneyGen(G[c.L[0].g]) || c.L[0].xf >= 7);
 const MOOD_E = { calm: .25, mid: .6, hard: .95 };
 const D = {
   A: null, B: null, mix: 0, dur: 1, trans: 0,
@@ -170,7 +175,7 @@ const D = {
       else g1 = wpick(cands, i => G[i].prim * fit(G[i]) * recent(i) * psyP(i) * Math.pow(1 + PLAYED.n(G[i].name), -1.6) * Math.exp(-famPen(G[i].name)));
       const pSec = { calm: .15, mid: .3, hard: .45 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);
       let g2 = -1;
-      const solo = G[g1].strokes || G[g1].showpiece || G[g1].monster || G[g1].crowd;    /* drawings & showpieces are never blended with a 2nd pattern */
+      const solo = G[g1].strokes || G[g1].showpiece || G[g1].monster || G[g1].crowd || isJourneyGen(G[g1]);    /* drawings & showpieces are never blended with a 2nd pattern */
       if(!solo && Math.random() < (S.show === 'gathering' ? .3 : pSec)){
         const c = [...Array(NG).keys()].filter(i => i !== g1 && ok(i) && (!G[i].text || S.show === 'gathering') && (S.show !== 'gathering' || G[i].style !== 'psy') && G[i].sec > 0 && !(G[i].cost >= 2 && G[g1].cost >= 2) && !(G[i].cost >= 3));
         if(c.length) g2 = S.smart && S.show !== 'gathering' ? A.SMART.pick(c, i => A.SMART.score(A.SMART.GEN[G[i].name] || []) + .5 * Math.log(G[i].sec + .05) + .5 * Math.log(recent(i)) + .3 * Math.log(psyP(i) + .05) - .6 * Math.log1p(PLAYED.n(G[i].name)), .3, c.length).i   /* every overlay can be chosen; shown ones step back */ : wpick(c, i => G[i].sec * (.3 + fit(G[i])) * recent(i) * psyP(i));
@@ -195,6 +200,7 @@ const D = {
       };
       if(S.smart){ const SD = A.SMART.D.v; if(combo.fx.edge) combo.fx.edge *= A.SMART.score(A.SMART.FX.edge) > 0 ? 1 : 0; if(combo.fx.sort) combo.fx.sort *= A.SMART.score(A.SMART.FX.sort) > .2 ? 1 : 0; }
       if(S.show === 'gathering'){ L1.speed *= .6; if(L2) L2.speed *= .6; combo.fx.edge = 0; combo.fx.sort = 0; combo.fx.glitch *= .3; }
+      if(isJourney(combo)){ combo.L[1] = null; combo.amt2 = 0; combo.fx.edge = 0; combo.fx.sort = 0; combo.fx.glitch = 0; }   // a clean journey
       if(flavor === 'techno'){ combo.fx.edge = 0; combo.fx.sort = 0; combo.fbHue = 0; combo.fb = Math.min(combo.fb, .45); }
       const sig = g1 + '-' + g2 + '-' + L1.xf;
       combo.sig = sig;
@@ -217,7 +223,7 @@ const D = {
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b21' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b22' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
@@ -257,7 +263,7 @@ const D = {
     if(r < .3){ const nl = this.makeLayer(L.g, true, c.mood, c.flavor); L.xf = nl.xf; L.xn = nl.xn; L.xrotSpd = nl.xrotSpd; toast('vary: ' + XF_NAMES[L.xf]); }
     else if(r < .5){ const fp = FLAVOR_PALS[c.flavor || 'peak']; c.pal = fp[(fp.indexOf(c.pal) + 1 + ((Math.random() * (fp.length - 1)) | 0)) % fp.length]; setPalette(c.pal, false); toast('vary: palette ' + PALETTES[c.pal].name); }
     else if(r < .65){ L.route = this.makeLayer(L.g, true, c.mood).route; if(c.L[1]) c.L[1].route = this.makeLayer(c.L[1].g, false, c.mood).route; toast('vary: modulation re-routed'); }
-    else if(r < .8){ c.fx.edge = c.fx.edge ? 0 : rnd(.4, .8); toast('vary: outline ' + (c.fx.edge ? 'on' : 'off')); }
+    else if(r < .8 && !isJourney(c)){ c.fx.edge = c.fx.edge ? 0 : rnd(.4, .8); toast('vary: outline ' + (c.fx.edge ? 'on' : 'off')); }
     else if(c.L[1]){ c.blend = (c.blend + 1 + ((Math.random() * 5) | 0)) % 6; toast('vary: blend ' + BLEND_NAMES[c.blend]); }
     else { L.xn = L.xf === 1 ? pick([3, 4, 6, 8, 12]) : L.xn; L.seed = Math.random(); toast('vary: reseed'); }
   },
@@ -300,11 +306,12 @@ function handleEvents(){
       { const toDown = F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4;
         if(!D.lastNewT){ D.lastNewT = performance.now() / 1000; D.lastNewBeat = b; }   /* the first scene after a load gets its full time */
         if(S.auto && S.show === 'party' && b >= D.hold && toDown === 0 && !D.B && !D.q &&
-           (Math.round((b - D.lastNewBeat) / 4) % 2 === 0 || performance.now() / 1000 - D.lastNewT > 30)){   /* every 2nd bar since the scene began */
+           (Math.round((b - D.lastNewBeat) / 4) % 2 === 0 || performance.now() / 1000 - D.lastNewT > (isJourney(D.A) ? 40 : 30))){   /* every 2nd bar since the scene began */
           // ~10 s per scene, changing on a 2-bar boundary from its start; a good moment holds on (a build waits for its drop,
           // a drop scene keeps playing while the hype is high) - never longer than 30 s
           const held = performance.now() / 1000 - D.lastNewT, good = F.build > .35 || hype > .6;
-          if(held < 9.5 || (good && held < 30)) { /* keep it */ } else {
+          const jr = isJourney(D.A);                                             // a spatial journey gets ~20 s (and up to 40 s when good)
+          if(held < (jr ? 19 : 9.5) || (good && held < (jr ? 40 : 30))) { /* keep it */ } else {
           const dens = LY.sig ? [...LY.sig].filter(x => x !== '.').length : 5, mx = Math.max(LY.maxD || 0, dens);
           const mood = F.breakdown ? 'calm' : dens >= mx && F.energy > .5 ? 'hard' : dens <= mx - 3 ? 'calm' : 'mid';
           const sc = mood !== 'calm' && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .12 ? showpieceScene() : null;
@@ -555,7 +562,7 @@ function onArrangement(prev, sig, dist){
 }
 // a second animation joins a scene on top of its pattern (fades in over ~2 beats); returns its name or null
 function addOverlay(c){
-  const L0 = c.L[0]; if(c.L[1] || G[L0.g].strokes || G[L0.g].showpiece || G[L0.g].monster || G[L0.g].crowd) return null;
+  const L0 = c.L[0]; if(c.L[1] || G[L0.g].strokes || G[L0.g].showpiece || G[L0.g].monster || G[L0.g].crowd || isJourney(c)) return null;
   const ok = i => R.genOk(i) && !G[i].text && G[i].sec > 0 && G[i].cost < 2 && i !== L0.g;
   const cand = [...Array(NG).keys()].filter(ok); if(!cand.length) return null;
   const g2 = wpick(cand, i => G[i].sec * (.3 + Math.exp(-Math.pow((G[i].energy - MOOD_E[c.mood || 'mid']) / .35, 2))) * Math.pow(1 + PLAYED.n(G[i].name), -1.6));
@@ -584,7 +591,7 @@ function layersChanged(ins, outs){
       c.fx.sparkle = Math.min(1.2, c.fx.sparkle + .4); L0.route.high = 'hat'; did.push('hats in: finer detail');
     }
     else if(k === 'high'){ c.fx.sparkle = Math.min(1.2, c.fx.sparkle + .3); L0.route.high = 'high'; did.push('highs in: sparkle'); }
-    else if(k === 'snare'){ if(!c.fx.edge) c.fx.edge = rnd(.45, .75); L0.route.mid = 'snare'; did.push('snare in: outline'); }
+    else if(k === 'snare'){ if(!c.fx.edge && !isJourney(c)) c.fx.edge = rnd(.45, .75); L0.route.mid = 'snare'; did.push('snare in: outline'); }
     else if(k === 'mid'){                                 // vocals / leads: the colours move to a sibling palette
       const fp = FLAVOR_PALS[c.flavor || 'peak'] || [...PALETTES.keys()];
       const np = fp[(fp.indexOf(c.pal) + 1 + ((Math.random() * Math.max(1, fp.length - 1)) | 0)) % fp.length];
