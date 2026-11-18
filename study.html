@@ -38,11 +38,11 @@ canvas{ width:100%; height:150px; display:block; background:#0b0b12; border-radi
     <div class="banner" id="inc">DROP INCOMING</div>
     <div class="banner" id="rel">DROP</div>
     <div class="els" id="els"></div>
-    <div class="sub" style="margin-top:10px">riser <b id="ris">-</b> · tension <b id="ten">-</b> · reactor: <b id="rstate">-</b></div>
+    <div class="sub" style="margin-top:10px">reactor: <b id="rstate">-</b></div>
   </section>
   <section class="card">
     <canvas id="tl" width="900" height="150"></canvas>
-    <div class="sub">timeline (one column per beat): each row is an element, lit when it plays · red = drop · yellow = re-entry · white = new track</div>
+    <div class="sub">timeline (one column per beat): each row is an element - bright = in, dark = out, dim = always there · red = drop · yellow = re-entry · white = new track</div>
     <div id="log"></div>
   </section>
 </main>
@@ -65,16 +65,16 @@ openWs();
 const logEl = $('log');
 function line(txt, cls){ const d = document.createElement('div'); d.textContent = txt; if(cls) d.className = cls; logEl.prepend(d); while(logEl.childNodes.length > 400) logEl.lastChild.remove(); }
 const clock = () => { const s = MS.last ? MS.last.inTrack : 0; return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
-const cols = [];   // timeline: one column per beat
+const cols = [];
 MS.onEvent = e => {
   if(ws && ws.readyState === 1) try { ws.send(JSON.stringify(Object.assign({ type: 'plan_event', ev: 'study' }, e))); } catch(x){}
   if(e.k === 'release'){ if(cols.length) cols[cols.length - 1].ev = e.kind === 'DROP' ? 'drop' : 're';
-    line(`${clock()} ${e.kind === 'DROP' ? 'DROP' : 're-entry'} (bar ${e.bar}${e.onBar1 ? ", on the 1" : ''}) - back: ${e.back.join(', ')} - ${Math.round(e.pDrop * 100)}% drop`, e.kind === 'DROP' ? 'drop' : 're');
-    const r = $('rel'); r.textContent = e.kind === 'DROP' ? 'DROP!' : 're-entry: ' + e.back.map(s => s.split(' ')[0]).join(', '); r.className = 'banner on' + (e.kind === 'DROP' ? '' : ' re'); clearTimeout(r._t); r._t = setTimeout(() => r.className = 'banner', 2500); }
-  else if(e.k === 'change') line(`${clock()} bar ${e.bar} beat ${e.beat}: ${e.removed ? 'out: ' + e.removed.join(', ') : 'in: ' + e.added.join(', ')}`, 'chg');
-  else if(e.k === 'section') line(`${clock()} section ${e.label}${e.returns ? ' (returns)' : ''}: ${e.playing}`, 'sec');
+    line(`${clock()} ${e.kind} at bar ${e.bar} - low end back after a gap (gap ${e.gap}, jump ${e.jump}, in this song's spread)`, e.kind === 'DROP' ? 'drop' : 're');
+    const r = $('rel'); r.textContent = e.kind === 'DROP' ? 'DROP!' : 're-entry'; r.className = 'banner on' + (e.kind === 'DROP' ? '' : ' re'); clearTimeout(r._t); r._t = setTimeout(() => r.className = 'banner', 2500); }
+  else if(e.k === 'change') line(`${clock()} bar ${e.bar}: ${e.changes.join('  ')}`, 'chg');
+  else if(e.k === 'section') line(`${clock()} bar ${e.bar}: new section ${e.label}${e.returns ? ' (a return)' : ''} - change ${e.novelty}${e.changed.length ? ' - ' + e.changed.join(' ') : ''}`, 'sec');
   else if(e.k === 'track'){ cols.push({ track: true }); line(`NEW TRACK #${e.n}: ${e.why}`, 'track'); }
-  else if(e.k === 'tempo') line(`${clock()} tempo ${e.from} -> ${e.to}`, 'bar');
+  else if(e.k === 'bar' && e.bar % 4 === 0) line(`${clock()} bar ${e.bar} · ${e.bpm} bpm (beat sure ${Math.round(e.conf * 100)}%) · section ${e.sec} · change ${e.nov}${e.incoming > .5 ? ' · DROP INCOMING' : ''}`, 'bar');
 };
 const NAMES = ['sub', 'bass', 'lowmid', 'mid', 'high', 'air', 'kick', 'snare', 'hats'];
 const elsEl = $('els'), meters = {};
@@ -84,9 +84,9 @@ function draw(){
   g.fillStyle = '#0b0b12'; g.fillRect(0, 0, W, H);
   cols.forEach((col, i) => { const x = W - (cols.length - i) * w;
     if(col.track){ g.fillStyle = '#fff'; g.fillRect(x, 0, 2, H); return; }
-    NAMES.forEach((k, j) => { const p = col.p[k] || 0; g.fillStyle = `rgba(63,209,138,${p})`; g.fillRect(x, 16 + j * rh, Math.max(1, w - .3), rh - 1); });
+    NAMES.forEach((k, j) => { const s = col.s[j]; g.fillStyle = s === '1' ? '#3fd18a' : s === '0' ? '#2a2a3a' : '#1f3a30'; g.fillRect(x, 16 + j * rh, Math.max(1, w - .3), rh - 1); });
     if(col.ev){ g.fillStyle = col.ev === 'drop' ? '#ff2a4f' : '#e6d04a'; g.fillRect(x - 1, 0, 3, 14); }
-    if(col.down === 0){ g.fillStyle = '#2a2a3a'; g.fillRect(x, 14, 1, 2); } });
+    if(col.b1){ g.fillStyle = '#44445a'; g.fillRect(x, 14, 1, 2); } });
 }
 $('bSys').onclick = () => audio.useDisplay().then(l => { $('src').textContent = l; }).catch(e => { $('src').textContent = 'capture failed: ' + e.message; });
 $('bMic').onclick = () => audio.useMic('').then(l => { $('src').textContent = l; }).catch(e => { $('src').textContent = 'mic failed: ' + e.message; });
@@ -101,12 +101,11 @@ function loop(now){
   const st = MS.frame(audio.F, dt, audio);
   if(st){
     $('sec').textContent = st.section;
-    $('where').textContent = `track ${st.track} · ${clock()} in · bar ${st.bar} · beat ${st.down + 1}/4 · ${Math.round(st.bpm || 0)} bpm · playing: ${st.playing || 'nothing'}`;
-    if(st.added.length || st.removed.length){ $('chg').innerHTML = (st.added.length ? `<span style="color:var(--add)">+ ${st.added.join(', ')}</span> ` : '') + (st.removed.length ? `<span style="color:var(--rem)">- ${st.removed.join(', ')}</span>` : ''); chgT = now; }
-    else if(now - chgT > 4000) $('chg').textContent = '';
-    const p = {}; st.els.forEach(e => { p[e.k] = e.pin; const m = meters[e.k]; if(!m) return; m[0].style.width = Math.round(e.pin * 100) + '%'; m[0].style.background = e.on ? 'var(--in)' : 'var(--out)'; m[1].textContent = e.on === null ? 'learning' : e.on ? 'IN' : 'out ' + Math.floor(e.away / 4) + ' bars'; });
-    cols.push({ p, down: st.down, ev: null }); if(cols.length > 300) cols.shift();
-    $('ris').textContent = st.riser.toFixed(1); $('ten').textContent = st.tension.toFixed(0);
+    $('where').textContent = `track ${st.track} · ${clock()} in · bar ${st.bar} · beat ${st.beatInBar + 1}/4 · ${Math.round(st.bpm || 0)} bpm (beat sure ${Math.round((st.conf || 0) * 100)}%)`;
+    if(st.changes && st.changes.length){ $('chg').textContent = st.changes.join('  '); chgT = now; } else if(now - chgT > 5000) $('chg').textContent = '';
+    const s = NAMES.map(k => { const e = (st.els || []).find(x => x.k === k); return !e || e.inn === null ? '.' : e.inn ? '1' : '0'; });
+    NAMES.forEach((k, j) => { const m = meters[k]; const e = (st.els || []).find(x => x.k === k); m[0].style.width = s[j] === '1' ? '100%' : s[j] === '0' ? '15%' : '60%'; m[0].style.background = s[j] === '1' ? 'var(--in)' : s[j] === '0' ? 'var(--out)' : '#2b5a48'; m[1].textContent = !e ? 'learning' : e.inn === null ? 'always there' : e.inn ? 'IN' : 'out'; });
+    cols.push({ s, b1: st.beatInBar === 0, ev: null }); if(cols.length > 300) cols.shift();
     const inc = $('inc'); if(st.incoming > .5){ inc.className = 'banner on'; inc.textContent = `DROP INCOMING ${Math.round(st.incoming * 100)}%`; } else inc.className = 'banner';
     draw();
   }
