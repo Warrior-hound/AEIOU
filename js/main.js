@@ -100,6 +100,10 @@ reactor.onStatus = s => { const el = $('reactorSt'); if(el) el.textContent = s; 
 const FAVS = new Set(['TUNNEL', 'FRACTAL', 'GRID', 'FLUID', 'WARP', 'CELLS', 'PLASMA', 'CUBEFIELD', 'LASERS', 'SPECTRUM', 'RIDGES', 'HEX', 'STRIPES',
   'SQUARES', 'RINGS', 'TILES', 'MANDALA', 'METATRON', 'YANTRA', 'DMT', 'FLOWER', 'ZOOMFRACTAL', 'POLYHEDRA', 'RINGMANDALA', 'LINETUNNEL', 'LASERFAN',
   'SCANLINES', 'BARGRID', 'RADAR', 'CONSQUARES', 'TERRAIN', 'VORTEX', 'TORUS', 'SHARDS', 'PILLARS', 'RIBBONS']);
+const PLAYED = (() => { let o = null; try { o = JSON.parse(localStorage.getItem('aeiou.played') || 'null'); } catch(e){}
+  if(!o || !o.c || Date.now() - (o.t || 0) > 12 * 3600e3) o = { t: Date.now(), c: {} };
+  return { c: o.c, n: nm => o.c[nm] || 0, add(nm, w){ o.c[nm] = (o.c[nm] || 0) + w; clearTimeout(this._s); this._s = setTimeout(() => { try { localStorage.setItem('aeiou.played', JSON.stringify(o)); } catch(e){} }, 2000); } };
+})();
 const MOOD_E = { calm: .25, mid: .6, hard: .95 };
 const D = {
   A: null, B: null, mix: 0, dur: 1, trans: 0,
@@ -154,18 +158,18 @@ const D = {
       const gatherG = () => Math.random() < .45 && gi('AEIOU') >= 0 ? gi('AEIOU') : wpick(GATHER.map(gi).filter(i => i >= 0 && ok(i)), i => recent(i) + .2);
       const SM = A.SMART, cands = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3));
       const special = i => (G[i].monster || G[i].showpiece) ? -4 : G[i].strokes ? -2 : 0;
-      const smartScore = i => special(i) + SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - .6 * Math.log1p((this.played || {})[i] || 0) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
+      const smartScore = i => special(i) + SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - 1.6 * Math.log1p(PLAYED.n(G[i].name)) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
       let g1;
       if(forceGen !== undefined) g1 = forceGen;
       else if(S.show === 'gathering') g1 = gatherG();
-      else if(S.smart){ const pk = SM.pick(cands, smartScore, .45, cands.length); g1 = pk.i; this.played = this.played || {}; this.played[g1] = (this.played[g1] || 0) + 1; this.lastScore = SM.score(SM.GEN[G[g1].name] || []); }   /* every pattern can be chosen; fit only weights it */
+      else if(S.smart){ const pk = SM.pick(cands, smartScore, .45, cands.length); g1 = pk.i; this.lastScore = SM.score(SM.GEN[G[g1].name] || []); }   /* every pattern can be chosen; fit only weights it */
       else g1 = wpick(cands, i => G[i].prim * fit(G[i]) * recent(i) * psyP(i));
       const pSec = { calm: .15, mid: .3, hard: .45 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);
       let g2 = -1;
       const solo = G[g1].strokes || G[g1].showpiece || G[g1].monster;    /* drawings & showpieces are never blended with a 2nd pattern */
       if(!solo && Math.random() < (S.show === 'gathering' ? .3 : pSec)){
         const c = [...Array(NG).keys()].filter(i => i !== g1 && ok(i) && (!G[i].text || S.show === 'gathering') && (S.show !== 'gathering' || G[i].style !== 'psy') && G[i].sec > 0 && !(G[i].cost >= 2 && G[g1].cost >= 2) && !(G[i].cost >= 3));
-        if(c.length) g2 = S.smart && S.show !== 'gathering' ? A.SMART.pick(c, i => A.SMART.score(A.SMART.GEN[G[i].name] || []) + .5 * Math.log(G[i].sec + .05) + .5 * Math.log(recent(i)) + .3 * Math.log(psyP(i) + .05), .15, 5).i : wpick(c, i => G[i].sec * (.3 + fit(G[i])) * recent(i) * psyP(i));
+        if(c.length) g2 = S.smart && S.show !== 'gathering' ? A.SMART.pick(c, i => A.SMART.score(A.SMART.GEN[G[i].name] || []) + .5 * Math.log(G[i].sec + .05) + .5 * Math.log(recent(i)) + .3 * Math.log(psyP(i) + .05) - .6 * Math.log1p(PLAYED.n(G[i].name)), .3, c.length).i   /* every overlay can be chosen; shown ones step back */ : wpick(c, i => G[i].sec * (.3 + fit(G[i])) * recent(i) * psyP(i));
       }
       const L1 = this.makeLayer(g1, true, mood, flavor);
       const L2 = g2 >= 0 ? this.makeLayer(g2, false, mood, flavor) : null;
@@ -204,6 +208,7 @@ const D = {
   },
 
   _push(c){
+    PLAYED.add(G[c.L[0].g].name, 1); if(c.L[1]) PLAYED.add(G[c.L[1].g].name, .7);
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
@@ -1122,6 +1127,6 @@ window.__aeiou = {
   force: (g, g2, xf, xn) => { const c = D.make('mid', g); if(g2 !== undefined){ c.L[1] = g2 >= 0 ? D.makeLayer(g2, false, 'mid') : null; c.amt2 = g2 >= 0 ? .9 : 0; } if(xf !== undefined){ c.L[0].xf = xf; c.L[0].xn = xn || 6; } D.cut(c); },
   perf, Qa, setPalette, FL, chooseFlavor, onChange, CH, RS, roomStart, ROOM_MODES
 };
-A.ctl = { layersChanged: (a, b) => layersChanged(a, b), LY, onArrangement: (p, q) => onArrangement(p, q, (a, x) => { let d = 0; for(let i = 0; i < a.length; i++) if(a[i] !== x[i]) d++; return d; }), audio, D, S, toast, currentPalette, get state(){ return lastState; } };
+A.ctl = { PLAYED, layersChanged: (a, b) => layersChanged(a, b), LY, onArrangement: (p, q) => onArrangement(p, q, (a, x) => { let d = 0; for(let i = 0; i < a.length; i++) if(a[i] !== x[i]) d++; return d; }), audio, D, S, toast, currentPalette, get state(){ return lastState; } };
 start();
 })();
