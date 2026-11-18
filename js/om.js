@@ -1,6 +1,6 @@
 // aeiou visualizer - FIERY OM (ॐ): the sacred Om symbol as a neon outline with flames rising off its edges and embers drifting up.
 // The glyph comes from the system's Devanagari font, turned into a signed distance field (texture) once at load.
-// A showpiece (rare, alone on stage: some drops / the ` key) and part of the gathering rotation.
+// A showpiece (rare, alone on stage: some drops / the ` key), only while the music is psychedelic (psy flavour).
 window.AEIOU = window.AEIOU || {};
 (function(){
 const A = AEIOU, N = 256;

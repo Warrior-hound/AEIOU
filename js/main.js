@@ -152,8 +152,8 @@ const D = {
       const fit = g => Math.exp(-Math.pow((g.energy - E) / .35, 2));
       const recent = i => this.genHist.lastIndexOf(i) >= 0 ? (this.genHist.length - this.genHist.lastIndexOf(i) < 3 ? .1 : .5) : 1;
       const brand = i => G[i].name === 'AEIOU' && this.sinceAEIOU > 2 ? 4 : 1;
-      const ok = i => R.genOk(i) && (S.show === 'gathering' || !G[i].text) && !G[i].world && (!G[i].dancer || (A.DANCERS && A.DANCERS.ready(G[i].dancer))) && (!G[i].glyph || (A.OM && A.OM.ready())) && (!G[i].crowd || (A.CROWD && A.CROWD.ready())) && !G[i].physics3d && (!G[i].tex || (A.TEX && A.TEX.count(S.show) > 0)) && (!G[i].strokes || (A.STROKES && A.STROKES.ready()));
-      const GATHER = ['OM_FIRE', 'MANDALA', 'RINGS', 'SQUARES', 'RIDGES', 'HEX', 'SPECTRUM', 'WARP', 'YANTRA', 'METATRON', 'GRID', 'RINGMANDALA', 'TORUS', 'RIBBONS', 'FLOWER', 'RADAR'];
+      const ok = i => R.genOk(i) && (S.show === 'gathering' || !G[i].text) && !G[i].world && (!G[i].dancer || (A.DANCERS && A.DANCERS.ready(G[i].dancer))) && (!G[i].glyph || (A.OM && A.OM.ready() && flavor === 'psy')) && (!G[i].crowd || (A.CROWD && A.CROWD.ready())) && !G[i].physics3d && (!G[i].tex || (A.TEX && A.TEX.count(S.show) > 0)) && (!G[i].strokes || (A.STROKES && A.STROKES.ready()));
+      const GATHER = ['MANDALA', 'RINGS', 'SQUARES', 'RIDGES', 'HEX', 'SPECTRUM', 'WARP', 'YANTRA', 'METATRON', 'GRID', 'RINGMANDALA', 'TORUS', 'RIBBONS', 'FLOWER', 'RADAR'];
       const psyP = i => Math.max(.02, (G[i].flv || {})[flavor] === undefined ? .5 : G[i].flv[flavor]);
       const gatherG = () => Math.random() < .45 && gi('AEIOU') >= 0 ? gi('AEIOU') : wpick(GATHER.map(gi).filter(i => i >= 0 && ok(i)), i => (recent(i) + .2) * Math.pow(1 + PLAYED.n(G[i].name), -1.6));   /* night memory: no same openers after a restart */
       const SM = A.SMART, cands = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3));
@@ -437,7 +437,7 @@ function onChange(c){
 
 // SHOWPIECES: giant neon face masks + dragons (drawing engine). Staged alone; rare by default, M key = one now
 function showpieceScene(){
-  const shows = G.map((g, i) => (g.monster || g.showpiece) && R.genOk(i) && (!g.strokes || (A.STROKES && A.STROKES.ready())) && (!g.dancer || (A.DANCERS && A.DANCERS.ready(g.dancer))) && (!g.glyph || (A.OM && A.OM.ready())) ? i : -1).filter(i => i >= 0);
+  const shows = G.map((g, i) => (g.monster || g.showpiece) && R.genOk(i) && (!g.strokes || (A.STROKES && A.STROKES.ready())) && (!g.dancer || (A.DANCERS && A.DANCERS.ready(g.dancer))) && (!g.glyph || (A.OM && A.OM.ready() && FL.cur === 'psy')) ? i : -1).filter(i => i >= 0);   /* the Om: psychedelic music only */
   if(!shows.length) return null;
   const recent = CH.showLast || -1, cand = shows.filter(i => i !== recent), gi = (cand.length ? cand : shows)[(Math.random() * (cand.length || shows.length)) | 0];
   CH.showLast = gi; CH.showT = performance.now() / 1000;
