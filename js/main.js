@@ -599,6 +599,10 @@ function triggerDrop(auto, src, mag){
   const bNow = audio.lastBeatInt;
   const classic = /^classic:/.test(src || '');            // try=classic: the original director + the classical drops ON TOP
   if(auto && !classic && bNow - (CH.lastDropB !== undefined ? CH.lastDropB : -999) < 32){ return; }   // (a classical drop always lands; the reactor spaces those itself)   /* a real drop never follows another within 8 bars */
+  if(classic && performance.now() / 1000 - (CH.lastDropT || -1e9) < 2){                 // the director already dropped on this slam:
+    CH.hypeMag = Math.max(CH.hypeMag || 0, mag === undefined ? 1 : clamp(.35 + .65 * mag, .35, 1)); CH.hypeT = performance.now() / 1000;   // confirm + size it, no second cut
+    CH.note('classical drop confirms the drop'); return; }
+  CH.lastDropT = performance.now() / 1000;
   CH.lastDropB = bNow; CH.note('drop (' + (src || (auto ? 'auto' : 'manual')) + ')');
   if(TRY.has('stems') && auto && !/^stems:/.test(src || '')){ CH.fastDropT = performance.now() / 1000; CH.fastDropSrc = src || 'auto'; }   // waits for the stems' confirmation
   if(A.mapping && A.mapping.hit) A.mapping.hit();
