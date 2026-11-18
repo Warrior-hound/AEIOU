@@ -186,6 +186,10 @@ class Renderer {
       this._bind(2, e ? e.tex : (A.TEX && A.TEX.fallback ? A.TEX.fallback : this.fftTex));
       this._i(P, 'u_tex', 2); this._f(P, 'u_tdens', e ? target.h / e.h : 1); this._f(P, 'u_ttile', e && e.item.tileable ? 1 : 0);
     }
+    if(gd && gd.glyph){                     // glyph distance field (js/om.js)
+      const t = A.OM ? A.OM.tex(this.gl) : null;
+      this._bind(2, t ? t.t : this.fftTex); this._i(P, 'u_tex', 2); this._v2(P, 'u_tdim', t ? t.w : 0, t ? t.h : 0);
+    }
     if(gd && gd.dancer){                    // neon dancers: outline points texture (js/dancer.js)
       const t = A.DANCERS ? A.DANCERS.tex(this.gl, gd.dancer) : null;
       this._bind(2, t ? t.t : this.fftTex); this._i(P, 'u_tex', 2); this._v2(P, 'u_tdim', t ? t.w : 0, t ? t.h : 0);
