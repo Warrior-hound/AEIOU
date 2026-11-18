@@ -233,7 +233,7 @@ const D = {
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', en: +(audio.F.energy || 0).toFixed(2), bd: +(audio.F.build || 0).toFixed(2), hy: +hype.toFixed(2), v: 'b32' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', en: +(audio.F.energy || 0).toFixed(2), bd: +(audio.F.build || 0).toFixed(2), hy: +hype.toFixed(2), v: 'b33' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
@@ -365,8 +365,7 @@ function handleEvents(){
           const peak = hype > .35 && LY.on.kick;
           const mood = F.breakdown ? 'calm' : peak ? 'drop' : dens >= mx && F.energy > .5 ? 'hard' : dens <= mx - 3 ? 'calm' : 'mid';
           const sc = mood !== 'calm' && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .12 ? showpieceScene() : null;
-          const nc = sc || D.make(mood, undefined, (D.A || {}).flavor || FL.cur); if(peak && !sc) nc.drama = true;
-          D.fade(nc, beatSec() * 8);
+          D.fade(sc || D.make(mood, undefined, (D.A || {}).flavor || FL.cur), beatSec() * 8);
           CH.note((sc ? 'showpiece ' + G[sc.L[0].g].name + ' / ' : '') + 'timely change after ' + Math.round((b - D.lastNewBeat) / 4) + ' bars (' + mood + ')');
         } } }
       // EVOLUTION: from its 2nd bar the pattern itself evolves through 2-3 subtle movements, one joining every 2 bars (zoom in,
@@ -548,7 +547,7 @@ function triggerDrop(auto, src){
   flash = Math.max(flash, 0.3 + 0.6 * S.flashAmt);
   flashCol = [1, 1, 1];
   if(!auto) audio.drop = 1;
-  let c = D.make('drop', undefined, chooseFlavor(true)); c.drama = true;
+  let c = D.make('drop', undefined, chooseFlavor(true));
   // SHOWPIECE MOMENT: some drops (about 1 in 3, at most every 4 min) bring a giant neon face mask or a dragon, alone on stage
   if(auto && S.show === 'party' && !journeyOn() && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
     const sc = showpieceScene(); if(sc){ c = sc; CH.note('showpiece: ' + G[c.L[0].g].name); } }
@@ -733,20 +732,9 @@ function startJourney(){
   D.fade(c, beatSec() * 2, 0, true); D.mt = 2; D.mdir = [1, 0]; D.trans = 0;
   toast('JOURNEY MODE: 32 bars of spatial journeys'); CH.note('journey mode on');
 }
-function dramaApply(L, c){
-  if(!L || !c || isJourney(c) || G[L.g].showpiece || G[L.g].monster || G[L.g].crowd || G[L.g].strokes) return;
-  const F = audio.F, w = L.warp ? L.warp.slice() : [0, 0, 0, 0];
-  if(c.drama){ const h = clamp(hype, 0, 1);                                              // the drop: the pattern dances
-    w[0] = Math.max(w[0], .8 * h); w[2] = Math.max(w[2], .55 * h);
-    L.bulge = (L.bulge || 0) + .5 * h * clamp(F.kick || 0, 0, 1); }                        // ... and bounces on every kick
-  const bd = clamp(F.build || 0, 0, 1);
-  if(bd > .15 && !F.drop){ L.bulge = (L.bulge || 0) - .4 * bd * bd; w[1] = Math.max(w[1], .55 * bd); }   // the build winds it up: sucked in, rippling
-  L.warp = w;
-}
 function travel(Ls, e){
   rideApply(Ls[0], D.A && D.A.L[0]); if(D.B) rideApply(Ls[2], D.B.L[0]);
   midMotion(Ls[0], D.A && D.A.L[0]); if(D.B) midMotion(Ls[2], D.B.L[0]);
-  dramaApply(Ls[0], D.A); if(D.B) dramaApply(Ls[2], D.B);
   if(e < 0 || !D.mt) return Ls;
   const d = D.mdir || [1, 0];
   Ls.forEach((L, k) => {
