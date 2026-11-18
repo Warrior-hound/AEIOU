@@ -212,7 +212,7 @@ const D = {
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b14' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b15' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
@@ -291,15 +291,15 @@ function handleEvents(){
         const left = SHOW.countAt - b;
         if(left <= 0) startParty('countdown'); else if(left <= 4) toast('PARTY IN ' + left);
       }
-      // TIMELY CHANGE: ~20 s per scene on a 4-bar boundary, longer when the moment is good (max 40 s); drops / sections change it sooner
+      // TIMELY CHANGE: ~10 s per scene on a 2-bar boundary, longer when the moment is good (max 30 s); drops / sections change it sooner
       { const toDown = F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4;
         if(!D.lastNewT){ D.lastNewT = performance.now() / 1000; D.lastNewBeat = b; }   /* the first scene after a load gets its full time */
         if(S.auto && S.show === 'party' && b >= D.hold && toDown === 0 && !D.B && !D.q &&
-           (Math.round((b - D.lastNewBeat) / 4) % 4 === 0 || performance.now() / 1000 - D.lastNewT > 40)){   /* every 4th bar since the scene began */
+           (Math.round((b - D.lastNewBeat) / 4) % 2 === 0 || performance.now() / 1000 - D.lastNewT > 30)){   /* every 2nd bar since the scene began */
           // ~20 s per scene, changing on a 4-bar boundary from its start; a good moment holds on (a build waits for its drop,
           // a drop scene keeps playing while the hype is high) - never longer than 40 s
           const held = performance.now() / 1000 - D.lastNewT, good = F.build > .35 || hype > .6;
-          if(held < 19 || (good && held < 40)) { /* keep it */ } else {
+          if(held < 9.5 || (good && held < 30)) { /* keep it */ } else {
           const dens = LY.sig ? [...LY.sig].filter(x => x !== '.').length : 5, mx = Math.max(LY.maxD || 0, dens);
           const mood = F.breakdown ? 'calm' : dens >= mx && F.energy > .5 ? 'hard' : dens <= mx - 3 ? 'calm' : 'mid';
           const sc = mood !== 'calm' && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .12 ? showpieceScene() : null;
@@ -509,7 +509,7 @@ function onArrangement(prev, sig, dist){
   CH.note('section (bars): ' + prev + ' -> ' + sig);
   if(A.mapping && A.mapping.onChange) A.mapping.onChange({ kind: 'section', mag: 3 });
   if(!S.auto || S.show !== 'party' || audio.lastBeatInt < D.hold) return;
-  if(audio.lastBeatInt - D.lastNewBeat < 32) return;                         // a section change needs the scene to have run 8 bars (layer flips can't churn scenes)
+  if(audio.lastBeatInt - D.lastNewBeat < 16) return;                         // a section change needs the scene to have run 4 bars (layer flips can't churn scenes)
   // every section gets a FRESH scene (recalling earlier looks made techno tracks repeat the same patterns)
   const mood = dens >= LY.maxD ? 'hard' : dens <= Math.max(1, LY.maxD - 3) ? 'calm' : 'mid';
   D.fade(D.make(mood, undefined, (c || {}).flavor || FL.cur), beatSec() * 4);
