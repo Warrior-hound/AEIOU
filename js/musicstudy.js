@@ -1,185 +1,172 @@
-// aeiou - MUSIC STUDY: real-time song segmentation from the live analysis (audio.F), no visuals.
-// Estimates, beat by beat, with models instead of fixed thresholds:
-//   - per-feature scale: every band is read relative to its own recent peak (scale-free)
-//   - RISER: a constant-velocity Kalman filter on the highs (level + slope + slope uncertainty, adaptive measurement noise)
-//   - SONG STATE: a 3-state hidden Markov model of what the music SOUNDS like (GROOVE, BREAK, BUILD), forward-filtered every
-//     beat; emission statistics learned online from this track (Bayesian pseudo-count priors); changes favour bar / phrase starts
-//   - TENSION accumulates while the song is in a break / build (a rising riser counts more); a RELEASE (back to the groove)
-//     is classified DROP vs RE-ENTRY by a 2-component mixture over this track's own release scores (online EM)
-//   - PEAK is context, as a listener hears it: the groove that follows a real drop, until the next break
-//   - TRACK changes: a pause then music, a lasting tempo change, or the GROOVE's sound moving away from this track's groove
-//   - SECTIONS: boundaries where the (displayed) state changes; each section's fingerprint is matched against earlier ones
-//   - HEADING: next likely state and when, from the track's own section lengths and the phrase grid
-// The only constants are musical priors (expected section lengths in beats, prior state looks) with explicit strength.
+// aeiou - MUSIC STUDY: real-time song segmentation by CHANGE, relative to the song itself (no templates, no dB thresholds).
+//   - its own BEAT CLOCK: a Kalman phase-locked loop on the engine's beat (forward-only, ignores whole-beat jumps) and a
+//     gated Kalman filter on tempo (outliers rejected unless they persist); the bar's "1" by a running vote
+//   - ELEMENTS from the raw spectrum (dB): sub, bass, low-mids, mids, highs, air levels + kick / snare / hat onset strengths
+//   - each element has its own 2-state model (IN / OUT) whose two levels are LEARNED from this song (online EM); the
+//     forward filter gives P(in) every beat -> events "bass removed", "hats added"
+//   - RISER: Kalman slope (with uncertainty) on the highs - "highs rising"
+//   - SECTION = the set of elements playing; a new set that holds starts a section, matched against earlier sets (A, B, A')
+//   - TENSION = what is missing x how long it has been missing; a RELEASE = elements coming back at once; its size is ranked
+//     against this song's own releases (2-component mixture, online EM) -> DROP or re-entry
+//   - TRACK change: a pause then music, or a lasting tempo change
 window.AEIOU = window.AEIOU || {};
 (function(){
 const A = window.AEIOU;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const ST = ['GROOVE', 'BREAK', 'BUILD'];
-const G = 0, BR = 1, BU = 2;
-// prior looks in normalised units: u = fullness (bass + kick vs their peak), r = riser slope (t-statistic),
-// e = loudness vs its peak, d = density (snare + hats vs their peak)
-const PRIOR = [
-  { u: .75, r: 0, e: .7, d: .6 },     // GROOVE
-  { u: .18, r: 0, e: .32, d: .3 },    // BREAK
-  { u: .3, r: 1.6, e: .5, d: .6 }     // BUILD
-];
-const PRIOR_VAR = { u: .04, r: 1, e: .04, d: .05 }, PSEUDO = 32;          // prior strength: 32 beats (8 bars) of evidence
-const DUR = [64, 32, 32];                                                 // expected beats in a state (musical prior)
-const EXIT = [[0, .55, .45], [.4, 0, .6], [.75, .25, 0]];                 // where a state goes when it ends
-const FEATS = ['bass', 'kick', 'lowmid', 'mid', 'high', 'hat', 'snare', 'level'];
-const gmmP = (gm, ls) => { const pr = [0, 1].map(c => gm.w[c] * Math.exp(-.5 * (ls - gm.m[c]) ** 2 / gm.v[c]) / Math.sqrt(gm.v[c])); return pr[1] / (pr[0] + pr[1] + 1e-30); };
+const LEVELS = [['sub', 30, 60], ['bass', 60, 150], ['lowmid', 150, 500], ['mid', 500, 2000], ['high', 2000, 6000], ['air', 6000, 16000]];
+const ONSETS = [['kick', 30, 150], ['snare', 1000, 4000], ['hats', 7000, 16000]];
+const EL = [...LEVELS.map(x => x[0]), ...ONSETS.map(x => x[0])];
+const WEIGHT = { sub: 1.5, bass: 1.5, kick: 2, lowmid: .7, mid: .5, snare: .8, high: .5, hats: .6, air: .4 };   // how much an element's return "hits" (low end hits hardest)
+const gm2 = (g, x) => { const p = [0, 1].map(c => g.w[c] * Math.exp(-.5 * (x - g.m[c]) ** 2 / g.v[c]) / Math.sqrt(g.v[c])); return p[1] / (p[0] + p[1] + 1e-30); };
 
-function newTrack(n, t, keep){
-  return { n, t0: t, bars: 0, b0: null, ref: keep ? keep.ref : {}, kf: keep ? keep.kf : null, alpha: [.4, .35, .25],
-    emis: PRIOR.map(p => ({ m: Object.assign({}, p), v: Object.assign({}, PRIOR_VAR), w: PSEUDO })),
-    tension: 0, sec: [], cur: null, rel: [], gmm: { m: [Math.log(1 + 8), Math.log(1 + 40)], v: [.35, .35], w: [.6, .4], n: 3 },
-    gprof: null, gN: 0, mdRun: 0, bpm0: null, bpmJump: 0, phraseL: 8, lastLab: 'BREAK', labAge: 0, map: BR, peak: false,
-    trans: EXIT.map(r => r.map(x => x * 4)), nLetters: 0, bb: [] };
+function newEl(){ return { n: 0, lo: null, hi: null, vlo: 1, vhi: 1, pin: .5, inNow: null, away: 0, held: 0, seen: [] }; }
+function newTrack(n, t){
+  const els = {}; EL.forEach(k => els[k] = newEl());
+  return { n, t0: t, els, bars: 0, b0: null, tension: 0, rel: [], gmm: null, kf: null, sets: [], cur: null, letters: 0, bb: [] };
 }
 const MS = {
-  T: null, acc: {}, accN: 0, lastBeat: null, quietT: 0, log: [], onEvent: null, nTracks: 0, last: null,
+  T: null, log: [], onEvent: null, nTracks: 0, last: null, quietT: 0,
+  clk: { ph: null, P: 1, R: .01, bpm: null, bP: 100, bR: 4, rej: 0, rejDir: 0, beat: null, vote: [0, 0, 0, 0], down: 0 },
+  acc: null, accN: 0, prevLow: null, prevSn: null, prevHat: null, bins: null,
   init(){ this.T = newTrack(++this.nTracks, performance.now() / 1000); },
-  emit(k, o){ const e = Object.assign({ k, t: +(performance.now() / 1000).toFixed(2) }, o); this.log.push(e); if(this.log.length > 4000) this.log.shift(); if(this.onEvent) this.onEvent(e); return e; },
-  // call every frame after audio.update(dt)
-  frame(F, dt, beatIdx){
+  emit(k, o){ const e = Object.assign({ k, t: +(performance.now() / 1000).toFixed(2) }, o); this.log.push(e); if(this.log.length > 6000) this.log.shift(); if(this.onEvent) this.onEvent(e); return e; },
+  // ---------------------------------------------------------------- per frame (after audio.update)
+  frame(F, dt, audio){
     if(!this.T) this.init();
-    for(const k of FEATS) this.acc[k] = (this.acc[k] || 0) + (F[k] || 0) * dt;
+    if(!audio.freq || !audio.ctx || audio.mode === 'demo') return null;
+    if(!this.bins){ const hz = audio.ctx.sampleRate / audio.analyser.fftSize, r = (a, b) => [Math.max(1, Math.round(a / hz)), Math.max(2, Math.round(b / hz))]; this.bins = { L: LEVELS.map(x => r(x[1], x[2])), O: ONSETS.map(x => r(x[1], x[2])) }; }
+    const f = audio.freq, pow = ([a, b]) => { let s = 0; for(let i = a; i < b; i++) s += Math.pow(10, f[i] / 10); return s / (b - a); }, db = p => 10 * Math.log10(p + 1e-12);
+    if(!this.acc) this.acc = { L: LEVELS.map(() => 0), O: ONSETS.map(() => 0) };
+    const lv = this.bins.L.map(pow);
+    lv.forEach((p, i) => this.acc.L[i] += p * dt);
+    const on = this.bins.O.map(pow).map(db);
+    this.prevO = this.prevO || on.slice();
+    on.forEach((v, i) => { const fl = Math.max(0, v - this.prevO[i]); this.acc.O[i] = Math.max(this.acc.O[i], fl); this.prevO[i] = v; });   // onset strength = biggest dB jump this beat
     this.accN += dt;
+    // pauses (between tracks / a pre-drop stop)
     if(F.silent || (F.quiet || 0) > .4) this.quietT += dt;
     else if(this.quietT > 0){ const q = this.quietT; this.quietT = 0; if(q > 1.2) this.trackChange('a ' + q.toFixed(1) + ' s pause, then music'); }
-    if(this.lastBeat === null){ this.lastBeat = beatIdx; return null; }
-    if(beatIdx === this.lastBeat || this.accN < .05) return null;
-    this.lastBeat = beatIdx;
-    const x = {}; for(const k of FEATS){ x[k] = this.acc[k] / this.accN; this.acc[k] = 0; } this.accN = 0;
-    if(F.silent) return null;
-    return this.beat(x, F, beatIdx);
-  },
-  beat(x, F, b){
-    const T = this.T;
-    // ---- scale-free reading: each band relative to its own decaying peak (~32 bars of memory)
-    const n = {};
-    for(const k of FEATS){ const r = T.ref[k] = Math.max(x[k], (T.ref[k] || x[k]) * Math.exp(-1 / 128)); n[k] = r > 1e-4 ? clamp(x[k] / r, 0, 1.2) : 0; }
-    const u = (n.bass + n.kick) / 2, top = (n.high + n.hat) / 2, d = (n.snare + n.hat) / 2, e = n.level;
-    // ---- RISER: constant-velocity Kalman filter on the highs; slope t-statistic = how surely they are rising
-    if(!T.kf) T.kf = { h: top, v: 0, P: [[.05, 0], [0, .01]], R: .01 };
-    const K = T.kf, q = K.R / 32;
-    let h = K.h + K.v, v = K.v;
-    const P00 = K.P[0][0] + 2 * K.P[0][1] + K.P[1][1] + q * .25, P01 = K.P[0][1] + K.P[1][1] + q * .5, P11 = K.P[1][1] + q;
-    const innov = top - h, S = P00 + K.R, g0 = P00 / S, g1 = P01 / S;
-    h += g0 * innov; v += g1 * innov;
-    const nP00 = (1 - g0) * P00, nP01 = (1 - g0) * P01, nP11 = P11 - g1 * P01;
-    K.h = h; K.v = v; K.P = [[nP00, nP01], [nP01, nP11]];
-    K.R = Math.max(1e-4, K.R + (innov * innov - P00 - K.R) / 32);              // adaptive measurement noise (innovation matching)
-    const r = clamp(v / Math.sqrt(Math.max(nP11, 1e-8)), -4, 4);
-    // ---- position: bar / phrase from the beat grid
-    const down = F.downAnchor !== undefined ? (((b - F.downAnchor) % 4) + 4) % 4 : ((b % 4) + 4) % 4;   // 0 = the bar's "1"
-    if(T.b0 === null && down === 0) T.b0 = b;
-    const barIdx = T.b0 === null ? 0 : Math.floor((b - T.b0) / 4), phraseBar = ((barIdx % T.phraseL) + T.phraseL) % T.phraseL;
-    if(down === 0) T.bars = barIdx;
-    // ---- HMM forward step; changes favour bar starts and phrase starts
-    const w = down !== 0 ? .3 : phraseBar === 0 ? 2.5 : 1;
-    const Am = ST.map((_, i) => ST.map((__, j) => {
-      const ex = Math.min(.9, w / DUR[i]);
-      if(i === j) return 1 - ex;
-      const tr = T.trans[i], tot = tr.reduce((a, c, k) => a + (k === i ? 0 : c), 0) || 1;
-      return ex * tr[j] / tot;
-    }));
-    const o = { u, r, e, d };
-    const like = T.emis.map(em => { let L = 1; for(const k in o){ const vv = em.v[k], dd = o[k] - em.m[k]; L *= Math.exp(-.5 * dd * dd / vv) / Math.sqrt(vv); } return L + 1e-30; });
-    let al = ST.map((_, j) => T.alpha.reduce((s, a, i) => s + a * Am[i][j], 0) * like[j]);
-    const sum = al.reduce((a, c) => a + c, 0) || 1; al = al.map(a => a / sum);
-    // online EM: each state's look follows this track, weighted by how sure we are we're in it
-    T.emis.forEach((em, j) => { const g = al[j]; em.w += g; const lr = g / em.w;
-      for(const k in o){ const dd = o[k] - em.m[k]; em.m[k] += lr * dd; em.v[k] = Math.max(PRIOR_VAR[k] * .15, em.v[k] + lr * (dd * dd - em.v[k])); } });
-    const prevMap = T.map;
-    T.alpha = al;
-    const map = al.indexOf(Math.max(...al)); T.map = map;
-    // ---- tension and release
-    const low = al[BR] + al[BU];
-    if(low > .5) T.tension += low * (1 + Math.max(0, r) * .5);
-    let release = null;
-    if(prevMap !== G && map === G){
-      const sc = T.tension, ls = Math.log(1 + sc), gm = T.gmm, pDrop = gmmP(gm, ls);
-      gm.n++; [0, 1].forEach(c => { const g = (c ? pDrop : 1 - pDrop), lr = g / (gm.n + 2); gm.m[c] += lr * (ls - gm.m[c]); gm.v[c] = Math.max(.08, gm.v[c] + lr * ((ls - gm.m[c]) ** 2 - gm.v[c])); gm.w[c] += (g - gm.w[c]) / (gm.n + 2); });
-      if(gm.m[0] > gm.m[1]){ gm.m.reverse(); gm.v.reverse(); gm.w.reverse(); }    // component 1 = the big releases
-      release = { kind: pDrop > .5 ? 'DROP' : 're-entry', pDrop: +pDrop.toFixed(2), tension: +sc.toFixed(1), onBar1: down === 0, phraseBar, bar: barIdx };
-      T.peak = pDrop > .5 ? true : T.peak;                                     // a real drop opens the PEAK; a re-entry keeps what was
-      T.rel.push(release);
-      this.emit('release', release);
-      T.tension = 0;
-    } else if(map === G) T.tension *= .9;
-    if(map !== G) T.peak = false;                                              // the peak lasts until the next break / build
-    // ---- DROP INCOMING: if the music came back now, would it be a drop?
-    let incoming = 0;
-    if(map !== G) incoming = gmmP(T.gmm, Math.log(1 + T.tension)) * (map === BU ? 1 : .7 + .3 * clamp(r / 2, 0, 1));
-    // ---- what a listener would call this part
-    const lab = map === G ? (T.peak ? 'PEAK' : 'GROOVE') : ST[map];
-    T.labAge = lab === T.lastLab ? T.labAge + 1 : 1;
-    const fp = [u, e, top, d, F.bright || 0];
-    if(!T.cur) T.cur = { lab, b0: b, bar: barIdx, sum: fp.map(() => 0), n: 0, label: lab.toLowerCase() + ' A' };
-    if(lab !== T.cur.lab && (T.labAge >= 4 || release) && (down === 0 || release)) this.newSection(lab, b, barIdx);
-    T.cur.sum = T.cur.sum.map((s, i) => s + fp[i]); T.cur.n++;
-    if(map !== prevMap) T.trans[prevMap][map] += 1;
-    T.lastLab = lab;
-    // ---- track identity: the GROOVE's spectral balance vs this track's groove (breaks / builds don't count)
-    const tot = x.bass + x.lowmid + x.mid + x.high + 1e-6, bal = [x.bass / tot, x.lowmid / tot, x.mid / tot, x.high / tot];
-    if(map === G && al[G] > .8){
-      if(!T.gprof){ T.gprof = bal.slice(); T.gV = bal.map(() => .004); T.gN = 1; }
-      else {
-        const md = bal.reduce((s, z, i) => s + (z - T.gprof[i]) ** 2 / T.gV[i], 0) / bal.length;
-        T.mdRun = md > 9 && T.gN > 32 ? T.mdRun + 1 : 0;                     // ~3 sd off, held
-        if(T.mdRun < 2){ const lr = 1 / Math.min(T.gN + 1, 256); T.gN++; bal.forEach((z, i) => { const dd = z - T.gprof[i]; T.gprof[i] += lr * dd; T.gV[i] = Math.max(.0005, T.gV[i] + lr * (dd * dd - T.gV[i])); }); }
-        if(T.mdRun >= 32) this.trackChange('the groove sounds different (' + md.toFixed(0) + ' sd^2) for 8 bars');
+    // ---- BEAT CLOCK: Kalman PLL on the engine's beat phase (whole-beat jumps don't matter: only the fractional error counts)
+    const C = this.clk;
+    if(F.bpm > 40){
+      if(C.bpm === null){ C.bpm = F.bpm; }
+      else {                                                                 // gated Kalman filter on tempo
+        C.bP += .02 * dt; const S = C.bP + C.bR, inn = F.bpm - C.bpm;
+        if(inn * inn > 9 * S){ const dir = Math.sign(inn); C.rej = dir === C.rejDir ? C.rej + dt : dt; C.rejDir = dir;
+          if(C.rej > 6){ this.emit('tempo', { from: +C.bpm.toFixed(1), to: +F.bpm.toFixed(1) }); C.bpm = F.bpm; C.bP = 100; C.rej = 0; if(this.T.bars > 16) this.trackChange('tempo ' + Math.round(C.bpm) + ' held'); } }
+        else { C.rej = 0; const K = C.bP / S; C.bpm += K * inn; C.bP *= 1 - K; C.bR += (inn * inn - C.bR) * .01; }
       }
     }
-    if(F.bpm && F.bpmConf > .5){
-      if(!T.bpm0 || T.bars < 8) T.bpm0 = F.bpm;
-      else if(Math.abs(F.bpm - T.bpm0) / T.bpm0 > .04 && T.bars > 16){ if(++T.bpmJump >= 16) this.trackChange('tempo ' + T.bpm0.toFixed(0) + ' -> ' + F.bpm.toFixed(0)); }
-      else T.bpmJump = 0;
+    if(C.bpm === null) return null;
+    if(C.ph === null) C.ph = F.beatPos;
+    C.ph += dt * C.bpm / 60; C.P += .0004 * dt * 60;
+    let e = (F.beatPos - C.ph) % 1; if(e > .5) e -= 1; if(e < -.5) e += 1;
+    const S = C.P + C.R, K = C.P / S; C.ph += K * e; C.P *= 1 - K; C.R += (e * e - C.R) * .02; C.R = Math.max(1e-4, C.R);
+    // the bar's "1": a running vote over the 4 positions, from the reactor's downbeat (or the strongest kick position)
+    const B = Math.floor(C.ph);
+    if(C.beat === null){ C.beat = B; return null; }
+    if(B <= C.beat) return null;
+    C.beat = B;
+    if(F.downAnchor !== undefined){ const off = ((Math.round(F.downAnchor) - Math.floor(F.beatPos)) % 4 + 4) % 4; C.vote[((B + off) % 4 + 4) % 4] += 1; }
+    else C.vote[((B % 4) + 4) % 4] += this.acc.O[0];
+    C.vote = C.vote.map(v => v * .97);
+    const best = C.vote.indexOf(Math.max(...C.vote)); if(C.vote[best] > C.vote[C.down] * 1.3) C.down = best;
+    const x = { L: this.acc.L.map(p => db(p / Math.max(this.accN, 1e-3))), O: this.acc.O.slice() };
+    this.acc = { L: LEVELS.map(() => 0), O: ONSETS.map(() => 0) }; this.accN = 0;
+    if(F.silent) return null;
+    return this.beat(x, F, B, ((B - C.down) % 4 + 4) % 4);
+  },
+  // ---------------------------------------------------------------- per beat
+  beat(x, F, B, down){
+    const T = this.T, vals = {}; LEVELS.forEach((l, i) => vals[l[0]] = x.L[i]); ONSETS.forEach((o, i) => vals[o[0]] = x.O[i]);
+    if(T.b0 === null && down === 0) T.b0 = B;
+    const bar = T.b0 === null ? 0 : Math.floor((B - T.b0) / 4); if(down === 0) T.bars = bar;
+    // ---- each element: 2-state (IN / OUT) model with levels learned from this song; forward filter with a sticky prior
+    const added = [], removed = [];
+    for(const k of EL){
+      const s = T.els[k], v = vals[k]; s.n++;
+      s.seen.push(v); if(s.seen.length > 512) s.seen.shift();
+      if(s.n < 8){ continue; }
+      if(s.lo === null){ const so = s.seen.slice().sort((a, b) => a - b); s.lo = so[0]; s.hi = so[so.length - 1]; const sp = Math.max(1e-3, s.hi - s.lo); s.vlo = s.vhi = (sp / 3) ** 2; }
+      const L = m => (vv) => Math.exp(-.5 * (v - m) ** 2 / vv) / Math.sqrt(vv);
+      const lin = L(s.hi)(s.vhi), lout = L(s.lo)(s.vlo);
+      const stick = 1 - 1 / 16;
+      const pin0 = s.pin * stick + (1 - s.pin) * (1 - stick);
+      let pin = pin0 * lin / (pin0 * lin + (1 - pin0) * lout + 1e-30);
+      if(!isFinite(pin)) pin = .5;
+      s.pin = pin;
+      // online EM on the two levels (the song teaches what IN and OUT sound like for this element)
+      const w = Math.min(.05, 1 / s.n);
+      s.hi += w * pin * (v - s.hi) * 2; s.vhi += w * pin * ((v - s.hi) ** 2 - s.vhi) * 2;
+      s.lo += w * (1 - pin) * (v - s.lo) * 2; s.vlo += w * (1 - pin) * ((v - s.lo) ** 2 - s.vlo) * 2;
+      const floorV = ((s.hi - s.lo) / 8) ** 2 + 1e-4; s.vhi = Math.max(s.vhi, floorV); s.vlo = Math.max(s.vlo, floorV);
+      if(s.hi < s.lo){ const t = s.hi; s.hi = s.lo; s.lo = t; }
+      // events with hysteresis: a flip counts once the posterior is clear
+      const now = s.inNow === null ? pin > .5 : s.inNow ? pin > .2 : pin > .8;
+      if(s.inNow !== null && now !== s.inNow){ if(now) added.push([k, s.away]); else removed.push(k); }
+      if(now){ s.held++; if(s.inNow === false) s.away = 0; } else s.away++;
+      s.inNow = now;
     }
-    // ---- phrase length: which grid the section boundaries fall on (4 / 8 / 16 bars)
-    if(this.T === T && T.sec.length >= 3){ let best = 8, bs = -1; for(const L of [4, 8, 16]){ const hit = T.sec.filter(s => ((s.bar % L) + L) % L === 0).length / T.sec.length; const sc = hit * Math.log2(L); if(hit >= .55 && sc > bs){ bs = sc; best = L; } } T.phraseL = best; }
-    // ---- heading: next state and when (this track's section lengths, snapped to the phrase grid)
-    const lens = T.sec.filter(s => s.lab === lab && s.bars > 0).map(s => s.bars).sort((a, c) => a - c);
-    const expBars = lens.length ? lens[Math.floor(lens.length / 2)] : DUR[map] / 4;
-    const ageBars = Math.floor((b - (T.cur ? T.cur.b0 : b)) / 4);
-    let leftBars = Math.max(0, expBars - ageBars); const toPhrase = (T.phraseL - phraseBar) % T.phraseL; if(leftBars <= toPhrase) leftBars = toPhrase || T.phraseL;
-    const tr = T.trans[map].map((c, j) => j === map ? 0 : c), tt = tr.reduce((a, c) => a + c, 0) || 1, nx = tr.indexOf(Math.max(...tr));
-    const nextLab = nx === G ? (map === BU || (map === BR && incoming > .5) ? 'DROP' : 'GROOVE') : ST[nx];
-    const heading = { next: nextLab, p: +(tr[nx] / tt).toFixed(2), inBars: leftBars };
-    T.bb.push([u, r, e, d, top].map(z => +z.toFixed(3)));
-    const st = { b, down, bar: barIdx, phraseBar, phraseL: T.phraseL, track: T.n, inTrack: performance.now() / 1000 - T.t0, state: lab, probs: al.map(a => +a.toFixed(2)),
-      u: +u.toFixed(2), riser: +r.toFixed(2), e: +e.toFixed(2), d: +d.toFixed(2), tension: +T.tension.toFixed(1), incoming: +incoming.toFixed(2),
-      section: T.cur.label, heading, release, reactor: F.source === 'reactor' };
-    if(down === 0){ this.emit('bar', { bar: barIdx, track: T.n, ph: phraseBar + '/' + T.phraseL, state: lab, p: st.probs, tension: st.tension, incoming: st.incoming, sec: st.section, head: heading.next + ' in ' + heading.inBars, bpm: +(F.bpm || 0).toFixed(1), beats: T.bb }); T.bb = []; }
-    this.relabel();
+    // ---- RISER: Kalman slope on the highs (level of high + air), slope t-statistic
+    const top = (vals.high + vals.air) / 2;
+    if(!T.kf) T.kf = { h: top, v: 0, P: [[1, 0], [0, .1]], R: 1 };
+    const Kf = T.kf, q = Kf.R / 32;
+    let h = Kf.h + Kf.v, vv = Kf.v;
+    const P00 = Kf.P[0][0] + 2 * Kf.P[0][1] + Kf.P[1][1] + q * .25, P01 = Kf.P[0][1] + Kf.P[1][1] + q * .5, P11 = Kf.P[1][1] + q;
+    const inn = top - h, Sk = P00 + Kf.R, g0 = P00 / Sk, g1 = P01 / Sk;
+    h += g0 * inn; vv += g1 * inn; Kf.h = h; Kf.v = vv; Kf.P = [[(1 - g0) * P00, (1 - g0) * P01], [(1 - g0) * P01, P11 - g1 * P01]];
+    Kf.R = Math.max(1e-3, Kf.R + (inn * inn - P00 - Kf.R) / 32);
+    const riser = clamp(vv / Math.sqrt(Math.max(Kf.P[1][1], 1e-8)), -5, 5);
+    // ---- tension: what is missing x how long (weighted: the low end matters most); rising highs add to it
+    const missing = EL.filter(k => T.els[k].inNow === false);
+    const wMiss = missing.reduce((s, k) => s + WEIGHT[k], 0), wAll = EL.reduce((s, k) => s + WEIGHT[k], 0);
+    T.tension += (wMiss / wAll) * (1 + Math.max(0, riser) * .3);
+    // ---- a RELEASE: elements coming back together; size = what returns x how long it was gone, ranked within this song
+    let release = null;
+    if(added.length){
+      const size = added.reduce((s, [k, away]) => s + WEIGHT[k] * Math.log(1 + away), 0) * (1 + T.tension / 64);
+      if(size > 0){
+        const ls = Math.log(1 + size);
+        T.rel.push(ls);
+        if(!T.gmm && T.rel.length >= 1){ T.gmm = { m: [ls - .5, ls + 1], v: [.3, .3], w: [.6, .4], n: 1 }; }
+        const g = T.gmm, pDrop = T.rel.length < 2 ? (ls >= Math.max(...T.rel) ? .5 : .2) : gm2(g, ls);
+        g.n++; [0, 1].forEach(c => { const r = c ? pDrop : 1 - pDrop, lr = r / (g.n + 1); g.m[c] += lr * (ls - g.m[c]); g.v[c] = Math.max(.05, g.v[c] + lr * ((ls - g.m[c]) ** 2 - g.v[c])); g.w[c] += (r - g.w[c]) / (g.n + 1); });
+        if(g.m[0] > g.m[1]){ g.m.reverse(); g.v.reverse(); g.w.reverse(); }
+        const big = added.filter(([k]) => WEIGHT[k] >= 1.5).length;
+        release = { kind: pDrop > .5 && big ? 'DROP' : 're-entry', pDrop: +pDrop.toFixed(2), back: added.map(a => a[0] + ' (' + a[1] + ' beats out)'), tension: +T.tension.toFixed(1), onBar1: down === 0, bar };
+        this.emit('release', release);
+        if(release.kind === 'DROP' || big) T.tension = 0;
+      }
+    }
+    if(removed.length) this.emit('change', { bar, beat: down + 1, removed });
+    if(added.length && !release) this.emit('change', { bar, beat: down + 1, added: added.map(a => a[0]) });
+    // ---- DROP INCOMING: if everything missing came back now, how big would that be for this song?
+    let incoming = 0;
+    if(missing.length && T.gmm){
+      const size = missing.reduce((s, k) => s + WEIGHT[k] * Math.log(1 + T.els[k].away), 0) * (1 + T.tension / 64);
+      incoming = gm2(T.gmm, Math.log(1 + size)) * clamp(.5 + riser / 4, .3, 1) * (missing.some(k => WEIGHT[k] >= 1.5) ? 1 : .3);
+    }
+    // ---- sections: the set of elements playing (held for a bar), matched against earlier sets
+    const set = EL.filter(k => T.els[k].inNow).join(' ');
+    if(!T.cur) T.cur = { set, b0: B, bar, label: 'A' };
+    if(set !== T.cur.set){ T.cand = T.cand === set ? T.cand : set; T.candN = T.cand === set ? (T.candN || 0) + 1 : 1; }
+    if(set !== T.cur.set && T.candN >= 4 && down === 0){
+      T.sets.push(T.cur);
+      const prev = T.sets.find(s => s.set === set);
+      const label = prev ? prev.label.replace(/'+$/, '') + "'" : String.fromCharCode(65 + (++T.letters % 26));
+      T.cur = { set, b0: B, bar, label };
+      this.emit('section', { bar, label, playing: set || '(nothing)', returns: prev ? prev.label : null });
+    }
+    T.bb.push(EL.map(k => +vals[k].toFixed(1)));
+    const st = { b: B, down, bar, track: T.n, inTrack: performance.now() / 1000 - T.t0, bpm: this.clk.bpm, section: T.cur.label, playing: set,
+      els: EL.map(k => ({ k, pin: +T.els[k].pin.toFixed(2), on: T.els[k].inNow, away: T.els[k].away })), riser: +riser.toFixed(2), tension: +T.tension.toFixed(1),
+      incoming: +incoming.toFixed(2), release, added: added.map(a => a[0]), removed };
+    if(down === 0){ this.emit('bar', { bar, track: T.n, sec: T.cur.label, playing: set, riser: st.riser, tension: st.tension, incoming: st.incoming, bpm: +(this.clk.bpm || 0).toFixed(1), beats: T.bb }); T.bb = []; }
     this.last = st;
     return st;
   },
-  newSection(lab, b, bar){
-    const T = this.T, c = T.cur;
-    if(c && c.n){ c.bars = Math.round((b - c.b0) / 4); c.fp = c.sum.map(s => s / c.n); T.sec.push(c); }
-    T.cur = { lab, b0: b, bar, sum: [0, 0, 0, 0, 0], n: 0, label: lab.toLowerCase() + ' ' + String.fromCharCode(65 + (T.nLetters++ % 26)) };
-    this.emit('section', { state: lab, bar, label: T.cur.label });
-  },
-  // after a section has played two bars its fingerprint is compared with earlier ones of the same kind (A again?)
-  relabel(){
-    const T = this.T, c = T.cur; if(!c || c.n < 8 || c.relabelled) return;
-    c.relabelled = true;
-    const prev = T.sec.filter(s => s.fp && s.lab === c.lab); if(!prev.length) return;
-    const all = T.sec.filter(s => s.fp), dist = (a, z) => Math.sqrt(a.reduce((s, x, i) => s + (x - z[i]) ** 2, 0)), ds = [];
-    for(let i = 1; i < all.length; i++) ds.push(dist(all[i].fp, all[i - 1].fp));
-    const med = ds.length ? ds.slice().sort((a, z) => a - z)[Math.floor(ds.length / 2)] : .25, fp = c.sum.map(s => s / c.n);
-    let best = null, bd = 1e9; for(const s of prev){ const dd = dist(s.fp, fp); if(dd < bd){ bd = dd; best = s; } }
-    if(best && bd < .6 * med){ const was = c.label; c.label = best.label.replace(/'+$/, '') + "'"; this.emit('section', { state: c.lab, bar: c.bar, label: c.label, repeats: best.label, was }); }
-  },
-  trackChange(why){
-    if(this.T && this.T.bars < 8 && !/pause/.test(why)) return;
-    this.emit('track', { n: this.nTracks + 1, why });
-    this.T = newTrack(++this.nTracks, performance.now() / 1000, /pause/.test(why) ? null : this.T);
-  },
-  tap(kind){ const s = this.last || {}; return this.emit('tap', { what: kind, bar: s.bar, down: s.down, state: s.state, incoming: s.incoming }); }
+  trackChange(why){ if(this.T && this.T.bars < 8 && !/pause/.test(why)) return; this.emit('track', { n: this.nTracks + 1, why }); this.T = newTrack(++this.nTracks, performance.now() / 1000); },
+  tap(kind){ const s = this.last || {}; return this.emit('tap', { what: kind, bar: s.bar, down: s.down }); }
 };
 A.MUSICSTUDY = MS;
 })();
