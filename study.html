@@ -69,7 +69,7 @@ const cols = [];
 MS.onEvent = e => {
   if(ws && ws.readyState === 1) try { ws.send(JSON.stringify(Object.assign({ type: 'plan_event', ev: 'study' }, e))); } catch(x){}
   if(e.k === 'release'){ if(cols.length) cols[cols.length - 1].ev = e.kind === 'DROP' ? 'drop' : 're';
-    line(`${clock()} ${e.kind} NOW (bar ${e.bar}) - the low end is back after ${e.gapBars} bar${e.gapBars === 1 ? '' : 's'} away`, e.kind === 'DROP' ? 'drop' : 're');
+    line(`${clock()} ${e.kind} NOW (bar ${e.bar}) - the beat slams back (surge ${e.surge} sd) after ${e.weakBars} weak bar${e.weakBars === 1 ? '' : 's'}`, e.kind === 'DROP' ? 'drop' : 're');
     const r = $('rel'); r.textContent = e.kind === 'DROP' ? 'DROP!' : 're-entry'; r.className = 'banner on' + (e.kind === 'DROP' ? '' : ' re'); clearTimeout(r._t); r._t = setTimeout(() => r.className = 'banner', 2500); }
   else if(e.k === 'change') line(`${clock()} bar ${e.bar}: ${e.changes.join('  ')}`, 'chg');
   else if(e.k === 'section') line(`${clock()} bar ${e.bar}: new section ${e.label}${e.returns ? ' (a return)' : ''} - change ${e.novelty}${e.changed.length ? ' - ' + e.changed.join(' ') : ''}`, 'sec');

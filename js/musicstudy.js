@@ -57,17 +57,22 @@ const MS = {
     // silence / pauses
     const quiet = F.silent || (F.quiet || 0) > .4;
     if(quiet) this.quietT += dt; else if(this.quietT > 0){ const q = this.quietT; this.quietT = 0; if(q > 1.2) this.trackChange('a ' + q.toFixed(1) + ' s pause, then music'); }
-    // ---- THE DROP IS NOW: within a frame of the low end coming back to its usual level after a gap (this song's own levels);
-    //      DROP or re-entry by how long the gap was compared with this song's other gaps
-    { const T = this.T, lowNow = (bandDb[0] + bandDb[1]) / 2; this.lowF = this.lowF === undefined ? lowNow : this.lowF + (lowNow - this.lowF) * Math.min(1, dt / .05);
-      const kickTyp = T.bars.length ? mean(T.bars.slice(-32).map(x => x.on[0])) : Infinity;    // this song's typical kick hit
-      if(T.gapBars >= 1 && T.lowUsual !== undefined && this.lowF >= T.lowUsual - .5 * T.lowSd && onFlux[0] >= kickTyp && !quiet){   // the drop = the first KICK with the low end back
-        const g = T.gapBars; T.gaps = T.gaps || []; T.gaps.push(g);
-        const so = T.gaps.slice().sort((a, b) => a - b), p75 = so[Math.floor(.75 * (so.length - 1))];
-        const kind = g >= 2 && (T.gaps.length === 1 || g >= p75) ? 'DROP' : 're-entry';
-        const Bt = this.beat, ph = Bt.next !== null && Bt.T ? 1 - (Bt.next - this.t) / Bt.T : 0;
-        this.emit('release', { kind, gapBars: g, bar: T.bars.length, onBeat: +ph.toFixed(2) });
-        T.gapBars = 0; this.lastDrop = { kind, t: this.t };
+    // ---- THE DROP IS NOW: the RHYTHM slamming back - this frame's kick hit vs the kick of the last 4 bars, in this song's own
+    //      spread (a surge unusual for this song). DROP vs re-entry: how big the surge is among this song's surges and how many
+    //      bars the kick had been weak. (A bass drone can play right through a build - the drop is the beat coming back.)
+    { const T = this.T;
+      if(T.bars.length >= 8 && !quiet){
+        const kh = T.bars.map(b => b.on[0]), ks = sd(kh), km = mean(kh), prev = mean(T.bars.slice(-4).map(b => b.on[0]));
+        const z = (onFlux[0] - prev) / ks, barSec = 4 * 60 / (this.beat.bpm || 128);
+        if(z > 2 && this.t - (T.lastSurgeT || -1e9) > 2 * barSec){
+          T.lastSurgeT = this.t;
+          let weak = 0; for(let k = T.bars.length - 1; k >= 0 && T.bars[k].on[0] < km - .25 * ks; k--) weak++;
+          T.surges = T.surges || []; T.surges.push(z);
+          const so = T.surges.slice().sort((a, b) => a - b), p75 = so[Math.floor(.75 * (so.length - 1))];
+          const kind = weak >= 2 && (T.surges.length === 1 ? z > 2.5 : z >= p75) ? 'DROP' : 're-entry';
+          const Bt = this.beat, ph = Bt.next !== null && Bt.T ? 1 - (Bt.next - this.t) / Bt.T : 0;
+          this.emit('release', { kind, surge: +z.toFixed(1), weakBars: weak, gapBars: weak, bar: T.bars.length, onBeat: +ph.toFixed(2) });
+        }
       } }
     // ---- onset envelope at 100 Hz
     this.envAcc = Math.max(this.envAcc, flux + 2 * onFlux[0]); this.envT += dt;
