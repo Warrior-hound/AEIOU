@@ -27,7 +27,6 @@ uniform float u_amtB;
 uniform float u_mix;
 uniform int   u_trans;
 uniform float u_fb;
-uniform float u_tun;     // feedback tunnel: the live picture gives way to its own echoes toward the centre
 uniform float u_zoom;
 uniform float u_rot;
 uniform float u_hue;
@@ -103,12 +102,6 @@ void main(){
       vec2 gB = vec2(lt(SB(v_uv + dx)) - lt(SB(v_uv - dx)), lt(SB(v_uv + dy)) - lt(SB(v_uv - dy)));
       vec3 A2 = SA(v_uv + gB * sin(3.14159265 * u_mix) * .02);
       col = okMix(A2, B, u_mix); done = true;
-    } else if(u_trans == 8){               // PORTAL (tunnel exit): the next scene opens at the vanishing point and rushes out to fill the view
-      float r = length((g - .5) * vec2(u_aspect, 1.));
-      float R = u_mix * u_mix * u_mix * (.5 * sqrt(u_aspect * u_aspect + 1.) + .12);   // opens late: the speed-up comes first
-      float k = 1. - smoothstep(R - .025, R + .025, r);
-      float rim = exp(-abs(r - R) * 35.) * sin(3.14159265 * u_mix);
-      col = mix(A, B, k) + (A + B) * rim * .9; done = true;
     } else if(u_trans == 2){
       float r = length((g - .5) * vec2(u_aspect, 1.));
       float e = u_mix * (.5 * sqrt(u_aspect * u_aspect + 1.) + .25) - .1;
@@ -125,7 +118,6 @@ void main(){
   vec2 fuv = (c / vec2(u_aspect, 1.) + .5 - u_view.xy) / u_view.zw;
   vec3 prev = max(hueShift(texture(u_prev, fuv).rgb, u_hue), 0.);
   float inb = step(0., fuv.x) * step(fuv.x, 1.) * step(0., fuv.y) * step(fuv.y, 1.);
-  col *= mix(1., smoothstep(.03, .4, length((g - .5) * vec2(u_aspect, 1.))), u_tun);
   col = max(col, prev * u_fb * inb);
   o = vec4(min(col, vec3(64.)), 1.);
 }`;

@@ -113,7 +113,7 @@ const famPen = nm => { const f = famOf(nm), n = FAMH.filter(x => x === f).length
 const JOURNEY = new Set(['T3_WORMHOLE', 'T3_SHARDS', 'TUNNEL', 'LINETUNNEL', 'HYPERSPACE', 'VORTEX', 'TERRAIN', 'WARP', 'CUBEFIELD', 'STAIRCASE', 'CRYSTALCAVE', 'GALAXY', 'BLACKHOLE']);
 const isJourneyGen = g => !!g && (/^F3_/.test(g.name) || JOURNEY.has(g.name));
 const isJourney = c => !!c && !!c.L[0] && (isJourneyGen(G[c.L[0].g]) || c.L[0].xf >= 7);
-const MOOD_E = { calm: .25, mid: .6, hard: .95, drop: .95 };
+const MOOD_E = { calm: .25, mid: .6, hard: .95 };
 const D = {
   A: null, B: null, mix: 0, dur: 1, trans: 0,
   hist: [], genHist: [], back: [],
@@ -165,12 +165,9 @@ const D = {
       const GATHER = ['MANDALA', 'RINGS', 'SQUARES', 'RIDGES', 'HEX', 'SPECTRUM', 'WARP', 'YANTRA', 'METATRON', 'GRID', 'RINGMANDALA', 'TORUS', 'RIBBONS', 'FLOWER', 'RADAR'];
       const psyP = i => Math.max(.02, (G[i].flv || {})[flavor] === undefined ? .5 : G[i].flv[flavor]);
       const gatherG = () => Math.random() < .45 && gi('AEIOU') >= 0 ? gi('AEIOU') : wpick(GATHER.map(gi).filter(i => i >= 0 && ok(i)), i => (recent(i) + .2) * Math.pow(1 + PLAYED.n(G[i].name), -1.6));   /* night memory: no same openers after a restart */
-      const jOn = journeyOn();
-      let cands = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3) && (!jOn || isJourneyGen(G[i])));
-      if(mood === 'drop'){ const hi = cands.filter(i => G[i].energy >= .65 && !G[i].strokes); if(hi.length >= 12) cands = hi; }   // DROP: high-energy patterns only
-      const SM = A.SMART;
+      const SM = A.SMART, jOn = journeyOn(), cands = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3) && (!jOn || isJourneyGen(G[i])));
       const special = i => (G[i].monster || G[i].showpiece) ? -4 : G[i].strokes ? -2 : 0;
-      const smartScore = i => special(i) + SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - 1.6 * Math.log1p(PLAYED.n(G[i].name)) - famPen(G[i].name) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : mood === 'drop' ? -2 * Math.abs(G[i].energy - .9) : 0);
+      const smartScore = i => special(i) + SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - 1.6 * Math.log1p(PLAYED.n(G[i].name)) - famPen(G[i].name) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
       let g1;
       if(forceGen !== undefined) g1 = forceGen;
       else if(S.show === 'gathering') g1 = gatherG();
@@ -206,11 +203,6 @@ const D = {
       if(S.show === 'gathering'){ L1.speed *= .6; if(L2) L2.speed *= .6; combo.fx.edge = 0; combo.fx.sort = 0; combo.fx.glitch *= .3; }
       if(isJourney(combo)){ combo.L[1] = null; combo.amt2 = 0; combo.fx.edge = 0; combo.fx.sort = 0; combo.fx.glitch = 0; }   // a clean journey
       if(flavor === 'techno'){ combo.fx.edge = 0; combo.fx.sort = 0; combo.fbHue = 0; combo.fb = Math.min(combo.fb, .45); }
-      // FEEDBACK TUNNEL (a variation, ~1 in 9 scenes): every frame shrinks and turns into the centre, and the live picture gives way
-      // to its echoes there - the pattern becomes an endless tunnel of itself. It falls at the music's smooth pace (no kick jerk).
-      if(S.show !== 'gathering' && !solo && !isJourney(combo) && Math.random() < .11){
-        combo.tun = 1; combo.tunRot = pick([-1, 1]) * rnd(.004, .012); combo.fbHue = flavor === 'techno' ? 0 : rnd(.015, .05);
-      }
       const sig = g1 + '-' + g2 + '-' + L1.xf;
       combo.sig = sig;
       best = combo;
@@ -233,7 +225,7 @@ const D = {
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', en: +(audio.F.energy || 0).toFixed(2), bd: +(audio.F.build || 0).toFixed(2), hy: +hype.toFixed(2), v: 'b34' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b36' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
@@ -243,8 +235,7 @@ const D = {
     setPalette(c.pal, false);
     toast(this.describe(c));
   },
-  cut(c){ if(isJourney(this.A) && !this.B && c !== this.A && S.show === 'party'){ this.fade(c, beatSec() * .75, 8, true); return; }   // never chop a journey: a fast exit
-    this.q = null; this._push(c); this.A = c; this.B = null; this.mix = 0; },
+  cut(c){ this.q = null; this._push(c); this.A = c; this.B = null; this.mix = 0; },
   // a fade starts on the bar's "1" and never interrupts a running one (the newest request waits for it to finish)
   fade(c, dur, trans, now){
     const b = audio.lastBeatInt, F = audio.F;
@@ -259,8 +250,8 @@ const D = {
     this.trans = q.trans === undefined ? (Math.random() * 4) | 0 : q.trans;
     // ENTRANCES / EXITS: the new scene travels in while the old one leaves (slide / fly-through / spin / drop)
     this.mt = 0;
-    if(journeyOn() && q.c.L[0] && !q.evo){ const F = audio.F, b = audio.lastBeatInt; q.c.L[0].ride = { b0: b + (F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : 0) }; q.c.midDone = true; q.c.L[0].ma = null; this.mt = 2; this.mdir = [1, 0]; this.trans = 0; if(isJourney(this.A)){ this.trans = 8; this.dur = Math.min(this.dur, beatSec() * 1.5); this.A.exitBoost = true; } }
-    else if(!q.evo && isJourney(this.A)){ this.mt = 2; this.mdir = [1, 0]; this.trans = 8; this.dur = Math.min(this.dur, beatSec() * 4); this.A.exitBoost = true; }   // leaving a journey: a warp-speed exit
+    if(journeyOn() && q.c.L[0] && !q.evo){ const F = audio.F, b = audio.lastBeatInt; q.c.L[0].ride = { b0: b + (F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : 0) }; q.c.midDone = true; q.c.L[0].ma = null; this.mt = 2; this.mdir = [1, 0]; this.trans = 0; if(isJourney(this.A)){ this.dur = Math.min(this.dur, beatSec() * 1.5); this.A.exitBoost = true; } }
+    else if(!q.evo && isJourney(this.A)){ this.mt = 2; this.mdir = [1, 0]; this.trans = 0; this.dur = Math.min(this.dur, beatSec() * 1.5); this.A.exitBoost = true; }   // leaving a journey: a warp-speed exit
     else if(q.trans === undefined && Math.random() < .33){   /* an extra variation: about a third of transitions travel */
       const orient = q.c.L[0] && G[q.c.L[0].g].orient;
       this.mt = wpick([1, 2, 3, 4], k => [2, 2, orient ? 0 : 1.5, 1][k - 1]);
@@ -336,7 +327,6 @@ function currentPalette(){
 }
 
 // ------------------------------------------------------------------ show state
-let mtS = 0, mtRate = .6;   // JOURNEYS ride a smooth clock: the music's pace (bass level, energy, build, drops) gliding, never a per-kick lurch
 let mtLvl = .3, mt = 0, flash = 0, flashCol = [1, 1, 1], master = 1, blackout = false, seq = 0, calm = 0, invertPulse = 0;
 let midiMaster = 1, midiFb = 1, midiAmt2 = 1, midiGlitch = 1, midiEdge = -1, midiHue = 0;
 let lastState = null;
@@ -355,15 +345,14 @@ function handleEvents(){
       { const toDown = F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4;
         if(!D.lastNewT){ D.lastNewT = performance.now() / 1000; D.lastNewBeat = b; }   /* the first scene after a load gets its full time */
         if(S.auto && S.show === 'party' && b >= D.hold && toDown === 0 && !D.B && !D.q &&
-           (Math.round((b - D.lastNewBeat) / 4) % 2 === 0 || performance.now() / 1000 - D.lastNewT > (isJourney(D.A) ? 40 : F.build > .35 ? 60 : 30))){   /* every 2nd bar since the scene began */
+           (Math.round((b - D.lastNewBeat) / 4) % 2 === 0 || performance.now() / 1000 - D.lastNewT > (isJourney(D.A) ? 40 : 30))){   /* every 2nd bar since the scene began */
           // ~10 s per scene, changing on a 2-bar boundary from its start; a good moment holds on (a build waits for its drop,
           // a drop scene keeps playing while the hype is high) - never longer than 30 s
           const held = performance.now() / 1000 - D.lastNewT, good = F.build > .35 || hype > .6;
           const jr = isJourney(D.A);                                             // a spatial journey gets ~20 s (and up to 40 s when good)
-          if(held < (jr ? 19 : 9.5) || (good && held < (jr ? 40 : F.build > .35 ? 60 : 30))) { /* keep it */ } else {
+          if(held < (jr ? 19 : 9.5) || (good && held < (jr ? 40 : 30))) { /* keep it */ } else {
           const dens = LY.sig ? [...LY.sig].filter(x => x !== '.').length : 5, mx = Math.max(LY.maxD || 0, dens);
-          const peak = hype > .35 && LY.on.kick;
-          const mood = F.breakdown ? 'calm' : peak ? 'drop' : dens >= mx && F.energy > .5 ? 'hard' : dens <= mx - 3 ? 'calm' : 'mid';
+          const mood = F.breakdown ? 'calm' : dens >= mx && F.energy > .5 ? 'hard' : dens <= mx - 3 ? 'calm' : 'mid';
           const sc = mood !== 'calm' && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .12 ? showpieceScene() : null;
           D.fade(sc || D.make(mood, undefined, (D.A || {}).flavor || FL.cur), beatSec() * 8);
           CH.note((sc ? 'showpiece ' + G[sc.L[0].g].name + ' / ' : '') + 'timely change after ' + Math.round((b - D.lastNewBeat) / 4) + ' bars (' + mood + ')');
@@ -375,7 +364,7 @@ function handleEvents(){
           c.midDone = true;
           const L0 = c.L[0], g0 = G[L0.g];
           if(!(g0.strokes || g0.showpiece || g0.monster || g0.crowd)){
-            const jr = isJourney(c), flat = !g0.orient && L0.xf === 0, pool = jr ? ['spin', 'tilt', 'drift', 'push', 'pull'] : flat ? ['push', 'pull', 'spin', 'tilt', 'swirl', 'twirl', 'drift', 'breathe', 'wobble', 'ripple', 'liquid', 'mirror', 'bulge', 'pinch']
+            const flat = !g0.orient && L0.xf === 0, pool = flat ? ['push', 'pull', 'spin', 'tilt', 'swirl', 'twirl', 'drift', 'breathe', 'wobble', 'ripple', 'liquid', 'mirror', 'bulge', 'pinch']
               : ['push', 'pull', 'drift', 'breathe', 'wobble', 'ripple', 'liquid', 'tilt'];
             const calmV = F.energy < .45 && hype < .3, peakV = hype > .5 || F.energy > .8;
             const pool2 = calmV ? pool.filter(k => ['breathe', 'drift', 'pull', 'ripple', 'tilt'].indexOf(k) >= 0) : pool;
@@ -383,7 +372,7 @@ function handleEvents(){
             const seq = []; while(seq.length < Math.min(pool2.length, want)){ const k = pick(pool2); if(seq.indexOf(k) < 0) seq.push(k); }
             L0.ma = { seq, b0: D.lastNewBeat + 4, dir: Math.random() < .5 ? 1 : -1 };
             if(seq.indexOf('swirl') >= 0 || seq.indexOf('twirl') >= 0){ L0.xf = 5; L0.xn = 0; }
-            if(!jr) c.evo = { next: D.lastNewBeat + 8, n: 0 };            // + 2 evolution stages (see EVOLVE below) - never mid-journey
+            c.evo = { next: D.lastNewBeat + 8, n: 0 };                    // + 2 evolution stages (see EVOLVE below)
             CH.note('evolves: ' + seq.join(' > '));
           }
         } }
@@ -547,7 +536,7 @@ function triggerDrop(auto, src){
   flash = Math.max(flash, 0.3 + 0.6 * S.flashAmt);
   flashCol = [1, 1, 1];
   if(!auto) audio.drop = 1;
-  let c = D.make('drop', undefined, chooseFlavor(true));
+  let c = D.make('hard', undefined, chooseFlavor(true));
   // SHOWPIECE MOMENT: some drops (about 1 in 3, at most every 4 min) bring a giant neon face mask or a dragon, alone on stage
   if(auto && S.show === 'party' && !journeyOn() && performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
     const sc = showpieceScene(); if(sc){ c = sc; CH.note('showpiece: ' + G[c.L[0].g].name); } }
@@ -696,7 +685,7 @@ function midMotion(L, src){
     else if(k === 'bulge') L.bulge = .6 * u;
   });
   const da = audio.F.downAnchor !== undefined ? audio.F.downAnchor : 0;
-  if(bp > ma.b0 && !(isJourneyGen(G[src.g]) || src.xf >= 7)) L.xzoom *= 1 - .025 * Math.exp(-(((bp - da) % 4 + 4) % 4) * 3);           // a small pulse on every bar's "1" (real bar grid)
+  if(bp > ma.b0) L.xzoom *= 1 - .025 * Math.exp(-(((bp - da) % 4 + 4) % 4) * 3);           // a small pulse on every bar's "1" (real bar grid)
 }
 // JOURNEY RIDE (button / ; key): a roller-coaster flight through a spatial journey, 8 bars per lap, on the bar grid:
 // climb (2 bars, slow, tilting up) -> crest (1 bar, hangs) -> DROP (2 bars, speed surge, rushing forward, banking) ->
@@ -710,7 +699,7 @@ function rideShape(el){
            rush: drop * .28 - crest * .06 };
 }
 function rideTick(dt){
-  if(D.B && D.A && D.A.exitBoost && D.A.L[0]){ const L = D.A.L[0]; L.tOff = (L.tOff || 0) + dt * 10 * D.mix * D.mix * (audio.bpm || 120) / 120; }   // accelerates smoothly out of the tunnel
+  if(D.B && D.A && D.A.exitBoost && D.A.L[0]){ const L = D.A.L[0]; L.tOff = (L.tOff || 0) + dt * 6 * (audio.bpm || 120) / 120; }   // rockets out of the tunnel
   const L0 = D.A && D.A.L[0]; if(!L0 || !L0.ride) return;
   const r = rideShape((audio.F.beatPos || audio.lastBeatInt) - L0.ride.b0);
   L0.tOff = (L0.tOff || 0) + dt * (r.speed - 1) * .8 * (audio.bpm || 120) / 120;    // the speed surges ride on top of the music clock
@@ -750,12 +739,11 @@ function travel(Ls, e){
 function layerPack(L, F, I){
   if(!L) return null;
   const r = n => clamp(srcVal(F, L.route[n]) * I, 0, 1.5);
-  const nt = performance.now() / 1000 - NIGHT0, gd = L.g * 1.7, jn = isJourneyGen(G[L.g]) || L.xf >= 7;
+  const nt = performance.now() / 1000 - NIGHT0, gd = L.g * 1.7;
   return {
-    smooth: jn,
     g: L.g, tex: L.tex, pool: L.pool, gene: L.seed, tOff: L.tOff || 0, seed: L.seed + nt / 3600 * .13, speed: L.speed * (1 - .4 * calm) * (1 + .18 * Math.sin(nt / 700 + gd)), xf: L.xf, xn: L.xn,
-    xrot: L.xrot0 + L.xrotSpd * mt * (1 + F.build) + .25 * Math.sin(nt / 1500 + gd), xzoom: L.xzoom * (1 - .25 * F.build) * (1 + .1 * Math.sin(nt / 1100 + gd)) * (jn ? 1 : 1 - .07 * clamp(F.bass * I, 0, 1.2)),   /* B: the pattern breathes with the bass (not journeys: they glide) */
-    punch: jn ? 0 : clamp(F.kick * I * L.punch, 0, 1.3),
+    xrot: L.xrot0 + L.xrotSpd * mt * (1 + F.build) + .25 * Math.sin(nt / 1500 + gd), xzoom: L.xzoom * (1 - .25 * F.build) * (1 + .1 * Math.sin(nt / 1100 + gd)) * (1 - .07 * clamp(F.bass * I, 0, 1.2)),   /* B: the pattern breathes with the bass */
+    punch: clamp(F.kick * I * L.punch, 0, 1.3),
     kick: r('kick'), bass: r('bass'), mid: r('mid'), high: r('high')
   };
 }
@@ -775,10 +763,7 @@ function buildState(dt){
   // YESTERDAY'S GROOVE: motion pumps with the bass on every hit (0.9 x bass, instant). Energy / build now read the music
   // correctly (they were stuck high before), so the same formula runs calmer; a mild tempo factor slows slow songs.
   const tempoK = clamp((audio.bpm || 120) / 128, .75, 1.1);
-  const rateT = (0.45 + 0.9 * F.bass * I + 0.5 * F.energy + 1.4 * F.drop + 1.8 * F.build) * (1 - .45 * calm) * (1 + sk * (SD[0] - .5) * .7) * tempoK;
-  mt += dt * rateT;
-  mtRate += (rateT - mtRate) * (1 - Math.exp(-dt / (rateT > mtRate ? .8 : 2)));   // speeds up within ~1 s, eases off over ~2 s
-  if(!isFinite(mtRate)) mtRate = .6; mtS += dt * mtRate; if(!isFinite(mtS)) mtS = 0;
+  mt += dt * (0.45 + 0.9 * F.bass * I + 0.5 * F.energy + 1.4 * F.drop + 1.8 * F.build) * (1 - .45 * calm) * (1 + sk * (SD[0] - .5) * .7) * tempoK;
   if(!isFinite(mtLvl)) mtLvl = .3; if(!isFinite(mt)) mt = 0;           // one bad input must never freeze every pattern black
   if(palMix < 1) palMix = Math.min(1, palMix + dt / 2.5);
   const cA = D.A, cB = D.B, m = cB ? D.mix * D.mix * (3 - 2 * D.mix) : 0;
@@ -799,22 +784,19 @@ function buildState(dt){
   const mTau = mTgt < master ? 0.3 : 0.06;
   master += (mTgt - master) * (1 - Math.exp(-dt / (blackout ? 0.25 : mTau)));
   const fb = lerp(cA.fb, cB ? cB.fb : cA.fb, m);
-  const tun = lerp(cA.tun || 0, cB ? (cB.tun || 0) : (cA.tun || 0), m), fr60 = dt * 60;
-  const tunZ = Math.pow(1 - (.01 + .014 * clamp(mtRate, .3, 2.5)), fr60);           // the fall: faster when the music drives, never on a kick
-  const tunR = lerp(cA.tunRot || 0, cB ? (cB.tunRot || 0) : (cA.tunRot || 0), m) * (.6 + .4 * clamp(mtRate, .3, 2.5)) * fr60;
   const fx = ref.fx;
   const ang = fx.sortAng;
   const st = {
-    stamp: absNow(), t: performance.now() / 1000, mt, mtS, beat: F.beat, beatPos: F.beatPos, beatCount: F.beatCount,
+    stamp: absNow(), t: performance.now() / 1000, mt, beat: F.beat, beatPos: F.beatPos, beatCount: F.beatCount,
     kick: clamp(F.kick * I, 0, 1.5), snare: clamp(F.snare * I, 0, 1.5), hat: clamp(F.hat * I, 0, 1.5), level: clamp(F.level * I, 0, 1.5),
     energy: F.energy, drop: F.drop, build: F.build, calm, bpm: F.bpm,
     pal: smartPal(currentPalette(), SD, sk),
     L: travel([layerPack(cA.L[0], F, I), layerPack(cA.L[1], F, I), cB ? layerPack(cB.L[0], F, I) : null, cB ? layerPack(cB.L[1], F, I) : null], cB ? m : -1),
     blendA: cA.blend, amtA: cA.amt2 * midiAmt2, blendB: cB ? cB.blend : 0, amtB: cB ? cB.amt2 * midiAmt2 : 0,
     mix: m, trans: D.trans,
-    fb: lerp(clamp(fb * midiFb * (0.85 + 0.15 * F.energy + .1 * calm) * (1 + sk * ((SD[7] + 1 - SD[4]) / 2 - .5) * .5), 0, .8), Math.pow(.92, fr60), tun),   /* trails never pile up into a haze */
-    fbZoom: lerp(lerp(cA.fbZoom, cB ? cB.fbZoom : cA.fbZoom, m) + F.kick * I * 0.012 + F.drop * 0.02 + F.build * 0.025, tunZ, tun),
-    fbRot: lerp(lerp(cA.fbRot, cB ? cB.fbRot : cA.fbRot, m) * (1 + 2 * F.build), tunR, tun), tun,
+    fb: clamp(fb * midiFb * (0.85 + 0.15 * F.energy + .1 * calm) * (1 + sk * ((SD[7] + 1 - SD[4]) / 2 - .5) * .5), 0, .8),   /* trails never pile up into a haze */
+    fbZoom: lerp(cA.fbZoom, cB ? cB.fbZoom : cA.fbZoom, m) + F.kick * I * 0.012 + F.drop * 0.02 + F.build * 0.025,
+    fbRot: lerp(cA.fbRot, cB ? cB.fbRot : cA.fbRot, m) * (1 + 2 * F.build),
     fbHue: lerp(cA.fbHue, cB ? cB.fbHue : cA.fbHue, m) + midiHue,
     fx: {
       glitch: clamp(F.snare * I * hype * fx.glitch * midiGlitch * (1 - .8 * calm) * (1 + sk * (SD[2] * .8 + SD[6] * .4 - .6)) + F.drop * .15 * (fx.glitch > 0 ? 1 : 0), 0, 1.2),
