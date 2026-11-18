@@ -57,6 +57,17 @@ const MS = {
     // silence / pauses
     const quiet = F.silent || (F.quiet || 0) > .4;
     if(quiet) this.quietT += dt; else if(this.quietT > 0){ const q = this.quietT; this.quietT = 0; if(q > 1.2) this.trackChange('a ' + q.toFixed(1) + ' s pause, then music'); }
+    // ---- THE DROP IS NOW: within a frame of the low end coming back to its usual level after a gap (this song's own levels);
+    //      DROP or re-entry by how long the gap was compared with this song's other gaps
+    { const T = this.T, lowNow = (bandDb[0] + bandDb[1]) / 2; this.lowF = this.lowF === undefined ? lowNow : this.lowF + (lowNow - this.lowF) * Math.min(1, dt / .05);
+      if(T.gapBars >= 1 && T.lowUsual !== undefined && this.lowF >= T.lowUsual - .5 * T.lowSd && !quiet){
+        const g = T.gapBars; T.gaps = T.gaps || []; T.gaps.push(g);
+        const so = T.gaps.slice().sort((a, b) => a - b), p75 = so[Math.floor(.75 * (so.length - 1))];
+        const kind = g >= 2 && (T.gaps.length === 1 || g >= p75) ? 'DROP' : 're-entry';
+        const Bt = this.beat, ph = Bt.next !== null && Bt.T ? 1 - (Bt.next - this.t) / Bt.T : 0;
+        this.emit('release', { kind, gapBars: g, bar: T.bars.length, onBeat: +ph.toFixed(2) });
+        T.gapBars = 0; this.lastDrop = { kind, t: this.t };
+      } }
     // ---- onset envelope at 100 Hz
     this.envAcc = Math.max(this.envAcc, flux + 2 * onFlux[0]); this.envT += dt;
     while(this.envT >= 1 / ENV_HZ){ this.envT -= 1 / ENV_HZ; this.env[this.envW % ENV_N] = this.envAcc; this.envW++; this.envAcc = 0; }
@@ -110,23 +121,8 @@ const MS = {
     const T = this.T;
     if(!this.barAcc) this.barAcc = { db: BANDS.map(() => []), on: ONS.map(() => []) };
     bv.db.forEach((v, i) => this.barAcc.db[i].push(v)); bv.on.forEach((v, i) => this.barAcc.on[i].push(v));
-    let st = null, dropNow = null;
+    let st = null;
     const low = b => (b[0] + b[1]) / 2;                                       // sub + bass (dB)
-    // ---- DROP on the bar's first beat: the low end jumps back after a low-end gap, ranked against this song's jumps
-    if(beatInBar === 0 && T.bars.length >= 8){
-      const prev = T.bars.slice(-4), prevLow = mean(prev.map(b => low(b.db))), hist = T.bars.map(b => low(b.db)), hs = sd(hist), hm = mean(hist);
-      const gap = (hm - prevLow) / hs;                                       // how far below its usual level the low end was (in this song's spread)
-      const jump = (low(bv.db) - prevLow) / hs + (bv.on[0] - mean(prev.map(b => b.on[0]))) / (sd(T.bars.map(b => b.on[0])));
-      if(gap > 0 && jump > 0){
-        const size = gap * jump; T.jumps.push(size);
-        const sorted = T.jumps.slice().sort((a, b) => a - b), rank = sorted.indexOf(size) / Math.max(1, sorted.length - 1);
-        const m2 = twoLevels(T.jumps.length >= 12 ? T.jumps : T.jumps.concat([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
-        const big = m2 ? size > m2.cut : (rank >= .99 && gap > 1.5 && jump > 1.5);
-        if(big) dropNow = { kind: 'DROP', gap: +gap.toFixed(1), jump: +jump.toFixed(1), bar: T.bars.length };
-        else if(gap > 1) dropNow = { kind: 're-entry', gap: +gap.toFixed(1), jump: +jump.toFixed(1), bar: T.bars.length };
-        if(dropNow) this.emit('release', dropNow);
-      }
-    }
     // ---- a full bar: fingerprint, change vs earlier bars, elements, sections
     if(beatInBar === 3){
       const bar = { db: this.barAcc.db.map(mean), on: this.barAcc.on.map(mean) }; this.barAcc = null;
@@ -151,6 +147,7 @@ const MS = {
       } else if(T.cur){ T.cur.fp = T.cur.fp.map((x, j) => x + (bar.v[j] - x) / Math.max(1, n - T.cur.start + 1)); }
       if(!T.cur){ T.cur = { label: String.fromCharCode(65 + (T.letters++ % 26)), start: n, fp: bar.v.slice() }; }
       if(changes.length) this.emit('change', { bar: n, changes });
+      { const lows = H.map(v => (v[0] + v[1]) / 2), lm = mean(lows), ls = sd(lows), l = (bar.v[0] + bar.v[1]) / 2; T.lowUsual = lm; T.lowSd = ls; T.gapBars = l < lm - ls ? (T.gapBars || 0) + 1 : (T.gapBars > 0 && !T.dropT ? T.gapBars : 0); }
       // drop incoming: the low end is down vs this song (a gap) and the highs are rising over the last bars
       const lows = H.map(v => (v[0] + v[1]) / 2), gapNow = (mean(lows) - mean(lows.slice(-2))) / sd(lows);
       const highs = H.slice(-4).map(v => (v[4] + v[5]) / 2), rise = highs.length >= 4 ? (highs[3] - highs[0]) / (sd(H.map(v => (v[4] + v[5]) / 2)) + 1e-9) : 0;
@@ -158,7 +155,7 @@ const MS = {
       this.emit('bar', { bar: n, track: T.n, sec: T.cur.label, nov: +nov.toFixed(2), bpm: +(this.beat.bpm || 0).toFixed(1), conf: +this.beat.conf.toFixed(2), gap: +gapNow.toFixed(2), rise: +rise.toFixed(2), incoming: T.incoming, els: els.map(e => e.inn === null ? '.' : e.inn ? '1' : '0').join(''), v: bar.v.map(x => +x.toFixed(1)) });
       st = { barDone: true, nov, boundary, els, changes };
     }
-    this.last = Object.assign({ beatInBar, bar: T.bars.length, track: T.n, inTrack: performance.now() / 1000 - T.t0, bpm: this.beat.bpm, conf: this.beat.conf, section: T.cur ? T.cur.label : '-', incoming: T.incoming || 0, drop: dropNow, els: (st && st.els) || (this.last && this.last.els) || [] }, st || {});
+    this.last = Object.assign({ beatInBar, bar: T.bars.length, track: T.n, inTrack: performance.now() / 1000 - T.t0, bpm: this.beat.bpm, conf: this.beat.conf, section: T.cur ? T.cur.label : '-', incoming: T.incoming || 0, els: (st && st.els) || (this.last && this.last.els) || [] }, st || {});
     return this.last;
   },
   trackChange(why){ if(this.T && this.T.bars.length < 8 && !/pause/.test(why)) return; this.emit('track', { n: this.nTracks + 1, why }); this.T = newTrack(++this.nTracks); },
