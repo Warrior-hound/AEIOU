@@ -52,3 +52,4 @@ textures/out/
 *.npz
 *.webm
 refs/
+factory/stems_log/

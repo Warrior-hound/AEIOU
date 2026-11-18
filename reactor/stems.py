@@ -16,6 +16,10 @@ from demucs.pretrained import get_model
 from demucs.apply import apply_model
 
 PORT, HOP, WIN, LOOK, MSEC = 8771, .5, 6.0, 1.0, .01
+from pathlib import Path
+REC = Path(__file__).resolve().parents[1] / "factory" / "stems_log" / time.strftime("%Y%m%d-%H%M%S.jsonl")   # MEASUREMENTS only (numbers), never audio
+REC.parent.mkdir(parents=True, exist_ok=True)
+recf = open(REC, "a", encoding="utf-8")
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 model = get_model("htdemucs"); model.to(dev).eval()
 SR = model.samplerate
@@ -83,6 +87,7 @@ def worker():
         msg = measure(y[..., a:b].float().cpu().numpy())
         msg["lag"] = round(LOOK + (time.perf_counter() - t0), 3); msg["compute"] = round(time.perf_counter() - t0, 3)
         data = json.dumps(msg)
+        if msg["stems"]["drums"]["db"] and max(max(v["db"]) for v in msg["stems"].values()) > -80: recf.write(data + chr(10)); recf.flush()   # only while music plays
         if loop and clients: asyncio.run_coroutine_threadsafe(broadcast(data), loop)
 async def broadcast(data):
     for c in list(clients):
