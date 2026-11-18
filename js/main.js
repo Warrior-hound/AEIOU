@@ -194,10 +194,11 @@ const D = {
           sort: Math.random() < .1 ? rnd(.4, .8) : 0, sortAng: pick([Math.PI / 2, -Math.PI / 2, 0, Math.PI]),
           glitch: Math.random() < .2 ? rnd(.3, .6) : 0, sparkle: rnd(.5, 1), invertOnDrop: Math.random() < .35   /* glitch slices: a rare spice, not on every snare of every scene */
         },
-        pal: S.smart ? A.SMART.pick([...PALETTES.keys()], i => A.SMART.score(A.SMART.PAL[PALETTES[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + (FLAVOR_PALS[flavor].indexOf(i) >= 0 ? .4 : -.8) + (PALETTES[i].name === 'TECHNO WHITE' ? -9 : 0) + ((D.B || D.A) && i === (D.B || D.A).pal ? -1.5 : 0) + (D.back.length && i === D.back[D.back.length - 1].pal ? -.6 : 0), .3, 6).i   /* fresh colours each scene */
-             : wpick([...PALETTES.keys()], i => FLAVOR_PALS[flavor].indexOf(i) >= 0 ? 4 : ((mood === 'calm' ? CALM_PALS : HARD_PALS).indexOf(i) >= 0 && flavor === 'peak' ? 2 : .05)),
+        pal: S.smart ? A.SMART.pick([...PALETTES.keys()].filter(i => !/^HARMONY/.test(PALETTES[i].name)), i => A.SMART.score(A.SMART.PAL[PALETTES[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + (FLAVOR_PALS[flavor].indexOf(i) >= 0 ? .4 : -.8) + (PALETTES[i].name === 'TECHNO WHITE' ? -9 : 0) + ((D.B || D.A) && i === (D.B || D.A).pal ? -1.5 : 0) + (D.back.length && i === D.back[D.back.length - 1].pal ? -.6 : 0), .3, 6).i   /* fresh colours each scene */
+             : wpick([...PALETTES.keys()].filter(i => !/^HARMONY/.test(PALETTES[i].name)), i => FLAVOR_PALS[flavor].indexOf(i) >= 0 ? 4 : ((mood === 'calm' ? CALM_PALS : HARD_PALS).indexOf(i) >= 0 && flavor === 'peak' ? 2 : .05)),
         mood, flavor, show: S.show, score: this.lastScore || 0
       };
+      if(S.show !== 'gathering' && Math.random() < .7) combo.pal = harmonyPalette(mood, flavor);   // colour theory: a fresh harmony (presets stay in the mix)
       if(S.smart){ const SD = A.SMART.D.v; if(combo.fx.edge) combo.fx.edge *= A.SMART.score(A.SMART.FX.edge) > 0 ? 1 : 0; if(combo.fx.sort) combo.fx.sort *= A.SMART.score(A.SMART.FX.sort) > .2 ? 1 : 0; }
       if(S.show === 'gathering'){ L1.speed *= .6; if(L2) L2.speed *= .6; combo.fx.edge = 0; combo.fx.sort = 0; combo.fx.glitch *= .3; }
       if(isJourney(combo)){ combo.L[1] = null; combo.amt2 = 0; combo.fx.edge = 0; combo.fx.sort = 0; combo.fx.glitch = 0; }   // a clean journey
@@ -223,7 +224,7 @@ const D = {
     try { { const now = performance.now() / 1000;      /* scene log for the operator / diagnostics */
       LOGWS.send({ type: 'plan_event', ev: 'scene', what: c.L.map(L => L && G[L.g].name).filter(Boolean).join('+') + ' [' + PALETTES[c.pal].name + ']',
         held: this.lastNewT ? +(now - this.lastNewT).toFixed(1) : 0, bars: Math.round((audio.lastBeatInt - this.lastNewBeat) / 4), show: S.show, hold: audio.lastBeatInt < this.hold,
-        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b23' }); } } catch(e){}
+        why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b24' }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
     while(this.genHist.length > 10) this.genHist.shift();
@@ -278,14 +279,49 @@ const D = {
   }
 };
 
+// ------------------------------------------------------------------ COLOUR THEORY: generated harmony palettes
+// A scene's palette is built from a colour-harmony scheme around a base hue: analogous (neighbours: smooth), split-complementary
+// (one hue + the two beside its opposite), complementary (opposites: punch) or triadic (three evenly spaced: festive). The base hue
+// keeps moving round the colour wheel (never near the last few scenes' hues); calm music leans analogous, peaks complementary /
+// triadic; techno keeps to its moodier hues, psy gets the whole wheel. Fully saturated neon - never white.
+// The scheme's 3 colours are fitted EXACTLY by the shaders' cosine palette pal(t) = a + b cos(2pi (t + d)) at t = 0, 1/3, 2/3.
+const HARM = { hues: [], slot: 0, idx: [PALETTES.length, PALETTES.length + 1] };
+PALETTES.push({ name: 'HARMONY', p: PALETTES[0].p }, { name: 'HARMONY', p: PALETTES[0].p });
+function hsv(h, s, v){ const f = n => { const k = (n + h * 6) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5), f(3), f(1)]; }
+function harmonyPalette(mood, flavor){
+  const hd = (a, b) => { const d = Math.abs(a - b) % 1; return Math.min(d, 1 - d); };
+  const TECH = [0, .025, .07, .5, .54, .6, .7, .78, .84, .92];            // reds, amber, cyans, blues, violets, magentas (no lime/yellow mush)
+  let h = 0;
+  for(let k = 0; k < 16; k++){
+    h = flavor === 'techno' ? TECH[(Math.random() * TECH.length) | 0] + (Math.random() - .5) * .02 : Math.random();
+    if(!HARM.hues.some(x => hd(x, h) < .1)) break;                         // a hue far from the last few scenes
+  }
+  HARM.hues.push(h); if(HARM.hues.length > 5) HARM.hues.shift();
+  const hot = mood === 'hard' || hype > .5;
+  const scheme = mood === 'calm' ? wpick(['ana', 'split', 'comp'], k => ({ ana: 3, split: 1, comp: .5 })[k])
+               : hot ? wpick(['comp', 'tri', 'split', 'ana'], k => ({ comp: 2, tri: 2, split: 1.5, ana: .5 })[k])
+               : wpick(['ana', 'split', 'comp', 'tri'], k => ({ ana: 2, split: 1.5, comp: 1.2, tri: 1 })[k]);
+  const off = { ana: [0, .07, .14], split: [0, .42, .58], comp: [0, .5, .04], tri: [0, 1 / 3, 2 / 3] }[scheme];
+  const cols = off.map((o, k) => hsv((h + o) % 1, k === 1 ? .95 : 1, k === 2 ? .9 : 1));
+  const a = [], b = [], d = [];
+  for(let ch = 0; ch < 3; ch++){
+    const y0 = cols[0][ch], y1 = cols[1][ch], y2 = cols[2][ch];
+    const m = (y0 + y1 + y2) / 3, B = y0 - m, C = (y1 - y2) / Math.sqrt(3);
+    let amp = Math.hypot(B, C); amp = Math.min(amp, m + .3, 1.25 - m);       // vivid: may dip a little below black between anchors (reads as dark)
+    a.push(m); b.push(amp); d.push(-Math.atan2(C, B) / (2 * Math.PI));
+  }
+  HARM.slot ^= 1; const idx = HARM.idx[HARM.slot];
+  PALETTES[idx] = { name: 'HARMONY ' + scheme, p: [a, b, [1, 1, 1], d] };
+  return idx;
+}
 let palIdx = 0, palFrom = PALETTES[0].p, palMix = 1;
 function setPalette(i, instant){
   palFrom = instant ? PALETTES[i].p : currentPalette();
   palIdx = i; palMix = instant ? 1 : 0;
 }
 function currentPalette(){
-  const t = palMix * palMix * (3 - 2 * palMix), to = PALETTES[palIdx].p;
-  return [0, 1, 2, 3].map(k => [0, 1, 2].map(c => lerp(palFrom[k][c], to[k][c], t)));
+  const t = palMix * palMix * (3 - 2 * palMix), to = PALETTES[palIdx].p, dr = .04 * Math.sin(performance.now() / 1000 * .045);
+  return [0, 1, 2, 3].map(k => [0, 1, 2].map(c => lerp(palFrom[k][c], to[k][c], t) + (k === 3 ? dr : 0)));   // hues drift slowly: colours never freeze
 }
 
 // ------------------------------------------------------------------ show state
@@ -1261,6 +1297,6 @@ window.__aeiou = {
   force: (g, g2, xf, xn) => { const c = D.make('mid', g); if(g2 !== undefined){ c.L[1] = g2 >= 0 ? D.makeLayer(g2, false, 'mid') : null; c.amt2 = g2 >= 0 ? .9 : 0; } if(xf !== undefined){ c.L[0].xf = xf; c.L[0].xn = xn || 6; } D.cut(c); },
   perf, Qa, setPalette, FL, chooseFlavor, onChange, CH, RS, roomStart, ROOM_MODES
 };
-A.ctl = { PLAYED, FAMH, famOf, layersChanged: (a, b) => layersChanged(a, b), LY, onArrangement: (p, q) => onArrangement(p, q, (a, x) => { let d = 0; for(let i = 0; i < a.length; i++) if(a[i] !== x[i]) d++; return d; }), audio, D, S, toast, currentPalette, get state(){ return lastState; } };
+A.ctl = { PLAYED, FAMH, famOf, PALETTES, layersChanged: (a, b) => layersChanged(a, b), LY, onArrangement: (p, q) => onArrangement(p, q, (a, x) => { let d = 0; for(let i = 0; i < a.length; i++) if(a[i] !== x[i]) d++; return d; }), audio, D, S, toast, currentPalette, get state(){ return lastState; } };
 start();
 })();
