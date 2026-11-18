@@ -568,6 +568,7 @@ class Engine:
             if self.silence and t - self.sound_since > 0.03:
                 gap = t - (self.silent_since if self.silent_since is not None else t)
                 self.silence = False
+                self.classic.on_gap(gap)
                 if gap > 1.5 or self.track_start_t is None:
                     self._reset_track(t)
                     events.append(dict(type="track_change", t=t, gap=round(gap, 2)))
@@ -578,7 +579,6 @@ class Engine:
 
     def _reset_track(self, t):
         self.track_start_t = t
-        self.classic.reset("reactor saw a new track")
         self.last_kick_lock_t = -1e9
         self.kick_bias = 0.0
         self.kick_bias_hist.clear()

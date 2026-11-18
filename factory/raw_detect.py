@@ -38,7 +38,7 @@ for i in range(N):
     if i % 50 == 0 and i >= 2000:                                                # refresh this song's stats every 0.5 s (after 20 s)
         h = lowpk[:i:10]; mid, vlo, vhi = two_groups(h)
         pres = h > mid
-        st = dict(mid=np.percentile(h[pres], 5), pres=vhi - 1.0 * h[pres].std(),   # DIP = below the low end's own normal range (5th pct while present)
+        st = dict(mid=min(np.percentile(h[pres], 5), vhi - 6), pres=vhi - 1.0 * h[pres].std(),   # DIP = below the low end's own normal range (5th pct while present)
                   kick=.5 * np.median(risepk[:i:10][pres]),               # half this song's normal kick attack
                   cen=np.percentile(cen_s[:i:10][pres], 90), air=np.percentile(air_s[:i:10][pres], 90), flux=np.percentile(flux_s[:i:10][pres], 90))
     if st is None: continue
@@ -49,7 +49,7 @@ for i in range(N):
         vac_why |= set(loud); vac_min = min(vac_min, lowpk[i]); in_dip += DT; back_t = None
     elif vac_t is not None:
         depth = vac_ref - vac_min
-        real = depth >= 12 or in_dip >= 4       # the low end really gone (>94 % of its power) or weakened for a long stretch; else a fill
+        real = depth >= 12                      # the low end really gone (< 6 % of its power); else a fill
         slam = low[i] > st['pres'] and rise[max(0, i - 3): i + 1].max() >= st['kick']   # back at full WITH a kick attack, at THIS frame
         if slam and in_dip >= 1.0 and real and vac_why and t - last_drop > 20:      # ...and the build happened DURING the dip
             ev.append((t, 'DROP', f'low end slams back after {in_dip:.1f} s down ({depth:.0f} dB), build during it: {",".join(sorted(vac_why))}')); last_drop = t; vac_t = None
