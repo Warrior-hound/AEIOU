@@ -168,9 +168,10 @@ const S = {
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const t = this.target, cp = Math.cos(this.pitch);
-    const eye = [t[0] + Math.sin(this.yaw) * cp * this.dist * -1, t[1] + Math.sin(this.pitch) * this.dist, t[2] + Math.cos(this.yaw) * cp * this.dist];
-    const mvp = SR.mul(SR.perspective(60, cw / ch, .05, 50), SR.lookAt(eye, t));
+    let t = this.target, cp = Math.cos(this.pitch), fov = 60;
+    let eye = [t[0] + Math.sin(this.yaw) * cp * this.dist * -1, t[1] + Math.sin(this.pitch) * this.dist, t[2] + Math.cos(this.yaw) * cp * this.dist];
+    if(this.eye){ const P0 = SR.projectors[0]; eye = P0.pos.map((v, k) => v + (k === 1 ? .12 : 0)); t = P0.target; fov = P0.vfov * 1.25; }   // the projector's eye (just above the lens)
+    const mvp = SR.mul(SR.perspective(fov, cw / ch, .05, 50), SR.lookAt(eye, t));
     const P = this.room; gl.useProgram(P.p);
     gl.uniformMatrix4fv(P.loc('u_mvp'), false, mvp);
     gl.uniformMatrix4fv(P.loc('u_pv0'), false, this.pv[0]); gl.uniformMatrix4fv(P.loc('u_pv1'), false, this.pv[1]);
