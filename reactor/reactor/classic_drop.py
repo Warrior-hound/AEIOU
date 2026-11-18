@@ -7,7 +7,8 @@ CENTROID and FLUX. Everything is compared with THIS song so far (stats refreshed
            (a breakdown that keeps some low end) - the low end clearly down.
   BUILD  = during the dip, the centroid, air or flux (roll density) above what they ever are while the low end is present.
   KICK   = a 30 ms rise of LOW at least half as sharp as this song's normal kick attack (median) (bass swells slowly, build kicks attack softly).
-  DROP   = the first frame the low end is back at full WITH a kick attack, straight out of (<= 0.5 s after) a real vacuum of >= 1 s
+  DROP   = the first frame the low end is back at full WITH a kick attack, after a real vacuum of >= 1 s (a vacuum only ends
+           when the low end is back at FULL for 2 s - partly back, e.g. a pre-drop bass hit, keeps it open)
            (>= 12 dB down, < 6 % of the power) with a build in it. 20 s minimum between drops.
 Tested offline on recorded songs: 7/7 drops on the beat, no false ones (fills, bass entries, build kicks rejected).
 Silence never counts as a build (so a pause can't make a drop); a gap > 1.5 s between songs cancels an open dip; the
@@ -137,14 +138,15 @@ class ClassicDrop:
             d = self.dip; depth = d["ref"] - d["min"]
             real = depth >= 12                       # a real vacuum: the low end down to < 6 % of its power (drops measured: 14-58 dB)
             slam = low > st["full"] and max(self.risebuf[(self.k - 1 - q) % 50] for q in range(4)) >= st["kick"]
-            fresh = t - getattr(self, "last_below", -1e9) <= 0.5   # the slam comes STRAIGHT out of the vacuum (not after build kicks)
-            if slam and fresh and d["down"] >= 1.0 and real and d["why"] and t - self.last_drop > 20:
+            if slam and d["down"] >= 1.0 and real and d["why"] and t - self.last_drop > 20:
                 self.last_ev = ("drop", round(t, 2)); ev.append(dict(type="classic_drop", t=t, depth=round(float(depth), 1), down=round(float(d["down"]), 2), why=",".join(sorted(d["why"]))))
                 self.last_drop = t; self.vac_t = None
-            else:
+            elif lowpk >= st["full"]:                 # back at FULL strength (not just partly - a pre-drop bass hit / riser)
                 self.back_t = t if self.back_t is None else self.back_t
                 if t - self.back_t >= 2:                                          # the low end really is back: the dip is over
                     self.vac_t = None
+            else:
+                self.back_t = None                    # only partly back: the vacuum is still on
 
     def status(self):
         """what the detector is thinking right now (sent once a second in the reactor's stats)."""
