@@ -10,6 +10,8 @@ CENTROID and FLUX. Everything is compared with THIS song so far (stats refreshed
   DROP   = the first frame the low end is back at full WITH a kick attack, after a real vacuum of >= 1 s (a vacuum only ends
            when the low end is back at FULL for 2 s - partly back, e.g. a pre-drop bass hit, keeps it open)
            (>= 12 dB down, < 6 % of the power) with a build in it. 20 s minimum between drops.
+Also: classic_dip (the low end eased off >= 0.5 s - a downhill / fill) and classic_back (it is back at full - the beat picks
+up again) for the show to breathe with the music between drops.
 Tested offline on recorded songs: 7/7 drops on the beat, no false ones (fills, bass entries, build kicks rejected).
 Silence never counts as a build (so a pause can't make a drop); a gap > 1.5 s between songs cancels an open dip; the
 song's levels are learned over the last 5 minutes (adapts to each song, never forgets at a silence).
@@ -132,6 +134,8 @@ class ClassicDrop:
             if self.vac_t is None:
                 self.vac_t = t; self.dip = dict(why=set(), min=lowpk, ref=st["full"], down=0.0)
             d = self.dip; d["why"] |= set(loud); d["min"] = min(d["min"], lowpk); d["down"] += 0.01; self.back_t = None
+            if d["down"] >= 0.5 and not d.get("dsaid"):                          # DOWNHILL: the low end has eased off (a fill, a dip)
+                d["dsaid"] = True; ev.append(dict(type="classic_dip", t=t, depth=round(float(d["ref"] - d["min"]), 1)))
             if d["why"] and not d.get("said") and d["ref"] - d["min"] >= 12:
                 d["said"] = True; self.last_ev = ("build", round(t, 2)); ev.append(dict(type="classic_build", t=t, why=",".join(sorted(d["why"]))))
         elif self.vac_t is not None:
@@ -142,6 +146,8 @@ class ClassicDrop:
                 self.last_ev = ("drop", round(t, 2)); ev.append(dict(type="classic_drop", t=t, depth=round(float(depth), 1), down=round(float(d["down"]), 2), why=",".join(sorted(d["why"]))))
                 self.last_drop = t; self.vac_t = None
             elif lowpk >= st["full"]:                 # back at FULL strength (not just partly - a pre-drop bass hit / riser)
+                if self.back_t is None and d.get("dsaid") and not d.get("bsaid"):  # PICK-UP: the beat comes back (not a drop)
+                    d["bsaid"] = True; ev.append(dict(type="classic_back", t=t, depth=round(float(depth), 1), down=round(float(d["down"]), 2), punch=bool(slam)))
                 self.back_t = t if self.back_t is None else self.back_t
                 if t - self.back_t >= 2:                                          # the low end really is back: the dip is over
                     self.vac_t = None

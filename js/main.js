@@ -408,10 +408,23 @@ function handleEvents(){
     } else if(ev === 'drop'){
       if(S.show === 'gathering'){ if(SHOW.armDrop){ startParty('drop'); } else if(S.auto){ D.fade(D.make('mid'), beatSec() * 4); } }
       else triggerDrop(true, 'reactor drop');
+    } else if(ev === 'classic_dip' || ev === 'classic_back'){       // try=classic: the show BREATHES with the low end between drops
+      if(!TRY.has('classic') || IS_OUTPUT || S.show !== 'party') continue;
+      const c = (audio.reactor && audio.reactor.latest) || {};
+      if(ev === 'classic_dip'){ CH.dipOn = true; CH.dipT = performance.now() / 1000; }
+      else {
+        const depth = +((c.classic && c.classic.depth) || 0), k = clamp(depth / 24, .2, 1);
+        CH.dipOn = false; CH.backT = performance.now() / 1000; CH.backK = k;          // the beat picks up again: a re-punch sized by the dip
+        flash = Math.max(flash, (0.15 + 0.35 * k) * S.flashAmt); flashCol = currentPalette()[0].slice();
+        if(k > .5 && S.auto && audio.lastBeatInt - D.lastNewBeat >= 8) D.vary();
+        CH.note('pick-up after a ' + depth.toFixed(0) + ' dB dip');
+      }
+      LOGWS.send({ type: 'plan_event', ev: 'classic', src: 'show', k: ev.slice(8) });
     } else if(ev === 'classic_drop' || ev === 'classic_build' || ev === 'classic_reset'){   // the classical raw-mix detector (reactor)
       if(!TRY.has('classic') || IS_OUTPUT) continue;
       const c = (audio.reactor && audio.reactor.latest && audio.reactor.latest.classic) || {};
       LOGWS.send({ type: 'plan_event', ev: 'classic', src: 'show', k: ev.slice(8), depth: c.depth, down: c.down, why: c.why });
+      if(ev === 'classic_drop') CH.dipOn = false;
       if(ev === 'classic_drop' && S.show === 'party') triggerDrop(true, 'classic: low end slams back after ' + (c.down || '?') + ' s down (' + (c.depth || '?') + ' dB), build: ' + (c.why || '?'), c.depth !== undefined ? clamp((c.depth - 8) / 24, 0, 1) : undefined);
       else if(ev === 'classic_build') CH.note('classic: build in the low-end vacuum');
     } else if(ev === 'breakdown'){
@@ -853,7 +866,12 @@ function buildState(dt){
   const ref = cB && m > .5 ? cB : cA;
   let strobe = 0;
   { const sinceDrop = performance.now() / 1000 - (CH.hypeT || -99);
-    const hT = Math.max(Math.exp(-sinceDrop / 25) * (CH.hypeMag === undefined ? 1 : CH.hypeMag), .7 * F.build);
+    let hT = Math.max(Math.exp(-sinceDrop / 25) * (CH.hypeMag === undefined ? 1 : CH.hypeMag), .7 * F.build);
+    if(TRY.has('classic')){                                       // try=classic: the energy follows the low end between drops
+      const nowS = performance.now() / 1000;
+      if(CH.dipOn && nowS - (CH.dipT || 0) < 20) hT *= .45;                                                   // downhill: ease off
+      if(CH.backT) hT = Math.max(hT, (.55 + .4 * (CH.backK || .5)) * Math.exp(-(nowS - CH.backT) / 10));     // pick-up: back up
+    }
     hype += (hT - hype) * (1 - Math.exp(-dt / (hT > hype ? .05 : 1.5))); }
   if(strobeOn && !F.silent && F.beat < 0.07) strobe = 0.9;
   flash *= Math.exp(-dt * 8);
