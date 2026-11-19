@@ -195,7 +195,7 @@ const D = {
         if(pf.length >= 3 && Math.random() < .25) g1 = pick(pf);          // the hand-picked ones come up a bit more often ...
         this.pfRemix = true;                                               // ... but ANY pattern can be the drop - every drop is remixed
       }
-      const pSec = this.forDrop ? .4 : { calm: .15, mid: .3, hard: .45 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);   /* try=classic drop: usually a 2nd layer on top */
+      const pSec = this.forDrop ? 0 : { calm: .15, mid: .3, hard: .45 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);   /* try=classic drop: usually a 2nd layer on top */
       let g2 = -1;
       const solo = G[g1].strokes || G[g1].showpiece || G[g1].monster || G[g1].crowd || isJourneyGen(G[g1]);    /* drawings & showpieces are never blended with a 2nd pattern */
       if(!solo && Math.random() < (S.show === 'gathering' ? .3 : pSec)){
@@ -204,7 +204,7 @@ const D = {
       }
       const L1 = this.makeLayer(g1, true, mood, flavor);
       if(this.pfRemix){ this.pfRemix = false;                                         // REMIX: every appearance looks like a different pattern -
-        L1.xf = wpick([0, 1, 2, 3, 4, 5, 6], k => [1.5, 3, 1.5, 1, 0, 1, 1][k]);   // (no tiling: it carpets the wall)    // a new symmetry (kaleidoscope / mirror / tunnel / tiling / swirl / fisheye),
+        L1.xf = wpick([0, 1, 2, 3, 4, 5, 6], k => [2.5, 1.2, 1.5, 0, 0, .5, .5][k]);   // clean options only (polar often comes out black, tiling carpets the wall)    // a new symmetry (kaleidoscope / mirror / tunnel / tiling / swirl / fisheye),
         L1.xn = L1.xf === 1 ? pick([5, 6, 7, 8, 10, 12]) : L1.xf === 2 ? rnd(0, 1) : L1.xf === 3 ? pick([1, 2, 3]) : L1.xf === 4 ? pick([2, 3, 4]) : L1.xf === 5 ? rnd(1.5, 4) : L1.xf === 6 ? rnd(1.5, 3) : 1;
         L1.xrot0 = rnd(0, 6.28); L1.xrotSpd = rnd(-.2, .2); L1.xzoom = rnd(.7, 1.4); L1.speed = rnd(1, 1.3); L1.punch = rnd(1, 1.4);   // new genome (seed), angle, scale, speed
       }
@@ -950,7 +950,7 @@ function tripCam(L, c, k){
   if(k === undefined){
     const hot = danceH() > .25 ? 1 : 0;                                   // only in a real drop (the drop dance), not just loud music
     CH.hopA = (CH.hopA || 0) + (hot - (CH.hopA || 0)) * (hot ? .05 : .01);
-    if(CH.hopA > .01){
+    if(false && CH.hopA > .01){                                           // (off: the drop choreography alone reads cleaner)
       const SP = [[0, 0], [-.3, 0], [.3, 0], [-.22, .15], [.22, -.15], [.22, .15], [-.22, -.15], [0, .16], [0, -.16]];
       const bi = Math.floor(bp), fr = bp - bi, hn = Math.floor(bi / 2), spot = n => SP[Math.floor(h1(n * 7.13 + s * 91) * SP.length) % SP.length];
       const e = bi % 2 === 0 ? (fr < .08 ? 1 - Math.pow(1 - fr / .08, 3) : 1) : 1, p0 = spot(hn - 1), p1 = spot(hn);
@@ -979,6 +979,7 @@ function beatShape(L, c){
     L.xrot += rw * dir * ((b2 % 12) + e2) * Math.PI / 6;
     return;
   }
+  return;                                                               // (normal patterns: off - one clean motion language in drops)
   if(!g.orient) L.xrot += rw * dir * ((bar % 8) + eBar) * Math.PI / 4;   // (8 x 45 deg = a full turn: the wrap is seamless)
   if(L.xf === 1){                                                        // kaleidoscope: a new segment count each bar (fractional N blends)
     const base = Math.max(3, Math.round(L.xn || 6)), NS = [0, 2, -1, 4, 1, -2, 3, 6], n0 = Math.max(3, base + NS[((bar - 1) % 8 + 8) % 8]), n1 = Math.max(3, base + NS[bar % 8]);
