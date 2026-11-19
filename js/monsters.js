@@ -75,7 +75,7 @@ const MM = {
 
   render(R, gdef, L, st, view, aspect, target, opt){
     const ST = A.STROKES, gl = ST.gl;
-    const m = this.mask(gdef.mask, L.seed);
+    const m = this.mask(gdef.mask, L.gene !== undefined ? L.gene : L.seed);   // the FIXED per-appearance seed: L.seed drifts, and a MIX mask rebuilt as a new face mid-scene (a snap)
     ST.begin(target.f, target.w, target.h, view, aspect, !(opt && opt.noClear));
     if(opt && opt.vp) gl.viewport(opt.vp[0], opt.vp[1], opt.vp[2], opt.vp[3]);
     if(!m){ ST.end(R); return; }
@@ -213,6 +213,7 @@ const NEW = [
   Mk('M_JESTER', 'JESTER', { e: .75, flv: [1.1, .8, 1.2], aff: [.75, .7, .4, .6, .8, .4, .6, .4] }),
   Mk('M_MASKMIX', 'MIX', { e: .8, flv: [1.3, .8, 1.3], aff: [.8, .6, .5, .7, .7, .5, .7, .6] }),
   Mk('M_CHIMERA', 'MIX2', { e: .9, flv: [1.3, .6, 1.4], aff: [.9, .7, .5, .9, .7, .6, .7, .6] }),
+  ...(false && /[?&]try=[^&]*(new|classic)/.test(location.search) ? [Mk('M_BUDDHA', 'BUDDHA', { e: .7, flv: [1.5, .6, 1.2], aff: [.7, .7, .5, .7, .6, .8, .6, .8] })] : []),   // traced from The Met's Budai (js/monster_budai.js)
 ];
 A.GENS = A.GENS || [];
 NEW.forEach(g => { if(A.SMART) A.SMART.GEN[g.name] = g.aff; A.GENS.push(g); });
