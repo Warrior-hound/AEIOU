@@ -93,7 +93,7 @@ try { R = new A.Renderer(canvas); }
 catch(e){ $('err').textContent = String(e.message || e); $('err').style.display = 'block'; throw e; }
 const audio = new A.AudioEngine();
 audio.visualLatency = S.visLat / 1000;
-const reactor = new A.ReactorClient('ws://localhost:8766');
+const reactor = new A.ReactorClient('ws://localhost:' + (/^\d{4,5}$/.test(Q.get('rxport') || '') && Q.get('rxport') !== '8766' ? Q.get('rxport') : 8766));   // ?rxport=8873: a TEST page talks to a test reactor (never fake 8766)
 audio.reactor = reactor;
 reactor.onStatus = s => { const el = $('reactorSt'); if(el) el.textContent = s; };
 
@@ -172,11 +172,11 @@ const D = {
       // try=classic: a DROP picks only from patterns that are rated hard AND fill the screen (smart matching still chooses among them)
       const cover = i => (A.COVER && A.COVER[G[i].name] !== undefined ? A.COVER[G[i].name] : .3);
       const dropRecent = new Set((CH.dropHist || []).slice(-12));                      // the last 12 drop patterns are not used again
-      const strong = this.forDrop ? cands0.filter(i => G[i].energy >= (TRY.has('classic') ? 0 : .55) && cover(i) >= (TRY.has('classic') ? .03 : .1) && !G[i].showpiece && !G[i].monster && !G[i].strokes && !dropRecent.has(G[i].name)) : [];
+      const strong = this.forDrop ? cands0.filter(i => G[i].energy >= .55 && cover(i) >= .1 && !G[i].showpiece && !G[i].monster && !G[i].strokes && !dropRecent.has(G[i].name)) : [];
       let cands = strong.length >= 8 ? strong : cands0;
-      if(false && this.forDrop && strong.length >= 8){                                         // try=classic: a drop is never calmer than the build it replaces
-        const eA = this.A && this.A.L[0] && G[this.A.L[0].g] ? Math.min(.8, G[this.A.L[0].g].energy || 0) : 0, up = strong.filter(i => G[i].energy >= eA);
-        if(up.length >= 8) cands = up;
+      if(TRY.has('classic') && this.forDrop && strong.length >= 8){                            // try=classic: a drop is never EMPTIER than the build it replaces
+        const cA = this.A && this.A.L[0] && G[this.A.L[0].g] ? Math.min(.35, cover(this.A.L[0].g)) : .1, full = strong.filter(i => cover(i) >= Math.max(.15, cA));
+        if(full.length >= 8) cands = full;
       }
       if(TRY.has('classic')){                                                         // try=classic: never one of the last 24 patterns
         const seen = new Set(this.genHist.slice(-24)), fresh = cands.filter(i => !seen.has(i));
