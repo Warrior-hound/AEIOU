@@ -273,7 +273,13 @@ const D = {
   // small musical variation on phrase boundaries - same layers, new flavour
   vary(){
     if(preDrop()) return;
-    const c = this.B || this.A;
+    if(TRY.has('classic')){                                       // try=classic: a variation MORPHS in (applied to a copy), never snaps
+      if(this.B || !this.A) return;                               // (mid-transition: leave it alone rather than jump)
+      const c2 = structuredClone(this.A); this._vary(c2); this.fade(c2, beatSec() * 4, 9, true); return;
+    }
+    this._vary(this.B || this.A);
+  },
+  _vary(c){
     if(!c) return;
     const r = Math.random();
     const L = c.L[0];
@@ -405,7 +411,7 @@ function handleEvents(){
           L.seed = Math.random();                                         // the next form of the same creature
           if(L.xf === 1) L.xn = Math.min(16, Math.round(L.xn * (Math.random() < .5 ? 2 : 1.5)));
           else if(L.xf === 0 && !g0.orient && Math.random() < .35){ L.xf = 1; L.xn = pick([4, 6, 8]); }
-          D.q = { c: c2, dur: beatSec() * 2, trans: L.xf === 1 ? 7 : 4, beat: b, evo: true };
+          D.q = { c: c2, dur: beatSec() * (TRY.has('classic') ? 4 : 2), trans: TRY.has('classic') ? 9 : L.xf === 1 ? 7 : 4, beat: b, evo: true };   // try=classic: the next form MORPHS in
           CH.note('evolves: stage ' + (c2.evo.n + 1));
         } } }
       // FALLBACK only: no musical change for 4+ phrases -> gentle evolution (never a full combo jump)
@@ -727,7 +733,8 @@ function addOverlay(c){
 }
 function layersChanged(ins, outs){
   if(!S.auto || S.show !== 'party' || audio.lastBeatInt < D.hold) return;
-  const c = D.B || D.A; if(!c) return;
+  const smooth = TRY.has('classic') && !D.B && D.A && !preDrop();       // try=classic: the layer reaction is made on a COPY that morphs in
+  const c = smooth ? structuredClone(D.A) : (D.B || D.A); if(!c) return;
   const kIn = ins.find(x => x[0] === 'kick');
   if(kIn && kIn[1] >= 4 && performance.now() / 1000 - audio.lastDrop > 16){                 // the beat was really gone (4+ bars)
     audio.lastDrop = performance.now() / 1000; triggerDrop(true, 'kick back after ' + kIn[1] + ' bars'); return;
@@ -765,6 +772,7 @@ function layersChanged(ins, outs){
   if(ins.length) CH.layerB = audio.lastBeatInt;
   if(did.length && A.mapping && A.mapping.onChange) A.mapping.onChange({ kind: 'layer_in', mag: 1.5 });
   if(did.length){ toast('layers: ' + did.join(', ')); CH.note('layers: ' + did.join(', ')); }
+  if(smooth && did.length) D.fade(c, beatSec() * 4, 9, true);           // (folds doubling, outline on/off, spin flip: no snap)
 }
 
 function srcVal(F, name){
