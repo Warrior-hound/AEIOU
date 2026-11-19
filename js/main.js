@@ -172,9 +172,9 @@ const D = {
       // try=classic: a DROP picks only from patterns that are rated hard AND fill the screen (smart matching still chooses among them)
       const cover = i => (A.COVER && A.COVER[G[i].name] !== undefined ? A.COVER[G[i].name] : .3);
       const dropRecent = new Set((CH.dropHist || []).slice(-12));                      // the last 12 drop patterns are not used again
-      const strong = this.forDrop ? cands0.filter(i => G[i].energy >= .55 && cover(i) >= .1 && !G[i].showpiece && !G[i].monster && !G[i].strokes && !dropRecent.has(G[i].name)) : [];
+      const strong = this.forDrop ? cands0.filter(i => G[i].energy >= (TRY.has('classic') ? 0 : .55) && cover(i) >= (TRY.has('classic') ? .03 : .1) && !G[i].showpiece && !G[i].monster && !G[i].strokes && !dropRecent.has(G[i].name)) : [];
       let cands = strong.length >= 8 ? strong : cands0;
-      if(this.forDrop && strong.length >= 8){                                         // try=classic: a drop is never calmer than the build it replaces
+      if(false && this.forDrop && strong.length >= 8){                                         // try=classic: a drop is never calmer than the build it replaces
         const eA = this.A && this.A.L[0] && G[this.A.L[0].g] ? Math.min(.8, G[this.A.L[0].g].energy || 0) : 0, up = strong.filter(i => G[i].energy >= eA);
         if(up.length >= 8) cands = up;
       }
@@ -192,7 +192,8 @@ const D = {
       // try=classic DROP PORTFOLIO: drops come from a hand-picked set of rich, intense patterns (never one of the last 5 drops)
       if(this.forDrop && forceGen === undefined && S.show !== 'gathering'){
         const lastD = new Set((CH.dropHist || []).slice(-5)), pf = cands0.filter(i => DROP_PF.has(G[i].name) && !lastD.has(G[i].name));
-        if(pf.length >= 3){ g1 = pick(pf); this.pfRemix = true; }
+        if(pf.length >= 3 && Math.random() < .25) g1 = pick(pf);          // the hand-picked ones come up a bit more often ...
+        this.pfRemix = true;                                               // ... but ANY pattern can be the drop - every drop is remixed
       }
       const pSec = this.forDrop ? .7 : { calm: .15, mid: .3, hard: .45 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);   /* try=classic drop: usually a 2nd layer on top */
       let g2 = -1;
@@ -201,6 +202,7 @@ const D = {
         const c = [...Array(NG).keys()].filter(i => i !== g1 && ok(i) && (!G[i].text || S.show === 'gathering') && (S.show !== 'gathering' || G[i].style !== 'psy') && G[i].sec > 0 && !(G[i].cost >= 2 && G[g1].cost >= 2) && !(G[i].cost >= 3));
         if(c.length) g2 = S.smart && S.show !== 'gathering' ? A.SMART.pick(c, i => A.SMART.score(A.SMART.GEN[G[i].name] || []) + .5 * Math.log(G[i].sec + .05) + .5 * Math.log(recent(i)) + .3 * Math.log(psyP(i) + .05) - .6 * Math.log1p(PLAYED.n(G[i].name)), .3, c.length).i   /* every overlay can be chosen; shown ones step back */ : wpick(c, i => G[i].sec * (.3 + fit(G[i])) * recent(i) * psyP(i));
       }
+      if(TRY.has('classic') && !this.forDrop && S.show !== 'gathering' && !isJourneyGen(G[g1]) && Math.random() < .33) this.pfRemix = true;   // repeats look new
       const L1 = this.makeLayer(g1, true, mood, flavor);
       if(this.pfRemix){ this.pfRemix = false;                                         // REMIX: every appearance looks like a different pattern -
         L1.xf = wpick([0, 1, 2, 3, 4, 5, 6], k => [1, 3, 1.5, 1.2, 1.5, 1, 1][k]);    // a new symmetry (kaleidoscope / mirror / tunnel / tiling / swirl / fisheye),
@@ -933,11 +935,37 @@ function stillGroove(L, c){
   L.xzoom *= 1 + .07 * k;                                                                   // punch on the kick
   const o = L.xoff || [0, 0]; L.xoff = [o[0] + .035 * Math.sin(bp * .23), o[1] + .02 * Math.cos(bp * .17)];   // gentle drift
 }
+// try=classic TRIP CAMERA: no pattern sits still in one place - every layer travels along its own slow path (drift, a turn,
+// a zoom that breathes in and out over bars), on the music clock and scaled by the energy. Journeys / masks / dancers excluded.
+function tripCam(L, c, k){
+  if(!TRY.has('classic') || !L || !c || isJourney(c)) return;
+  const g = G[L.g]; if(!g || g.showpiece || g.monster || g.crowd || g.strokes || g.text || L.ride) return;
+  const F = audio.F, bp = F.beatPos || audio.lastBeatInt || 0, s = L.seed || .5, P = Math.PI, a = (k || 1) * (.65 + .7 * clamp(F.energy || 0, 0, 1));
+  const ph = s * 40, dir = s > .5 ? 1 : -1;
+  const o = L.xoff || [0, 0];
+  L.xoff = [o[0] + a * (.09 * Math.sin(bp * P / 14 + ph) + .04 * Math.sin(bp * P / 5.5 + ph * 2)), o[1] + a * (.06 * Math.sin(bp * P / 11 + ph * 1.3) + .03 * Math.cos(bp * P / 7 + ph))];
+  if(!g.orient) L.xrot += a * (dir * bp * .022 + .18 * Math.sin(bp * P / 16 + ph));       // a steady turn plus a slow sway
+  L.xzoom *= 1 + a * (.16 * Math.sin(bp * P / 16 + ph * .7) + .05 * Math.sin(bp * P / 6 + ph));   // dives in and pulls back over 8 bars
+  // HOP: when the music is hot (or in a drop) the pattern's centre SNAPS to a new spot on the wall every 2 beats (fast, on the
+  // beat) and holds there; calm music lets the hops fade out so it only flows
+  if(k === undefined){
+    const hot = danceH() > 0 || (F.energy || 0) > .6 ? 1 : 0;
+    CH.hopA = (CH.hopA || 0) + (hot - (CH.hopA || 0)) * (hot ? .05 : .01);
+    if(CH.hopA > .01){
+      const SP = [[0, 0], [-.3, 0], [.3, 0], [-.22, .15], [.22, -.15], [.22, .15], [-.22, -.15], [0, .16], [0, -.16]];
+      const bi = Math.floor(bp), fr = bp - bi, hn = Math.floor(bi / 2), spot = n => SP[Math.floor(h1(n * 7.13 + s * 91) * SP.length) % SP.length];
+      const e = bi % 2 === 0 ? (fr < .08 ? 1 - Math.pow(1 - fr / .08, 3) : 1) : 1, p0 = spot(hn - 1), p1 = spot(hn);
+      const o2 = L.xoff; L.xoff = [o2[0] + CH.hopA * (p0[0] + (p1[0] - p0[0]) * e), o2[1] + CH.hopA * (p0[1] + (p1[1] - p0[1]) * e)];
+    }
+  }
+}
+function h1(x){ const v = Math.sin(x * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
 function travel(Ls, e){
   rideApply(Ls[0], D.A && D.A.L[0]); if(D.B) rideApply(Ls[2], D.B.L[0]);
   midMotion(Ls[0], D.A && D.A.L[0]); if(D.B) midMotion(Ls[2], D.B.L[0]);
   dropDance(Ls[0], D.A); if(D.B) dropDance(Ls[2], D.B);                  // after the director's own motion, so it isn't overwritten
   stillGroove(Ls[0], D.A); if(D.B) stillGroove(Ls[2], D.B);
+  tripCam(Ls[0], D.A); if(D.B) tripCam(Ls[2], D.B); tripCam(Ls[1], D.A, .5); if(D.B) tripCam(Ls[3], D.B, .5);
   if(e < 0 || !D.mt) return Ls;
   const d = D.mdir || [1, 0];
   Ls.forEach((L, k) => {
