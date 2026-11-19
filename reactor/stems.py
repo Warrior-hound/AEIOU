@@ -14,6 +14,7 @@ import pyaudiowpatch as pyaudio
 import websockets
 from demucs.pretrained import get_model
 from demucs.apply import apply_model
+from stem_parts import parts
 
 PORT, HOP, WIN, LOOK, MSEC = 8771, .5, 6.0, 1.0, .01
 from pathlib import Path
@@ -110,7 +111,9 @@ def worker():
             y = apply_model(model, x[None], device=dev, split=False, progress=False)[0]     # (S, 2, n)
         n = y.shape[-1]; a, b = n - int(SR * (LOOK + HOP)), n - int(SR * LOOK)
         mix = x.mean(0)[max(0, a - 1024): b].float().cpu().numpy()                     # the RAW mix of the same slice (+ FFT context)
-        msg = measure(y[..., a:b].float().cpu().numpy(), mix)
+        yn = y.float().cpu().numpy()
+        msg = measure(yn[..., a:b], mix)
+        msg["parts"] = parts(yn, a, b, SOURCES, SR)                                   # finer instruments (stem_parts.py)
         msg["lag"] = round(LOOK + (time.perf_counter() - t0), 3); msg["compute"] = round(time.perf_counter() - t0, 3)
         data = json.dumps(msg)
         if msg["stems"]["drums"]["db"] and max(max(v["db"]) for v in msg["stems"].values()) > -80: recf.write(data + chr(10)); recf.flush()   # only while music plays
