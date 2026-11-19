@@ -19,10 +19,11 @@ def _spec(x, end, n, N, sr):
     step = int(sr * MSEC); ends = end - (n - 1 - np.arange(n)) * step; starts = ends - N
     pad = max(0, -int(starts.min())); xp = np.pad(x, (pad, 0)) if pad else x
     fr = xp[(starts + pad)[:, None] + np.arange(N)] * np.hanning(N)
+    _band.k = 2 / (N * (np.hanning(N) ** 2).sum())              # Parseval for a one-sided spectrum of a Hann-windowed frame
     return np.abs(np.fft.rfft(fr, axis=1)) ** 2, np.fft.rfftfreq(N, 1 / sr)
 
-def _band(P, f, lo, hi):
-    m = (f >= lo) & (f < hi); return P[:, m].mean(1)
+def _band(P, f, lo, hi):              # band POWER in waveform units (mean square of the band-limited signal, Parseval), so every
+    m = (f >= lo) & (f < hi); return P[:, m].sum(1) * _band.k   # part is on the same dB scale as the stems' own levels
 
 def _runmin(v, k):   # causal running minimum over k frames
     w = np.lib.stride_tricks.sliding_window_view(np.pad(v, (k - 1, 0), mode="edge"), k); return w.min(1)
@@ -52,7 +53,7 @@ def parts(y, a, b, sources, sr):
     out["pluck"] = wide - _runmin(wide, 25)
     m = (f >= 200) & (f < 3000); Q = P[:, m]; pk = Q.max(1) / (Q.mean(1) + EPS); pf = np.log2(f[m][Q.argmax(1)])
     move = np.abs(pf - np.concatenate([pf[:5], pf[:-5]]))       # octaves the peak moved in the last 50 ms
-    out["acid"] = Q.mean(1) * np.clip((pk - 15) / 40, .01, 1) * np.clip(move / .3, .1, 1)   # gates floor at -20 dB, not silence: a smooth target
+    out["acid"] = _band(P, f, 200, 3000) * np.clip((pk - 15) / 40, .01, 1) * np.clip(move / .3, .1, 1)   # gates floor at -20 dB, not silence: a smooth target
     cen = np.log2((f * P).sum(1) / (P.sum(1) + EPS) + 1)
     W = 200; t = np.arange(W) * MSEC; t -= t.mean()
     def climb(i):                                               # octaves / s, only for a STEADY climb (r > .8: not a section change)
