@@ -959,6 +959,33 @@ function tripCam(L, c, k){
     }
   }
 }
+// try=classic BEAT SHAPE: when the music is hot (CH.hopA, see tripCam) the pattern changes FORM on the beat - its orientation snaps
+// 45 deg on each bar's 1, a kaleidoscope snaps to a new segment count, swirl / fisheye punch; a fly-through's vanishing point hops
+// every bar and the tunnel rolls 30 deg every 2 bars. Fast eases on the beat, then hold.
+function beatShape(L, c){
+  if(!TRY.has('classic') || !L || !c) return;
+  if(isJourney(c)){ const hot = danceH() > 0 || (audio.F.energy || 0) > .6 ? 1 : 0; CH.hopA = (CH.hopA || 0) + (hot - (CH.hopA || 0)) * (hot ? .05 : .01); }   // (tripCam skips journeys)
+  const A1 = CH.hopA || 0; if(A1 < .01) return;
+  const g = G[L.g]; if(!g || g.showpiece || g.monster || g.crowd || g.strokes || g.text) return;
+  const F = audio.F, bp = F.beatPos || audio.lastBeatInt || 0, bi = Math.floor(bp), fr = bp - bi, bar = Math.floor(bi / 4), s = L.gene || L.seed || .5;
+  const snap = d => fr < d ? 1 - Math.pow(1 - fr / d, 3) : 1;
+  const eBar = bi % 4 === 0 ? snap(.1) : 1, dir = s > .5 ? 1 : -1;
+  if(bi % 4 === 0 && fr < .05) CH.rotOn = A1 > .5;                   // the turning switches on / off only on a bar's 1
+  const rw = CH.rotOn ? 1 : 0;
+  if(isJourney(c)){
+    const SPJ = [[0, 0], [-.12, .05], [.12, -.05], [.1, .08], [-.1, -.08]], sp = n => SPJ[Math.floor(h1(n * 3.7 + s * 50) * SPJ.length) % SPJ.length];
+    const p0 = sp(bar - 1), p1 = sp(bar), o = L.xoff || [0, 0];
+    L.xoff = [o[0] + A1 * (p0[0] + (p1[0] - p0[0]) * eBar), o[1] + A1 * (p0[1] + (p1[1] - p0[1]) * eBar)];
+    const b2 = Math.floor(bar / 2), e2 = bar % 2 === 0 ? eBar : 1;
+    L.xrot += rw * dir * ((b2 % 12) + e2) * Math.PI / 6;
+    return;
+  }
+  if(!g.orient) L.xrot += rw * dir * ((bar % 8) + eBar) * Math.PI / 4;   // (8 x 45 deg = a full turn: the wrap is seamless)
+  if(L.xf === 1){                                                        // kaleidoscope: a new segment count each bar (fractional N blends)
+    const base = Math.max(3, Math.round(L.xn || 6)), NS = [0, 2, -1, 4, 1, -2, 3, 6], n0 = Math.max(3, base + NS[((bar - 1) % 8 + 8) % 8]), n1 = Math.max(3, base + NS[bar % 8]);
+    L.xn = (L.xn || 6) + A1 * (n0 + (n1 - n0) * eBar - (L.xn || 6));
+  } else if(L.xf === 5 || L.xf === 6){ L.xn = (L.xn || 2) * (1 + A1 * .45 * (1 - snap(.5)) * (bi % 4 === 0 ? 1 : .3)); }
+}
 function h1(x){ const v = Math.sin(x * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
 function travel(Ls, e){
   rideApply(Ls[0], D.A && D.A.L[0]); if(D.B) rideApply(Ls[2], D.B.L[0]);
@@ -966,6 +993,7 @@ function travel(Ls, e){
   dropDance(Ls[0], D.A); if(D.B) dropDance(Ls[2], D.B);                  // after the director's own motion, so it isn't overwritten
   stillGroove(Ls[0], D.A); if(D.B) stillGroove(Ls[2], D.B);
   tripCam(Ls[0], D.A); if(D.B) tripCam(Ls[2], D.B); tripCam(Ls[1], D.A, .5); if(D.B) tripCam(Ls[3], D.B, .5);
+  beatShape(Ls[0], D.A); if(D.B) beatShape(Ls[2], D.B);
   if(e < 0 || !D.mt) return Ls;
   const d = D.mdir || [1, 0];
   Ls.forEach((L, k) => {
