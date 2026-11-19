@@ -170,7 +170,10 @@ class ClassicDrop:
             if self.fakeout:                          # A/B fix: fake-out then the real drop (Indian Spirit)
                 recent = t - getattr(self, "last_build_t", -1e9) <= 16          # a build heard in the last 16 s (its own dip may have closed)
                 why = d["why"] or (getattr(self, "last_build_why", set()) if recent else set())
-                long_enough = d["down"] >= 1.0 or (recent and depth >= 12 and d["down"] >= 0.5)   # one beat of total stop after a build
+                strong = len(why) >= 3                                          # air + centroid + roll all rose: a full build
+                if strong and depth >= 8: real = True                           # a full build makes up for a shallower vacuum (Indian
+                                                                                # Spirit via AirPods: 9-11 dB vacuums with a full build)
+                long_enough = d["down"] >= 1.0 or ((recent or strong) and real and d["down"] >= 0.5)   # one beat of total stop after a build
                 spaced = t - self.last_drop > 20 or depth >= getattr(self, "last_depth", 99)     # the real drop right after a fake-out
             else:
                 why = d["why"]; long_enough = d["down"] >= 1.0; spaced = t - self.last_drop > 20
