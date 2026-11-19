@@ -523,7 +523,7 @@ class Reactor:
                              if self.teacher else None),
                     clap=(dict(ready=self.clap.ready, err=self.clap.err, ms=(self.clap.latest or {}).get("ms"),
                                top=(self.clap.latest or {}).get("top")) if self.clap else None),
-                    session=self.session_name,
+                    session=self.session_name, device=getattr(self, "device_name", None) or (src.info.get("name") if getattr(src, "info", None) else None),
                     classic=(self.engine.classic.status() if getattr(self.engine, "classic", None) else None),
                     nn=(None if self.nn is None else dict(ready=self.nn.ready, err=self.nn.err, dropped=self.nn.dropped)))
 
@@ -573,15 +573,17 @@ class Reactor:
             now = time.perf_counter()
             # WASAPI loopback delivers NO packets while nothing is playing: keep the engine's
             # clock running with digital silence so silence/track-change logic still works.
-            if src.last_arrival is not None and now - src.last_arrival > 0.3:
-                last_fill = getattr(self, "_fill_until", src.last_arrival)
-                base = max(last_fill, src.last_arrival)
+            first = src.last_arrival if src.last_arrival is not None else getattr(src, "opened_at", None)
+            if first is not None and now - first > 0.3 and (src.last_arrival is None or now - src.last_arrival > 0.3):
+                last_fill = getattr(self, "_fill_until", first)
+                base = max(last_fill, first)
                 n = int((now - base) * self.sr)
                 if n > 0:
                     src.n_total += n
                     self.on_block(np.zeros(n, np.float32), now, src.n_total)
                     self._fill_until = now
-            stale = src.last_arrival is not None and now - src.last_arrival > 8.0 and                 now - getattr(self, "_last_reopen", 0) > 10.0
+            never = src.last_arrival is None and now - getattr(src, "opened_at", now) > 6.0   # opened, but not ONE block yet
+            stale = ((src.last_arrival is not None and now - src.last_arrival > 8.0) or never) and                 now - getattr(self, "_last_reopen", 0) > 10.0
             changed = False
             if follow_default and now - last_check > 3.0:
                 last_check = now
@@ -599,7 +601,7 @@ class Reactor:
             if int(dev["defaultSampleRate"]) != self.sr:
                 print("[capture] new device has a different sample rate; restart the reactor to switch")
                 continue
-            print(f"[capture] {'device changed' if changed else 'no data for 8 s'} -> reopening on {dev['name']}")
+            print(f"[capture] {'device changed' if changed else 'never got audio' if never else 'no data for 8 s'} -> reopening on {dev['name']}")
             self._last_reopen = now
             gap = 0
             try:

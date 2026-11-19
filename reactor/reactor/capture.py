@@ -124,6 +124,7 @@ class LiveCapture:
                                   input_device_index=self.info["index"], frames_per_buffer=self.fpb,
                                   stream_callback=self._cb)
         self.stream.start_stream()
+        self.opened_at = time.perf_counter()          # (a device that never delivers anything is re-opened by the watchdog)
         try:
             self.input_latency = self.stream.get_input_latency()
         except Exception:
