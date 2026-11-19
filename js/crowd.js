@@ -29,11 +29,21 @@ uniform vec2 u_tdim;                        // 0 until the motion data is loaded
 float hS(float k){ return fract(sin(k * 91.37 + u_gene * 17.13) * 43758.5453); }
 float tStart(int i){ return i == 0 ? 0. : i == 1 ? 222. : i == 2 ? 370. : i == 3 ? 575. : i == 4 ? 1101. : 1957.; }
 float tLen(int i){ return i == 0 ? 222. : i == 1 ? 148. : i == 2 ? 205. : i == 3 ? 526. : i == 4 ? 856. : 140.; }
-float frAt(int take, float beats){ return tStart(take) + mod(beats * 15., tLen(take) - 1.); }   // natural pace, tempo-locked
-vec2 J(int j, float fr){ int f0 = int(floor(fr)); return mix(texelFetch(u_tex, ivec2(j, f0), 0).xy, texelFetch(u_tex, ivec2(j, f0 + 1), 0).xy, fr - float(f0)); }
+// A POSE = vec3(frame A, frame B, weight of B): the dance never jumps.
+//  - LOOP SEAM: a take plays its frames, its last beat (15 frames) CROSSFADES into its first beat (a seamless loop, no restart).
+//  - TAKE SWITCH (tk below, every 128 beats): for 2 beats the old take's dance blends into the new one.
+int gTP = 0; float gSw = 99.;                                 // per dancer: the previous take and beats since the switch (set by tk)
+float tauOf(int take, float beats){ float L = tLen(take) - 1.; return mod(beats * 15., L - 15.); }
+vec3 frAt(int take, float beats){
+  float L = tLen(take) - 1., B = 15., tau = tauOf(take, beats), s0 = tStart(take);
+  if(gSw < 2.) return vec3(s0 + tau, tStart(gTP) + tauOf(gTP, beats), 1. - smoothstep(0., 2., gSw));
+  return tau < B ? vec3(s0 + tau, s0 + L - B + tau, 1. - tau / B) : vec3(s0 + tau, s0 + tau, 0.);
+}
+vec2 Jr(int j, float fr){ int f0 = int(floor(fr)); return mix(texelFetch(u_tex, ivec2(j, f0), 0).xy, texelFetch(u_tex, ivec2(j, f0 + 1), 0).xy, fr - float(f0)); }
 float sdSeg(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / max(dot(ba, ba), 1e-8), 0., 1.)); }
 // distance to a vague human figure (figure units: hips ~ -0.1, head ~ +0.75, feet ~ -0.9); < 0 inside the limbs
-float bodySD(vec2 q, float fr){
+vec2 J(int j, vec3 pr){ return mix(Jr(j, pr.x), Jr(j, pr.y), pr.z); }
+float bodySD(vec2 q, vec3 fr){
   vec2 hd = J(0, fr), ls = J(5, fr), rs = J(6, fr), le = J(7, fr), re = J(8, fr), lw = J(9, fr), rw = J(10, fr);
   vec2 lh = J(11, fr), rh = J(12, fr), lk = J(13, fr), rk = J(14, fr), la = J(15, fr), ra = J(16, fr);
   vec2 ms = (ls + rs) * .5, mh = (lh + rh) * .5;
@@ -48,7 +58,7 @@ float bodySD(vec2 q, float fr){
   return d - .022;                                                   // fuller limbs: glowing people, not wire figures
 }
 vec3 drawDancer(vec2 q, int take, float beats, vec3 c, float h){
-  float fr = frAt(take, beats);
+  vec3 fr = frAt(take, beats);
   float sd = bodySD(q, fr);
   vec3 col = vec3(0.);
 #if STYLE == 0
@@ -59,7 +69,7 @@ vec3 drawDancer(vec2 q, int take, float beats, vec3 c, float h){
   float d = max(sd, 0.); col = c * (exp(-d * d / 6.e-5) * .8 + pow(.02 / (d + .02), 2.) * .2);
   float tr = 1e9; vec2 a1 = J(9, fr), a2 = J(10, fr), a3 = J(15, fr), a4 = J(16, fr);
   for(int k = 1; k <= 7; k++){
-    float f2 = frAt(take, beats - float(k) * .13);
+    vec3 f2 = frAt(take, beats - float(k) * .13);
     vec2 b1 = J(9, f2), b2 = J(10, f2), b3 = J(15, f2), b4 = J(16, f2);
     tr = min(tr, min(min(sdSeg(q, a1, b1), sdSeg(q, a2, b2)), min(sdSeg(q, a3, b3), sdSeg(q, a4, b4))) + float(k) * .0025);
     a1 = b1; a2 = b2; a3 = b3; a4 = b4;
@@ -88,7 +98,10 @@ vec3 dancerAt(vec2 p, vec2 pos, float sc, int take, float beats, float h, float 
   if(mir) q.x = -q.x;
   return drawDancer(q, take, beats, pal(h), h) * al;
 }
-int tk(float i){ return int(mod(i + floor(u_beatPos / 128.) * 2. + floor(hS(9.) * 6.), 6.)); }
+int tk(float i){                                              // (also remembers the previous take: the switch blends over 2 beats)
+  float blk = floor(u_beatPos / 128.);
+  gTP = int(mod(i + (blk - 1.) * 2. + floor(hS(9.) * 6.), 6.)); gSw = u_beatPos - blk * 128.;
+  return int(mod(i + blk * 2. + floor(hS(9.) * 6.), 6.)); }
 vec3 crowd(vec2 p){
   vec3 col = vec3(0.);
   float t = u_mtime, h0 = .06 + .03 * sin(t * .2), gap = u_aspect * .17;
