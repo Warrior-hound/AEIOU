@@ -83,7 +83,15 @@ void main(){
     vec3 B = SB(v_uv);
     float m = u_mix;                       // already eased (smootherstep) on the CPU
     bool done = false;
-    if(u_trans == 9){                      // MORPH: A's shapes are pushed along the registered warp field onto B's shapes, B unfolds back
+    if(u_trans == 10){                     // DEPTH HANDOFF (tunnel -> tunnel): the next tunnel starts at the vanishing point of this one
+      vec2 c = (g - .5) * vec2(u_aspect, 1.);                               // and grows toward you along the depth - one continuous tunnel
+      float lr = log(length(c) + .004);                                     // depth in a tunnel ~ log of the distance from the centre
+      float edge = mix(log(.012), log(1.4), u_mix);                         // the boundary travels from the far end to past the screen
+      float k = 1. - smoothstep(edge - .55, edge + .55, lr);                // wide soft edge: a section joint, not a wipe
+      vec3 B2 = SB(v_uv), A2 = SA(v_uv);
+      col = max(okMix(A2, B2, k), max(A2 * (1. - k), B2 * k) * .9);
+      done = true;
+    } else if(u_trans == 9){               // MORPH: A's shapes are pushed along the registered warp field onto B's shapes, B unfolds back
       vec2 d = (texture(u_fld, v_uv).rg - .5) * .5;                         // B(x) ~ A(x + d)
       float t = u_mix;
       vec3 A2 = SA(v_uv + d * t);                                            // A travels toward B's shapes
