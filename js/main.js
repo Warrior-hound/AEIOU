@@ -848,10 +848,24 @@ function dropDance(L, c){
   L.xzoom *= 1 + .14 * h * k;                                 // zoom punch
   L.xrot += side * .07 * h * k;                               // rotation snap, alternating each beat
 }
+// try=motion (in try=classic) GROOVE for STILL patterns: the ones the motion scan (factory/motion_scan.py) measured as barely
+// moving get layer motion on the beat - a slow turn that SNAPS forward on every beat (not for upright patterns), a zoom punch
+// on the kick and a gentle drift. Audio-drawn patterns (waveforms, spectra, text) and journeys are not in the list.
+const STILL = new Set(["D_PRISM", "G_TBAUHAUS", "G_TROTSQ", "G_TOUTLINE", "G_TRAINBOWS", "G_FECHO", "T_PRESS", "BR_DAM", "D_LISSITZKY", "D_SUPERNOVA", "G_TSWIPE", "PULSEDOTS", "BR_FREEZE", "IRIS", "RINGS", "P_LABYRINTH", "CO_QUASAR", "AURORA", "EN_SKYLINE", "GRID", "BR_ECLIPSE", "T_LOGIC", "SA_CLIFFORD", "P_DANDELION", "G_TLASERFAN", "D_ORRERY", "D_CAFEWALL", "G_TPOLYRHYTHM", "G_TCONCENTRIC", "T_EUCLID", "BR_BUD", "DS_TUBEWORMS"]);
+function stillGroove(L, c){
+  if(!TRY.has('motion') || !L || !c || isJourney(c)) return;
+  const g = G[L.g]; if(!g || !STILL.has(g.name) || g.showpiece || g.monster || g.crowd || g.strokes) return;
+  const F = audio.F, bp = F.beatPos || audio.lastBeatInt || 0, fr = bp - Math.floor(bp), k = clamp(F.kick || 0, 0, 1);
+  const ease = fr < .25 ? (fr / .25) * (fr / .25) * (3 - 2 * fr / .25) : 1, bs = Math.floor(bp) + ease;   // one quick snap per beat
+  if(!g.orient) L.xrot += (L.seed > .5 ? 1 : -1) * (bs * Math.PI / 24 + .05 * Math.sin(bp * .11));
+  L.xzoom *= 1 + .07 * k;                                                                   // punch on the kick
+  const o = L.xoff || [0, 0]; L.xoff = [o[0] + .035 * Math.sin(bp * .23), o[1] + .02 * Math.cos(bp * .17)];   // gentle drift
+}
 function travel(Ls, e){
   rideApply(Ls[0], D.A && D.A.L[0]); if(D.B) rideApply(Ls[2], D.B.L[0]);
   midMotion(Ls[0], D.A && D.A.L[0]); if(D.B) midMotion(Ls[2], D.B.L[0]);
   dropDance(Ls[0], D.A); if(D.B) dropDance(Ls[2], D.B);                  // after the director's own motion, so it isn't overwritten
+  stillGroove(Ls[0], D.A); if(D.B) stillGroove(Ls[2], D.B);
   if(e < 0 || !D.mt) return Ls;
   const d = D.mdir || [1, 0];
   Ls.forEach((L, k) => {

@@ -60,7 +60,8 @@ function target(w, h){
 }
 function setU(P, n, v){ const l = gl.getUniformLocation(P, n); if(l === null) return;
   if(typeof v === 'number') gl.uniform1f(l, v); else if(v.length === 2) gl.uniform2fv(l, v); else if(v.length === 3) gl.uniform3fv(l, v); else gl.uniform4fv(l, v); }
-function draw(P, st, w, h, t, pal, xf, xn){
+function draw(P, st, w, h, t, pal, xf, xn, bc){
+  bc = bc === undefined ? 37 : bc;
   gl.disable(gl.SCISSOR_TEST);                     // never clip the offscreen render with a display scissor
   target(w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, w, h); gl.useProgram(P);
   const s = STATES[st];
@@ -70,7 +71,7 @@ function draw(P, st, w, h, t, pal, xf, xn){
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, textTex); gl.uniform1i(gl.getUniformLocation(P, 'u_text'), 1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, waveTex); gl.uniform1i(gl.getUniformLocation(P, 'u_wave'), 2);
   setU(P, 'u_res', [w, h]); setU(P, 'u_view', [0, 0, 1, 1]); setU(P, 'u_aspect', w / h);
-  setU(P, 'u_time', t); setU(P, 'u_mtime', t * 1.1); setU(P, 'u_beat', s.beat); setU(P, 'u_beatCount', 37); setU(P, 'u_beatPos', 37 + s.beat);
+  setU(P, 'u_time', t); setU(P, 'u_mtime', t * 1.1); setU(P, 'u_beat', s.beat); setU(P, 'u_beatCount', bc); setU(P, 'u_beatPos', bc + s.beat);
   for(const k of ['kick', 'bass', 'mid', 'high', 'snare', 'hat', 'energy', 'drop', 'build', 'calm']) setU(P, 'u_' + k, s[k]);
   setU(P, 'u_level', s.energy); setU(P, 'u_seed', (window.SEED != null ? window.SEED : 0.37)); setU(P, 'u_gene', (window.SEED != null ? window.SEED : 0.37)); setU(P, 'u_bpm', 140); setU(P, 'u_waveRow', 63);
   setU(P, 'u_palA', pal[0]); setU(P, 'u_palB', pal[1]); setU(P, 'u_palC', pal[2]); setU(P, 'u_palD', pal[3]);
@@ -96,6 +97,22 @@ function stats(x, y, w, h){
   }
   return { meanLum: sum / n, blackFrac: black / n, whiteFrac: bright / n, satMean: sat / n, maxLum: mx, px };
 }
+// MOTION: how much a pattern changes over time in a groove - the lit image at t, one beat later and 4 beats (2 s) later
+// (same beat phase, so only real motion counts). Score = mean |change| of luminance / mean luminance (0 = frozen).
+window.motionCandidate = function(src){
+  const W = 384, H = 108; cv.width = W; cv.height = H;
+  let P;
+  try { P = prog('#version 300 es\n' + A.COMMON + src + A.GEN_MAIN); } catch(e){ return { ok: false, error: String(e.message || e).slice(0, 500) }; }
+  const shot = (t, bc) => { draw(P, 'kick', W, H, t, PALS[0], 0, 6, bc);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.useProgram(dispP);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fboTex); gl.uniform1i(gl.getUniformLocation(dispP, 't'), 0);
+    gl.uniform2f(gl.getUniformLocation(dispP, 'r'), W, H); gl.uniform2f(gl.getUniformLocation(dispP, 'off'), 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const L = new Float32Array(W * H); for(let i = 0; i < L.length; i++) L[i] = (.2126 * px[i * 4] + .7152 * px[i * 4 + 1] + .0722 * px[i * 4 + 2]) / 255; return L; };
+  const spb = 60 / 140, a = shot(12.3, 37), b = shot(12.3 + spb, 38), c = shot(12.3 + 4 * spb, 41);
+  const sc = (x, y) => { let d = 0, m = 0; for(let i = 0; i < x.length; i++){ d += Math.abs(x[i] - y[i]); m += x[i] + y[i]; } return d / Math.max(m * .5, 1e-6); };
+  return { ok: true, beat: +sc(a, b).toFixed(3), drift: +sc(a, c).toFixed(3) };
+};
 // Render a candidate: 3 states stacked vertically into one canvas image (each W x H, 32:9 like the real wall)
 window.renderCandidate = function(src, opt){
   opt = opt || {};

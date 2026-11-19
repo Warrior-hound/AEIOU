@@ -13,7 +13,8 @@ const chrome = [process.env.PROGRAMFILES + '/Google/Chrome/Application/chrome.ex
 const prof = mkdtempSync(join(tmpdir(), 'aeiou-factory-'));
 const port = 9600 + Math.floor(Math.random() * 300);
 const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`,
-  '--force_high_performance_gpu', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist',
+  ...(process.env.RENDER_CPU ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']                      // RENDER_CPU=1: software rendering (never touches the GPU during a show)
+       : ['--force_high_performance_gpu', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']),
   '--disable-background-timer-throttling', '--window-size=800,700', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let ws, id = 0; const pend = new Map();
@@ -39,7 +40,8 @@ process.on('exit', cleanup);
     if(!line.trim()) continue;
     let job; try { job = JSON.parse(line); } catch { continue; }
     try {
-      const r = await ev(`window.renderCandidate(${JSON.stringify(job.src)}, ${JSON.stringify({ pal: job.pal || 0, xf: job.xf || 0 })})`);
+      const r = job.mode === "motion" ? await ev(`window.motionCandidate(${JSON.stringify(job.src)})`)
+        : await ev(`window.renderCandidate(${JSON.stringify(job.src)}, ${JSON.stringify({ pal: job.pal || 0, xf: job.xf || 0 })})`);
       if(r && r.ok && r.image){ writeFileSync(job.png, Buffer.from(r.image.split(',')[1], 'base64')); delete r.image; }
       out({ id: job.id, ...(r || { ok: false, error: 'no result' }) });
     } catch(e){ out({ id: job.id, ok: false, error: 'harness: ' + e.message }); }
