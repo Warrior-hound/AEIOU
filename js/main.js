@@ -270,6 +270,9 @@ const D = {
       this.mt = wpick([1, 2, 3, 4], k => [2, 2, orient ? 0 : 1.5, 1][k - 1]);
       this.mdir = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); this.trans = 0;
     }
+    // try=classic: journeys too - leaving a tunnel keeps its fly-through motion but MORPHS into the next pattern over 6+ beats
+    // (it used a plain crossfade capped at 1.5 beats = a snap), and journey-mode changes morph as well
+    if(TRY.has('classic') && !q.evo && (this.mt === 2 || (journeyOn() && q.trans === undefined))){ this.trans = 9; this.dur = Math.max(this.dur, beatSec() * 6); }
   },
   // small musical variation on phrase boundaries - same layers, new flavour
   vary(){
