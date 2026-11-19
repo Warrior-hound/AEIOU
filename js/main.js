@@ -621,7 +621,7 @@ if(TRY.has('drops') && A.MUSICSTUDY && !IS_OUTPUT){
 // them (js/stemdrop.js, needs reactor/stems.py on :8771): a drop only passes when the stems have heard a real build (armed);
 // out of nowhere = vetoed. The stems' own drop (~1.5 s late) confirms it, or fires it if the director missed it.
 // Without the stem service the director works exactly as before.
-if(TRY.has('classic') && A.STEMBARS && !IS_OUTPUT) A.STEMBARS.start();   // per-instrument bars at the bottom of the control screen (M toggles)
+if(TRY.has('classic') && A.STEMBARS && !IS_OUTPUT) A.STEMBARS.start(audio);   // real-time instrument bars in the control panel, under the audio meter
 if(TRY.has('stems') && A.STEMDROP && !IS_OUTPUT){
   A.STEMDROP.connect();
   A.STEMDROP.onEvent = e => {
