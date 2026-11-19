@@ -389,6 +389,10 @@ function handleEvents(){
     if(/^classicb_/.test(ev)){ if(!TRY.has('fakeout')) continue; ev = 'classic_' + ev.slice(9); }
     else if(/^classic_/.test(ev) && TRY.has('fakeout')) continue;
     if(ev === 'beat'){
+      if(CH.whiteEndB !== undefined && audio.lastBeatInt >= CH.whiteEndB){   // try=classic: the white drop hit is over -> back to colour
+        CH.whiteEndB = undefined;
+        if(D.A && D.A.pal === 14){ const np = harmonyPalette('hard', D.A.flavor || FL.cur); D.A.pal = np; setPalette(np, false); }
+      }
       const b = audio.lastBeatInt;
       { const F0 = audio.F; armTick(b, F0.downAnchor !== undefined ? (((F0.downAnchor - b) % 4) + 4) % 4 : (4 - b % 4) % 4); }
       if(SHOW.countAt >= 0){
@@ -699,7 +703,11 @@ function triggerDrop(auto, src, mag){
   if(auto && S.show === 'party' && !journeyOn() && CH.hypeMag > .8 && !TRY.has('classic') &&   /* try=classic: drops land on beat-locked patterns, never a showpiece */
      performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
     const sc = showpieceScene(); if(sc){ c = sc; CH.note('showpiece: ' + G[c.L[0].g].name); } }
-  if(Math.random() < .35 && !(G[c.L[0].g].monster || G[c.L[0].g].showpiece)) c.pal = 14;                  // white is rare: some drops only
+  // white is a MOMENT, not a scene colour (user: dark by default, white a rare treat): some drops hit white, never two in a row,
+  // and in try=classic the white eases back to a colour after 2 bars (it used to stay up to 40 s, 4 white drops in a row once)
+  const goWhite = Math.random() < .35 && !CH.lastDropWhite && !(G[c.L[0].g].monster || G[c.L[0].g].showpiece);
+  if(goWhite){ c.pal = 14; if(TRY.has('classic')) CH.whiteEndB = audio.lastBeatInt + 8; }
+  CH.lastDropWhite = goWhite;
   if(classic || TRY.has('classic')) CH.preDropT = 0;                     // the drop has landed: the hold is over
   if(S.auto || !auto){
     D.dropping = true;
