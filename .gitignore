@@ -55,3 +55,8 @@ refs/
 factory/stems_log/
 factory/keys/
 factory/classic_log/
+
+# blender 3D show (generated)
+blender/*.blend
+blender/*.blend1
+blender/renders/
