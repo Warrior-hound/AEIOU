@@ -932,7 +932,10 @@ vec3 gen(vec2 p){
   vec2 id = floor((x - q) * 2. + .5);
   float hs = hash21(id + gs);
   float flip = step(.5, hs);
-  if(mmode == 1.) flip = step(.5, hash21(id + gs + floor(u_beatPos / 4.)));
+  if(mmode == 1.){
+    float fN = step(.5, hash21(id + gs + floor(u_beatPos / 4.))), fP = step(.5, hash21(id + gs + floor(u_beatPos / 4.) - 1.));
+    flip = mix(fP, fN, u_tryMotion > .5 ? smoothstep(0., .25, fract(u_beatPos / 4.)) : 1.);   // try=motion: tiles turn over a beat
+  }
   q = rot(flip * PI / 3.) * q;
   float best = 1e9, along = 0., ci = 0.;
   float Rc = .57735;

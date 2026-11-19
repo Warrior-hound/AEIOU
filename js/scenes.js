@@ -642,12 +642,13 @@ vec3 gen(vec2 p){
   vec2 g = p * n;
   vec2 id = floor(g), f = fract(g) - .5;
   float b = floor(u_beatCount);
-  float mode = mod(floor(u_beatCount / 8.) + floor(u_seed * 4.), 4.);
-  float on;
-  if(mode < .5) on = mod(id.x + id.y + b, 2.);
-  else if(mode < 1.5) on = step(.7, hash21(id + b));
-  else if(mode < 2.5) on = step(abs(mod(id.x - b, n)), .5) + step(abs(mod(id.y + b, n)), .5);
-  else { float rr = length(id + .5) / n * 2., ph = fract(u_beatCount / 4. + u_beat / 4.) * 1.5; on = step(rr, ph) * step(ph - .25, rr); }
+  float mode = mod(floor(u_beatCount / 8.) + floor(u_seed * 4.), 4.), modeP = mod(mode + 3., 4.);
+  float rr = length(id + .5) / n * 2., ph = fract(u_beatCount / 4. + u_beat / 4.) * 1.5;
+  vec4 O4 = vec4(mod(id.x + id.y + b, 2.), step(.7, hash21(id + b)),
+                 step(abs(mod(id.x - b, n)), .5) + step(abs(mod(id.y + b, n)), .5), step(rr, ph) * step(ph - .25, rr));
+  float onN = mode < .5 ? O4.x : mode < 1.5 ? O4.y : mode < 2.5 ? O4.z : O4.w;
+  float onP = modeP < .5 ? O4.x : modeP < 1.5 ? O4.y : modeP < 2.5 ? O4.z : O4.w;
+  float on = mix(onP, onN, u_tryMotion > .5 ? smoothstep(0., .25, fract((u_beatCount + u_beat) / 8.)) : 1.);   // try=motion: the switch crossfades (2 beats)
   float s = .44 - .04 * u_kick;
   vec2 fw = fwidth(g);
   vec2 m = 1. - smoothstep(vec2(s) - fw, vec2(s) + fw, abs(f));

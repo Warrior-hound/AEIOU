@@ -151,14 +151,14 @@ vec3 gen(vec2 p){
     float fr = pow(1. - abs(dot(n, -rd)), 3.);
     float env = smoothstep(.85, 1., abs(sin(reflect(rd, n).y * 8. + t * .5)));
     float rate = mix(1. / 32., 1., step(.45, u_hype));                     // groove: new graphic every 8 bars; peaks: every beat
-    float sel = mod(floor(u_beatPos * rate) + floor(hS(3.) * 5.), 5.);
-    vec3 qq = q * 6.; float g;
-    if(sel < .5) g = abs(fract(qq.y + t * .3) - .5);
-    else if(sel < 1.5) g = abs(fract(length(qq.xz) - t * .4) - .5);
-    else if(sel < 2.5) g = abs(length(fract(qq.xy) - .5) - .25);
-    else if(sel < 3.5){ vec3 f3 = abs(fract(qq) - .5); g = min(f3.x, min(f3.y, f3.z)); }
-    else g = abs(fract((qq.x + qq.y + qq.z) * .6 + t * .5) - .5);
-    float line = smoothstep(fwidth(g) * 1.5 + .01, 0., g);
+    float ph = u_beatPos * rate, sel = mod(floor(ph) + floor(hS(3.) * 5.), 5.), selP = mod(sel + 4., 5.);
+    vec3 qq = q * 6.; vec3 f3 = abs(fract(qq) - .5);
+    float G0 = abs(fract(qq.y + t * .3) - .5), G1 = abs(fract(length(qq.xz) - t * .4) - .5), G2 = abs(length(fract(qq.xy) - .5) - .25),
+          G3 = min(f3.x, min(f3.y, f3.z)), G5 = abs(fract((qq.x + qq.y + qq.z) * .6 + t * .5) - .5);
+    float g = sel < .5 ? G0 : sel < 1.5 ? G1 : sel < 2.5 ? G2 : sel < 3.5 ? G3 : G5;
+    float gp = selP < .5 ? G0 : selP < 1.5 ? G1 : selP < 2.5 ? G2 : selP < 3.5 ? G3 : G5;
+    float lw = length(fwidth(qq)) * .5 + .01;
+    float line = mix(smoothstep(lw, 0., gp), smoothstep(lw, 0., g), u_tryMotion > .5 ? smoothstep(0., rate < .5 ? .0625 : .5, fract(ph)) : 1.);   // try=motion: crossfade
     col = c1 * fr * 1.4 + c2 * env * .5 * fr + c2 * line * (.5 + .5 * (1. - fr)) * (1. + .5 * u_kick) + c1 * .03;
   }
   return col;

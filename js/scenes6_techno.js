@@ -412,8 +412,7 @@ vec3 gen(vec2 p){
 // ------------------------------------------------------------------ T_LEDWALL: a wall of round LEDs; shapes are quantized into lamps, the pattern program steps every bar
 { name: 'T_LEDWALL', style: 'graphic', orient: true, energy: .65, cost: 1, prim: 1.0, sec: 1.1, xf: [8, 0, 1, 0, 1, 0, 0], fb: .2, zoom: 1.0,
   flv: [.4, 1.4, .9], aff: [.6, .6, .3, .8, .8, .2, .3, 0], src: `
-float tw_val(vec2 c){
-  float mode = mod(floor(u_beatPos / 4.) + floor(u_seed * 4.), 4.);
+float tw_val(vec2 c, float mode){
   float bp = u_beat;
   float v = 0.;
   vec2 cm = vec2(c.x - clamp(floor(c.x / 1.15 + .5), -1., 1.) * 1.15, c.y);
@@ -445,7 +444,8 @@ vec3 gen(vec2 p){
   vec2 c = (id + .5) * S;
   vec2 f = p - c;
   float fw = fwidth(p.x) * 1.2;
-  float v = tw_val(c);
+  float md = mod(floor(u_beatPos / 4.) + floor(u_seed * 4.), 4.);
+  float v = mix(tw_val(c, mod(md + 3., 4.)), tw_val(c, md), u_tryMotion > .5 ? smoothstep(0., .5, fract(u_beatPos / 4.)) : 1.);   // try=motion: crossfade (2 beats)
   v = floor(v * 4. + .5) / 4.;
   float sn = u_snare * step(.975, hash21(id + floor(u_time * 20.)));
   float hat = u_hat * step(.993, hash21(id * 1.3 + floor(u_time * 24.)));
@@ -1094,12 +1094,12 @@ vec3 gen(vec2 p){
   float r = length(lq);
   float R = .09;
   float b = floor(u_beatPos);
-  float mode = mod(floor(u_beatPos / 4.) + floor(u_seed * 4.), 4.);
-  float on;
-  if(mode < .5) on = step(abs(mod(pi - b, NP)), .5);
-  else if(mode < 1.5) on = step(.5, mod(pi + li.x + li.y + b, 2.));
-  else if(mode < 2.5) on = step(abs(mod(pi * 2. + li.x - b * 2., NP * 2.)), 1.5) + step(abs(mod(-pi * 2. - li.x - b * 2. + 11., NP * 2.)), 1.5);
-  else on = step(.6, hash11(lamp + b * 3.1));
+  float mode = mod(floor(u_beatPos / 4.) + floor(u_seed * 4.), 4.), modeP = mod(mode + 3., 4.);
+  vec4 O4 = vec4(step(abs(mod(pi - b, NP)), .5), step(.5, mod(pi + li.x + li.y + b, 2.)),
+                 step(abs(mod(pi * 2. + li.x - b * 2., NP * 2.)), 1.5) + step(abs(mod(-pi * 2. - li.x - b * 2. + 11., NP * 2.)), 1.5), step(.6, hash11(lamp + b * 3.1)));
+  float onN = mode < .5 ? O4.x : mode < 1.5 ? O4.y : mode < 2.5 ? O4.z : O4.w;
+  float onP = modeP < .5 ? O4.x : modeP < 1.5 ? O4.y : modeP < 2.5 ? O4.z : O4.w;
+  float on = mix(onP, onN, u_tryMotion > .5 ? smoothstep(0., .5, fract(u_beatPos / 4.)) : 1.);   // try=motion: the chase changes over 2 beats
   on = clamp(on + u_drop, 0., 1.);
   float flash = on * exp(-u_beat * 5.) * (.5 + u_kick);
   float glowT = on * exp(-u_beat * 1.6);
