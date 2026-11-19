@@ -72,6 +72,7 @@ const gi = name => G.findIndex(g => g.name === name);
 // ------------------------------------------------------------------ settings
 // A/B SWITCHES: ?try=drops,tunnel turns new behaviour on for a comparison; without ?try the show is exactly the approved build
 const TRY = new Set((new URLSearchParams(location.search).get('try') || '').split(',').map(x => x.trim()).filter(Boolean));
+if(TRY.has('classic')) ['fakeout', 'motion', 'new'].forEach(k => TRY.add(k));   // one switch: ?try=classic = everything on top of the director
 const DEFAULTS = { scale: 0.8, autoQ: true, layout: 'span', view: 'full', gain: 1, intensity: 1, flashAmt: 0.35,
   trails: true, autoPal: true, auto: true, phrase: 32, deviceId: '', visLat: 30, reactor: false, echoBeats: 1, debug: false, flavor: 'auto', show: 'gathering', ember: true, smart: true, ai: false, aiEvery: 2, vib: 1, bright: 1 };
 let S = Object.assign({}, DEFAULTS);
