@@ -281,8 +281,11 @@ const D = {
     this.trans = q.trans === undefined ? (Math.random() * 4) | 0 : q.trans;
     // ENTRANCES / EXITS: the new scene travels in while the old one leaves (slide / fly-through / spin / drop)
     this.mt = 0;
+    // tunnel -> tunnel: usually the DROP-OFF (fly out onto it), sometimes ONE continuous tunnel - by vibe: the more driving the music, the more drop-offs
+    const jj = TRY.has('classic') && !q.evo && isJourney(this.A) && isJourney(q.c);
+    const handoff = jj && Math.random() < .4 - .3 * clamp((audio.F.energy || 0) * 1.4 - .3, 0, 1);
     if(journeyOn() && q.c.L[0] && !q.evo){ const F = audio.F, b = audio.lastBeatInt; q.c.L[0].ride = { b0: b + (F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : 0) }; q.c.midDone = true; q.c.L[0].ma = null; this.mt = 2; this.mdir = [1, 0]; this.trans = 0; if(isJourney(this.A)){ this.dur = Math.min(this.dur, beatSec() * 1.5); this.A.exitBoost = true; } }
-    else if(TRY.has('classic') && !q.evo && isJourney(this.A) && isJourney(q.c)){   // try=classic: tunnel -> tunnel = ONE continuous tunnel:
+    else if(handoff){                                              // try=classic: tunnel -> tunnel = ONE continuous tunnel (sometimes):
       this.mt = 0; this.trans = 10; this.dur = Math.max(this.dur, beatSec() * 6); }  // the next starts at this one's vanishing point (no fly-out)
     else if(!q.evo && isJourney(this.A)){ this.mt = 2; this.mdir = [1, 0]; this.trans = 0; this.dur = Math.min(this.dur, beatSec() * (TRY.has('tunnel') ? 4 : 1.5)); this.A.exitBoost = true; }   // leaving a journey: a warp-speed exit
     else if(TRY.has('classic') && q.trans === undefined){         // try=classic: ONE CONTINUOUS JOURNEY - every change MORPHS
@@ -298,7 +301,7 @@ const D = {
       this.mt = wpick([1, 2, 3, 4], k => [2, 2, orient ? 0 : 1.5, 1][k - 1]);
       this.mdir = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); this.trans = 0;
     }
-    if(TRY.has('classic') && journeyOn() && !q.evo && isJourney(this.A) && isJourney(q.c)){ this.mt = 0; this.A.exitBoost = false; this.trans = 10; this.dur = Math.max(this.dur, beatSec() * 6); }   // journey mode: the same one-tunnel handoff
+    if(handoff && journeyOn()){ this.mt = 0; this.A.exitBoost = false; this.trans = 10; this.dur = Math.max(this.dur, beatSec() * 6); }   // journey mode: the same one-tunnel handoff
     this.tseed = Math.random(); this.lastTrans = this.trans;
   },
   // small musical variation on phrase boundaries - same layers, new flavour
