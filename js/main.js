@@ -231,6 +231,7 @@ const D = {
   },
 
   _push(c){
+    if(c.isVar){ delete c.isVar; setPalette(c.pal, false); return; }   // a VARIATION of the same pattern (morph-copy): not a new scene - keeps the scene's timer (it used to reset it, so a pattern stayed ~1 min)
     FAMH.push(famOf(G[c.L[0].g].name)); if(FAMH.length > 15) FAMH.shift();
     if(famOf(G[c.L[0].g].name) === 'CR'){ CROWD_T.t = Date.now(); try { localStorage.setItem('aeiou.crowdT', String(CROWD_T.t)); } catch(e){} }
     PLAYED.add(G[c.L[0].g].name, 1); if(c.L[1]) PLAYED.add(G[c.L[1].g].name, .7);
@@ -281,7 +282,7 @@ const D = {
     if(preDrop()) return;
     if(TRY.has('classic')){                                       // try=classic: a variation MORPHS in (applied to a copy), never snaps
       if(this.B || !this.A) return;                               // (mid-transition: leave it alone rather than jump)
-      const c2 = structuredClone(this.A); this._vary(c2); this.fade(c2, beatSec() * 4, 9, true); return;
+      const c2 = structuredClone(this.A); this._vary(c2); c2.isVar = true; this.fade(c2, beatSec() * 4, 9, true); return;
     }
     this._vary(this.B || this.A);
   },
@@ -784,7 +785,7 @@ function layersChanged(ins, outs){
   if(did.length && A.mapping && A.mapping.onChange) A.mapping.onChange({ kind: 'layer_in', mag: 1.5 });
   if(did.length){ toast('layers: ' + did.join(', ')); CH.note('layers: ' + did.join(', ')); }
   if(smooth && did.length){
-    if(did.some(s => /finer detail|outline|spin flips|hats out/.test(s))) D.fade(c, beatSec() * 4, 9, true);   // structural: folds / outline / spin -> MORPH
+    if(did.some(s => /finer detail|outline|spin flips|hats out/.test(s))){ c.isVar = true; D.fade(c, beatSec() * 4, 9, true); }   // structural: folds / outline / spin -> MORPH
     else D.A = c;                                                             // small (sparkle, routing, a fading 2nd layer): no transition needed
   }
 }
