@@ -82,7 +82,24 @@ void main(){
     vec3 B = SB(v_uv);
     float m = u_mix;                       // already eased (smootherstep) on the CPU
     bool done = false;
-    if(u_trans == 1){                      // soft noise dissolve, wide edge
+    if(u_trans == 8){                      // CONVERGE: the elements MERGE like traffic onto a freeway - both ride one shared swirl,
+                                           // A's light is drawn toward B's structure, B grows out of where A's elements were
+      vec2 ctr = vec2(.5), q = v_uv - ctr;
+      float flow = sin(3.14159265 * u_mix);                                   // the shared flow peaks mid-merge, rests at both ends
+      float ang = flow * .35 * (1. - smoothstep(0., .8, length(q * vec2(u_aspect, 1.))));
+      vec2 uvS = ctr + mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * q;     // one swirl for both: the lanes
+      vec2 R1 = u_texel * 24., R2 = u_texel * 70.;                           // wide sampling = where the other pattern's structure IS
+      float bx = lt(SB(uvS + vec2(R1.x, 0.))) - lt(SB(uvS - vec2(R1.x, 0.))) + .6 * (lt(SB(uvS + vec2(R2.x, 0.))) - lt(SB(uvS - vec2(R2.x, 0.))));
+      float by = lt(SB(uvS + vec2(0., R1.y))) - lt(SB(uvS - vec2(0., R1.y))) + .6 * (lt(SB(uvS + vec2(0., R2.y))) - lt(SB(uvS - vec2(0., R2.y))));
+      float ax = lt(SA(uvS + vec2(R1.x, 0.))) - lt(SA(uvS - vec2(R1.x, 0.))) + .6 * (lt(SA(uvS + vec2(R2.x, 0.))) - lt(SA(uvS - vec2(R2.x, 0.))));
+      float ay = lt(SA(uvS + vec2(0., R1.y))) - lt(SA(uvS - vec2(0., R1.y))) + .6 * (lt(SA(uvS + vec2(0., R2.y))) - lt(SA(uvS - vec2(0., R2.y))));
+      float pullA = smoothstep(0., .75, u_mix) * .09, pullB = (1. - smoothstep(.25, 1., u_mix)) * .09;
+      vec3 A2 = SA(uvS - vec2(bx, by) * pullA);                               // A's elements travel toward B's bright lines
+      vec3 B2 = SB(uvS + vec2(ax, ay) * pullB);                               // B starts where A's elements were, then settles
+      float k = smoothstep(.2, .85, u_mix);
+      col = max(okMix(A2, B2, k), max(A2 * (1. - k), B2 * k) * .9);           // keep the merge lit (no dark dip in the middle)
+      done = true;
+    } else if(u_trans == 1){               // soft noise dissolve, wide edge
       float n = .65 * n2(g * vec2(u_aspect, 1.) * 4.) + .35 * n2(g * vec2(u_aspect, 1.) * 13.);
       m = smoothstep(n - .3, n + .3, u_mix * 1.6 - .3);
     } else if(u_trans == 4){               // LIQUID MORPH: A flows along B's structure and vice versa
