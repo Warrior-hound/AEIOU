@@ -554,6 +554,6 @@ vec3 gen(vec2 p){
 NEW.forEach(g => {
   g.flv = { psy: g.flv[0], techno: g.flv[1], peak: g.flv[2] };
   if(AEIOU.SMART) AEIOU.SMART.GEN[g.name] = g.aff;
-  if(/[?&]try=[^&]*\bnew\b/.test(location.search)) AEIOU.GENS.push(g);   // A/B: the 50 new patterns join the pool only with ?try=new
+  if(/[?&]try=[^&]*\b(new|classic)\b/.test(location.search)) AEIOU.GENS.push(g);   // A/B: the 50 new patterns join the pool only with ?try=new
 });
 })();

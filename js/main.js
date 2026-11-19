@@ -72,6 +72,7 @@ const gi = name => G.findIndex(g => g.name === name);
 // ------------------------------------------------------------------ settings
 // A/B SWITCHES: ?try=drops,tunnel turns new behaviour on for a comparison; without ?try the show is exactly the approved build
 const TRY = new Set((new URLSearchParams(location.search).get('try') || '').split(',').map(x => x.trim()).filter(Boolean));
+if(TRY.has('classic')) ['fakeout', 'motion', 'new'].forEach(k => TRY.add(k));   // ?try=classic = perfection + the new behaviours
 const DEFAULTS = { scale: 0.8, autoQ: true, layout: 'span', view: 'full', gain: 1, intensity: 1, flashAmt: 0.35,
   trails: true, autoPal: true, auto: true, phrase: 32, deviceId: '', visLat: 30, reactor: false, echoBeats: 1, debug: false, flavor: 'auto', show: 'gathering', ember: true, smart: true, ai: false, aiEvery: 2, vib: 1, bright: 1 };
 let S = Object.assign({}, DEFAULTS);
@@ -104,7 +105,7 @@ const FAVS = new Set(['TUNNEL', 'FRACTAL', 'GRID', 'FLUID', 'WARP', 'CELLS', 'PL
   'SCANLINES', 'BARGRID', 'RADAR', 'CONSQUARES', 'TERRAIN', 'VORTEX', 'TORUS', 'SHARDS', 'PILLARS', 'RIBBONS']);
 const PLAYED = (() => { let o = null; try { o = JSON.parse(localStorage.getItem('aeiou.played') || 'null'); } catch(e){}
   if(!o || !o.c || Date.now() - (o.t || 0) > 12 * 3600e3) o = { t: Date.now(), c: {} };
-  return { c: o.c, n: nm => o.c[nm] || 0, add(nm, w){ o.c[nm] = (o.c[nm] || 0) + w; clearTimeout(this._s); this._s = setTimeout(() => { try { localStorage.setItem('aeiou.played', JSON.stringify(o)); } catch(e){} }, 2000); } };
+  return { c: o.c, n: nm => (o.c[nm] || 0) + (/^(BR|EN|SA|DS|CO|SL)_/.test(nm) ? 3 : 0), add(nm, w){ o.c[nm] = (o.c[nm] || 0) + w; clearTimeout(this._s); this._s = setTimeout(() => { try { localStorage.setItem('aeiou.played', JSON.stringify(o)); } catch(e){} }, 2000); } };
 })();
 // pattern FAMILIES (name prefix): the director spreads picks across families so no batch clusters (e.g. 20 dancers in a row)
 const famOf = nm => { const m = /^(CR|T3|F3|PS|TG|LM|R|M|X|D|T|P|G_T|G_P|G_F|G)_/.exec(nm); return m ? m[1] : 'core'; };
