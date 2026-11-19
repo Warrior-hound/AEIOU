@@ -178,13 +178,16 @@ vec3 gen(vec2 p){
   vec3 q = ro + rd * tt; vec2 w = q.xy - pth(q.z);
   float ang = atan(w.y, w.x) / TAU, z = q.z;
   float rate = mix(1. / 16., 1., step(.45, u_hype));
-  float sel = mod(floor(u_beatPos * rate) + floor(fract(u_gene * 7.) * 4.), 4.);
-  float g;
-  if(sel < .5) g = abs(fract(z * 1.5) - .5);
-  else if(sel < 1.5) g = abs(fract(ang * 12.) - .5);
-  else if(sel < 2.5) g = min(abs(fract(z * 1.5) - .5), abs(fract(ang * 12.) - .5));
-  else g = abs(fract(ang * 6. + z * .8) - .5);
-  float line = smoothstep(fwidth(g) * 1.2 + .005, 0., g), fog = exp(-tt * .09);
+  float ph = u_beatPos * rate, g0off = floor(fract(u_gene * 7.) * 4.);
+  float sel = mod(floor(ph) + g0off, 4.), selP = mod(floor(ph) - 1. + g0off, 4.);   // this wall graphic and the one before it
+  float gr = abs(fract(z * 1.5) - .5), gl = abs(fract(ang * 12.) - .5);               // rings (the hole) / long lines (the star)
+  vec4 G4 = vec4(gr, gl, min(gr, gl), abs(fract(ang * 6. + z * .8) - .5));            // rings / lines / grid / spiral
+  float g = sel < .5 ? G4.x : sel < 1.5 ? G4.y : sel < 2.5 ? G4.z : G4.w;
+  float gp = selP < .5 ? G4.x : selP < 1.5 ? G4.y : selP < 2.5 ? G4.z : G4.w;
+  float px = fwidth(z * 1.5) + fwidth(ang * 12.);
+  float lineN = smoothstep(px * .6 + .005, 0., g), lineP = smoothstep(px * .6 + .005, 0., gp);
+  float k = u_tryMotion > .5 ? smoothstep(0., rate < .5 ? .125 : .5, fract(ph)) : 1.;   // try=motion (classic): the switch CROSSFADES
+  float line = mix(lineP, lineN, k), fog = exp(-tt * .09);                            // (2 beats normally, half a beat at peaks)
   vec3 c = pal(fract(z * .05));
   return c * line * fog * (1.1 + .5 * u_kick) + c * .02 * fog;
 }`},
