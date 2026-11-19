@@ -175,7 +175,8 @@ const D = {
       const strong = this.forDrop ? cands0.filter(i => G[i].energy >= .55 && cover(i) >= .1 && !G[i].showpiece && !G[i].monster && !G[i].strokes && !dropRecent.has(G[i].name)) : [];
       let cands = strong.length >= 8 ? strong : cands0;
       if(TRY.has('classic') && this.forDrop && strong.length >= 8){                            // try=classic: a drop is never EMPTIER than the build it replaces
-        const cA = this.A && this.A.L[0] && G[this.A.L[0].g] ? Math.min(.35, cover(this.A.L[0].g)) : .1, full = strong.filter(i => cover(i) >= Math.max(.15, cA));
+        const known = i => A.COVER && A.COVER[G[i].name] !== undefined ? A.COVER[G[i].name] : .1;   // UNMEASURED = thin until measured (R_COMETS, ~90 others counted as 30 % lit)
+        const cA = this.A && this.A.L[0] && G[this.A.L[0].g] ? Math.min(.35, cover(this.A.L[0].g)) : .1, full = strong.filter(i => known(i) >= Math.max(.15, cA));
         if(full.length >= 8) cands = full;
       }
       if(TRY.has('classic')){                                                         // try=classic: never one of the last 24 patterns
@@ -540,7 +541,7 @@ function startParty(why){
   SHOW.countAt = -1; SHOW.armDrop = false;
   S.show = 'party'; save();
   D.back = D.back.filter(c => !c.L.some(L => L && G[L.g].text));
-  triggerDrop(why !== 'drop');
+  triggerDrop(why !== 'drop', 'party start');
   if(A.AI){ A.AI.phase('party'); }
   if(why === 'drop') { const c = D.make('hard', undefined, chooseFlavor(true)); D.cut(c); }
   toast('PARTY!'); setShowUi();
@@ -668,6 +669,11 @@ function triggerDrop(auto, src, mag){
   }
   const bNow = audio.lastBeatInt;
   const classic = /^classic:/.test(src || '');            // try=classic: the original director + the classical drops ON TOP
+  if(TRY.has('classic') && auto && !classic && src !== 'party start'){   // try=classic: while the classical detector is IN a dip / build, the drop is its call.
+    const n = performance.now() / 1000;                   // (logs: 24 of 175 classic drops had a director drop 2-12 s BEFORE them, stealing the hit)
+    if((CH.dipOn && n - (CH.dipT || 0) < 20) || (CH.preDropT && n - CH.preDropT < 12)){
+      CH.note('held for the classic drop (' + (src || 'auto') + ')'); LOGWS.send({ type: 'plan_event', ev: 'classic', src: 'show', k: 'held', why: src || 'auto' }); return; }
+  }
   if(auto && !classic && bNow - (CH.lastDropB !== undefined ? CH.lastDropB : -999) < 32){ return; }   // (a classical drop always lands; the reactor spaces those itself)   /* a real drop never follows another within 8 bars */
   if(classic && performance.now() / 1000 - (CH.lastDropT || -1e9) < 2){                 // the director already dropped on this slam:
     CH.hypeMag = Math.max(CH.hypeMag || 0, mag === undefined ? 1 : clamp(.35 + .65 * mag, .35, 1)); CH.hypeT = performance.now() / 1000;   // confirm + size it, no second cut
@@ -1191,6 +1197,37 @@ function applyUi(){
 let helpTimer = setTimeout(() => { helpOn = false; applyUi(); }, 12000);
 window.addEventListener('mousemove', () => { idleT = performance.now(); document.body.classList.remove('idle'); });
 setInterval(() => { if(performance.now() - idleT > 4000 && !document.body.classList.contains('mapping')) document.body.classList.add('idle'); }, 500);
+// HEALTH LIGHTS (control screen): is everything the show needs alive? In party mode a light that turns red for 3 s raises an
+// alarm (toast + the panel wakes up + the tab title), so a dead reactor / missing ?try=classic is seen in seconds, not after the song.
+if(!IS_OUTPUT){
+  const st = $('status'), row = document.createElement('div'); row.className = 'row'; row.id = 'health'; row.style.cssText = 'gap:8px;font-size:10px;letter-spacing:.05em;';
+  if(st && st.parentNode) st.parentNode.after(row);
+  const COL = { ok: '#3dffb1', warn: '#ffd23d', bad: '#ff3d5a', off: '#666' }, badSince = {}, alarmed = {}, wasOk = {}, title = document.title;
+  const lights = () => {
+    const ra = !!audio.reactorActive, cap = audio.mode !== 'demo' && !!audio.analyser, lw = LOGWS.ws && LOGWS.ws.readyState === 1, sb = A.STEMBARS;
+    return [
+      ['CLASSIC', TRY.has('classic') ? 'ok' : 'bad', TRY.has('classic') ? 'try=classic is on' : 'NOT in classic mode - click to reload with ?try=classic'],
+      ['REACTOR', ra ? 'ok' : 'bad', ra ? 'music reactor :8766 live' : S.reactor ? 'reactor :8766 not answering - start it (start_party.bat)' : 'External reactor is unticked'],
+      ['AUDIO', !cap ? 'bad' : audio.F && audio.F.silent ? 'warn' : 'ok', !cap ? 'no audio input - click System audio' : audio.F && audio.F.silent ? 'audio input on, silent' : 'audio input live'],
+      ['SPLITTER', sb && sb.connected ? 'ok' : wasOk.SPLITTER ? 'bad' : 'off', sb && sb.connected ? 'stem splitter :8771 connected' : 'stem splitter :8771 not running (optional: sharper instrument bars)'],
+      ['LOG', lw ? 'ok' : 'warn', lw ? 'live log :8769 connected' : 'live log :8769 not connected (the session is not being recorded)'] ];
+  };
+  row.addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.k;
+    if(k === 'CLASSIC' && !TRY.has('classic')){ const q = new URLSearchParams(location.search); q.set('try', ['classic'].concat([...TRY]).join(',')); location.search = q.toString(); } });
+  setInterval(() => {
+    const L = lights(), now = performance.now(), down = [];
+    row.innerHTML = L.map(([k, s, why]) => `<span data-k="${k}" title="${why}" style="cursor:${k === 'CLASSIC' && s === 'bad' ? 'pointer' : 'default'};color:${s === 'bad' ? COL.bad : '#ccc'}"><b data-k="${k}" style="color:${COL[s]}">●</b> ${k}</span>`).join('');
+    for(const [k, s, why] of L){
+      if(s === 'ok') wasOk[k] = true;
+      if(s !== 'bad'){ delete badSince[k]; alarmed[k] = false; continue; }
+      badSince[k] = badSince[k] || now;
+      if(S.show === 'party' && now - badSince[k] > 3000){ down.push(k);
+        if(!alarmed[k]){ alarmed[k] = true; toast(k + ' DOWN - ' + why); idleT = now; document.body.classList.remove('idle');
+          LOGWS.send({ type: 'plan_event', ev: 'health', src: 'show', k, why }); } }
+    }
+    document.title = down.length ? '! ' + down.join(' + ') + ' DOWN - ' + title : title;
+  }, 1000);
+}
 
 function showCapHelp(on, warn){
   const el = $('capHelp'); if(!el) return;
