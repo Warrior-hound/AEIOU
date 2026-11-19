@@ -108,7 +108,7 @@ const PLAYED = (() => { let o = null; try { o = JSON.parse(localStorage.getItem(
   return { c: o.c, n: nm => (o.c[nm] || 0) + (/^(BR|EN|SA|DS|CO|SL)_/.test(nm) ? 3 : 0), add(nm, w){ o.c[nm] = (o.c[nm] || 0) + w; clearTimeout(this._s); this._s = setTimeout(() => { try { localStorage.setItem('aeiou.played', JSON.stringify(o)); } catch(e){} }, 2000); } };
 })();
 // pattern FAMILIES (name prefix): the director spreads picks across families so no batch clusters (e.g. 20 dancers in a row)
-const famOf = nm => { const m = /^(CR|T3|F3|PS|TG|LM|R|M|X|D|T|P|G_T|G_P|G_F|G)_/.exec(nm); return m ? m[1] : 'core'; };
+const famOf = nm => { const m = /^(G_T|G_P|G_F|[A-Z0-9]+)_/.exec(nm); return m ? m[1] : 'core'; };   /* every pack is its own family (SA, EN, DS, CO, BR, SL, WW, WD ... used to fall into 'core' with ~150 others and were penalised almost always) */
 const FAMH = [], CROWD_T = { t: (() => { try { return +localStorage.getItem('aeiou.crowdT') || -1e12; } catch(e){ return -1e12; } })() };   /* survives reloads */
 const famPen = nm => { const f = famOf(nm), n = FAMH.filter(x => x === f).length; return 1.2 * n + (f === 'CR' ? .8 + (Date.now() - CROWD_T.t < 480e3 ? 20 : 0) : 0); };   /* dancers: at most once every 8 minutes */
 // SPATIAL JOURNEYS (3D flights, tunnels, warp, flyovers - and any pattern in a 3D camera mode): pure journeys - nothing drawn
