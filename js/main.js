@@ -260,6 +260,10 @@ const D = {
     this.mt = 0;
     if(journeyOn() && q.c.L[0] && !q.evo){ const F = audio.F, b = audio.lastBeatInt; q.c.L[0].ride = { b0: b + (F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : 0) }; q.c.midDone = true; q.c.L[0].ma = null; this.mt = 2; this.mdir = [1, 0]; this.trans = 0; if(isJourney(this.A)){ this.dur = Math.min(this.dur, beatSec() * 1.5); this.A.exitBoost = true; } }
     else if(!q.evo && isJourney(this.A)){ this.mt = 2; this.mdir = [1, 0]; this.trans = 0; this.dur = Math.min(this.dur, beatSec() * (TRY.has('tunnel') ? 4 : 1.5)); this.A.exitBoost = true; }   // leaving a journey: a warp-speed exit
+    else if(TRY.has('classic') && q.trans === undefined){         // try=classic: ONE CONTINUOUS JOURNEY - every change MORPHS
+      this.trans = wpick([4, 7, 5, 1, 6], k => [3, 3, 1.5, 1, 1][[4, 7, 5, 1, 6].indexOf(k)]);   // liquid / symmetry morph, melt, dissolve, dip
+      this.dur = Math.max(this.dur, beatSec() * 4);                 // never shorter than a bar: the old pattern flows into the new one
+    }
     else if(q.trans === undefined && Math.random() < .33){   /* an extra variation: about a third of transitions travel */
       const orient = q.c.L[0] && G[q.c.L[0].g].orient;
       this.mt = wpick([1, 2, 3, 4], k => [2, 2, orient ? 0 : 1.5, 1][k - 1]);
@@ -426,7 +430,7 @@ function handleEvents(){
         flash = Math.max(flash, (0.15 + 0.35 * k) * S.flashAmt); flashCol = currentPalette()[0].slice();
         const down = +((c.classic && c.classic.down) || 0);
         if(S.auto && audio.lastBeatInt - D.lastNewBeat >= 4){                          // the beat picks up = a new section: a new pattern ON the kick
-          if(down >= 1 || depth >= 8){ D.cut(D.make(hype > .4 ? 'hard' : 'mid', undefined, (D.A || {}).flavor || FL.cur)); CH.note('pick-up: new pattern on the kick'); }
+          if(down >= 1 || depth >= 8){ D.fade(D.make(hype > .4 ? 'hard' : 'mid', undefined, (D.A || {}).flavor || FL.cur), beatSec() * 2, 4, true); CH.note('pick-up: the new pattern morphs in on the kick'); }
           else D.vary();
         }
         CH.note('pick-up after a ' + depth.toFixed(0) + ' dB dip');
