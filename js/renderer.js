@@ -272,12 +272,32 @@ class Renderer {
 
     const src = pipe.cur ? T.f1 : T.f0, dst = pipe.cur ? T.f0 : T.f1;
     pipe.cur ^= 1;
+    // MORPH (transition 9): register pattern A onto pattern B at low resolution - brightness maps + 8 "demons" steps per frame on
+    // a smooth warp field that carries over between frames (it keeps tracking the animated patterns); the comp shader warps by it
+    const morph = fading && (st.trans | 0) === 9 && this.post.mlum && this.post.demons && this.check(this.post.mlum) && this.check(this.post.demons);
+    if(morph){
+      const MW = 160, MH = 90;
+      if(!pipe.M) pipe.M = { la: this._target(MW, MH), lb: this._target(MW, MH), f0: this._target(MW, MH), f1: this._target(MW, MH), cur: 0 };
+      const M = pipe.M;
+      if(pipe.mLast === undefined || st.mix < pipe.mLast - .02){                 // a new transition: start from "no warp"
+        for(const f of [M.f0, M.f1]){ gl.bindFramebuffer(gl.FRAMEBUFFER, f.f); gl.clearColor(.5, .5, .5, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+        gl.clearColor(0, 0, 0, 1);
+      }
+      const Pm = this.post.mlum; gl.useProgram(Pm.p); this._v2(Pm, 'u_tx', 1 / MW, 1 / MH); this._i(Pm, 'u_src', 0);
+      this._bind(0, T.a1.t); this._draw(M.la);
+      this._bind(0, T.b1.t); this._draw(M.lb);
+      const Pd = this.post.demons; gl.useProgram(Pd.p); this._v2(Pd, 'u_tx', 1 / MW, 1 / MH);
+      this._i(Pd, 'u_fld', 0); this._i(Pd, 'u_la', 1); this._i(Pd, 'u_lb', 2); this._bind(1, M.la.t); this._bind(2, M.lb.t);
+      for(let k = 0; k < 8; k++){ const a = M.cur ? M.f1 : M.f0, b = M.cur ? M.f0 : M.f1; this._bind(0, a.t); this._draw(b); M.cur ^= 1; }
+    }
+    pipe.mLast = fading ? st.mix : undefined;
     let P = this.post.comp;
     if(!this.check(P)) return;
     gl.useProgram(P.p);
     this._bind(0, T.a1.t); this._bind(1, amtA > 0 ? T.a2.t : T.a1.t);
     this._bind(2, fading ? T.b1.t : T.a1.t); this._bind(3, amtB > 0 ? T.b2.t : T.a1.t); this._bind(4, src.t);
     this._i(P, 'u_a1', 0); this._i(P, 'u_a2', 1); this._i(P, 'u_b1', 2); this._i(P, 'u_b2', 3); this._i(P, 'u_prev', 4);
+    this._bind(5, morph ? (pipe.M.cur ? pipe.M.f1.t : pipe.M.f0.t) : T.a1.t); this._i(P, 'u_fld', 5);   // MORPH field (unit 5)
     this._i(P, 'u_blendA', st.blendA | 0); this._i(P, 'u_blendB', st.blendB | 0);
     this._f(P, 'u_amtA', amtA); this._f(P, 'u_amtB', amtB);
     this._f(P, 'u_mix', fading ? st.mix : 0);

@@ -261,7 +261,7 @@ const D = {
     if(journeyOn() && q.c.L[0] && !q.evo){ const F = audio.F, b = audio.lastBeatInt; q.c.L[0].ride = { b0: b + (F.downAnchor !== undefined ? (((F.downAnchor - b) % 4) + 4) % 4 : 0) }; q.c.midDone = true; q.c.L[0].ma = null; this.mt = 2; this.mdir = [1, 0]; this.trans = 0; if(isJourney(this.A)){ this.dur = Math.min(this.dur, beatSec() * 1.5); this.A.exitBoost = true; } }
     else if(!q.evo && isJourney(this.A)){ this.mt = 2; this.mdir = [1, 0]; this.trans = 0; this.dur = Math.min(this.dur, beatSec() * (TRY.has('tunnel') ? 4 : 1.5)); this.A.exitBoost = true; }   // leaving a journey: a warp-speed exit
     else if(TRY.has('classic') && q.trans === undefined){         // try=classic: ONE CONTINUOUS JOURNEY - every change MORPHS
-      this.trans = wpick([8, 4, 7, 5], k => [6, 2, 1.5, .5][[8, 4, 7, 5].indexOf(k)]);   // mostly CONVERGE (elements merge like traffic), liquid / symmetry morph, melt
+      this.trans = wpick([9, 8, 4, 7], k => [6, 3, 1, 1][[9, 8, 4, 7].indexOf(k)]);   // mostly MORPH (A's shapes pushed onto B's), CONVERGE (traffic merge), liquid / symmetry morph
       this.dur = Math.max(this.dur, beatSec() * 6);                 // 1.5 bars at least: the elements have time to travel and merge
     }
     else if(q.trans === undefined && Math.random() < .33){   /* an extra variation: about a third of transitions travel */

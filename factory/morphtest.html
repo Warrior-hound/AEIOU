@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><title>morph test</title></head><body style="margin:0;background:#000">
+<canvas id="c" width="1440" height="540"></canvas>
+<script src="../js/scenes.js"></script>
+<script src="../js/post.js"></script>
+<script>
+// MORPH TEST: renders pattern A and B, runs the REAL mlum + demons shaders from js/post.js frame by frame (8 steps per frame,
+// like the renderer) and draws a filmstrip of the transition (the same warp maths as post.js transition 9).
+const A = window.AEIOU, cv = document.getElementById('c'), gl = cv.getContext('webgl2', { preserveDrawingBuffer: true });
+gl.getExtension('EXT_color_buffer_float');
+const W = 480, H = 270, MW = 160, MH = 90;
+function sh(t, s){ const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
+const vs = sh(gl.VERTEX_SHADER, A.VS);
+function prog(fs){ const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
+function tgt(w, h){ const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; }
+function draw(T, vp){ gl.bindFramebuffer(gl.FRAMEBUFFER, T ? T.f : null); if(vp) gl.viewport(...vp); else gl.viewport(0, 0, T.w, T.h); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+const U = (p, n, v) => { const l = gl.getUniformLocation(p, n); if(l === null) return; if(typeof v === 'number') gl.uniform1f(l, v); else if(v.length === 2) gl.uniform2fv(l, v); else if(v.length === 3) gl.uniform3fv(l, v); else gl.uniform4fv(l, v); };
+const fft = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, fft); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(256).fill(90));
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+function genProg(src){ return prog('#version 300 es\n' + A.COMMON + src + A.GEN_MAIN); }
+function renderGen(P, T, t){ gl.useProgram(P); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fft); gl.uniform1i(gl.getUniformLocation(P, 'u_fft'), 0);
+  U(P, 'u_res', [T.w, T.h]); U(P, 'u_view', [0, 0, 1, 1]); U(P, 'u_aspect', T.w / T.h); U(P, 'u_time', t); U(P, 'u_mtime', t); U(P, 'u_beat', .3); U(P, 'u_beatCount', 37); U(P, 'u_beatPos', 37.3);
+  for(const k of ['kick', 'bass', 'mid', 'high', 'snare', 'hat', 'energy']) U(P, 'u_' + k, .4); U(P, 'u_seed', .37); U(P, 'u_gene', .37); U(P, 'u_bpm', 140);
+  U(P, 'u_palA', [.5, .5, .5]); U(P, 'u_palB', [.5, .5, .5]); U(P, 'u_palC', [1, 1, 1]); U(P, 'u_palD', [0, .33, .67]);
+  const il = gl.getUniformLocation(P, 'u_xf'); if(il) gl.uniform1i(il, 0); U(P, 'u_xn', 6); U(P, 'u_xrot', 0); U(P, 'u_xzoom', 1);
+  draw(T); }
+const MORPHFS = `#version 300 es
+precision highp float; in vec2 v_uv; uniform sampler2D u_a, u_b, u_fld; uniform float u_mix; out vec4 o;
+void main(){ vec2 d = (texture(u_fld, v_uv).rg - .5) * .5; float t = u_mix;
+  vec3 A2 = texture(u_a, v_uv + d * t).rgb, B2 = texture(u_b, v_uv - d * (1. - t)).rgb; float k = smoothstep(.35, .75, t);
+  vec3 c = max(mix(A2, B2, k), max(A2 * (1. - k), B2 * k) * .85); o = vec4(c / (1. + c) * 1.6, 1.); }`;
+window.runMorph = function(srcA, srcB, frames){
+  try {
+    const PA = genProg(srcA), PB = genProg(srcB), Pm = prog(A.POST.mlum), Pd = prog(A.POST.demons), Px = prog(MORPHFS);
+    const ta = tgt(W, H), tb = tgt(W, H), la = tgt(MW, MH), lb = tgt(MW, MH), f0 = tgt(MW, MH), f1 = tgt(MW, MH);
+    for(const f of [f0, f1]){ gl.bindFramebuffer(gl.FRAMEBUFFER, f.f); gl.clearColor(.5, .5, .5, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    let cur = 0; const shots = [0, .2, .4, .6, .8, 1].map(m => Math.round(m * (frames - 1)));
+    for(let fr = 0; fr < frames; fr++){
+      const t = 12 + fr / 60, mix = fr / (frames - 1);
+      renderGen(PA, ta, t); renderGen(PB, tb, t);
+      gl.useProgram(Pm); U(Pm, 'u_tx', [1 / MW, 1 / MH]); gl.uniform1i(gl.getUniformLocation(Pm, 'u_src'), 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ta.t); draw(la); gl.bindTexture(gl.TEXTURE_2D, tb.t); draw(lb);
+      gl.useProgram(Pd); U(Pd, 'u_tx', [1 / MW, 1 / MH]); gl.uniform1i(gl.getUniformLocation(Pd, 'u_fld'), 0); gl.uniform1i(gl.getUniformLocation(Pd, 'u_la'), 1); gl.uniform1i(gl.getUniformLocation(Pd, 'u_lb'), 2);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, la.t); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, lb.t);
+      for(let k = 0; k < 8; k++){ const a = cur ? f1 : f0, b = cur ? f0 : f1; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.t); draw(b); cur ^= 1; }
+      const si = shots.indexOf(fr);
+      if(si >= 0){
+        gl.useProgram(Px); U(Px, 'u_mix', mix);
+        gl.uniform1i(gl.getUniformLocation(Px, 'u_a'), 0); gl.uniform1i(gl.getUniformLocation(Px, 'u_b'), 1); gl.uniform1i(gl.getUniformLocation(Px, 'u_fld'), 2);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ta.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tb.t);
+        gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cur ? f1.t : f0.t);
+        const col = si % 3, row = (si / 3) | 0; draw(null, [col * W, (1 - row) * H, W, H]);
+      }
+    }
+    return { ok: true, image: cv.toDataURL('image/png') };
+  } catch(e){ return { ok: false, error: String(e.message || e).slice(0, 2000) }; }
+};
+window.morphReady = true;
+</script></body></html>

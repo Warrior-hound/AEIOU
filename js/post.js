@@ -20,6 +20,7 @@ uniform sampler2D u_a2;
 uniform sampler2D u_b1;
 uniform sampler2D u_b2;
 uniform sampler2D u_prev;
+uniform sampler2D u_fld;                 // MORPH warp field (transition 9), encoded 0.5 + d * 2
 uniform int   u_blendA;
 uniform int   u_blendB;
 uniform float u_amtA;     // layer-2 opacity (0 = single layer)
@@ -82,7 +83,15 @@ void main(){
     vec3 B = SB(v_uv);
     float m = u_mix;                       // already eased (smootherstep) on the CPU
     bool done = false;
-    if(u_trans == 8){                      // CONVERGE: the elements MERGE like traffic onto a freeway - both ride one shared swirl,
+    if(u_trans == 9){                      // MORPH: A's shapes are pushed along the registered warp field onto B's shapes, B unfolds back
+      vec2 d = (texture(u_fld, v_uv).rg - .5) * .5;                         // B(x) ~ A(x + d)
+      float t = u_mix;
+      vec3 A2 = SA(v_uv + d * t);                                            // A travels toward B's shapes
+      vec3 B2 = SB(v_uv - d * (1. - t));                                     // B starts in A's shapes and relaxes into its own
+      float k = smoothstep(.35, .75, t);
+      col = max(okMix(A2, B2, k), max(A2 * (1. - k), B2 * k) * .85);
+      done = true;
+    } else if(u_trans == 8){               // CONVERGE: the elements MERGE like traffic onto a freeway - both ride one shared swirl,
                                            // A's light is drawn toward B's structure, B grows out of where A's elements were
       vec2 ctr = vec2(.5), q = v_uv - ctr;
       float flow = sin(3.14159265 * u_mix);                                   // the shared flow peaks mid-merge, rests at both ends
@@ -243,6 +252,46 @@ void main(){
 }`;
 
 // 9-tap gaussian via linear sampling.
+// ---- MORPH (transition 9): "demons" image registration between pattern A and pattern B, at low resolution. mlum turns a layer
+// into a small blurred brightness map; demons refines a smooth warp field d (B(x) ~ A(x + d)) a few steps per frame; the comp
+// shader then slides A along d toward B and B back from A's positions - A's shapes are physically pushed onto B's shapes.
+// The field is stored encoded (0.5 + d * 2) so it also works on 8-bit targets.
+AEIOU.POST.mlum = `#version 300 es
+precision highp float;
+in vec2 v_uv;
+uniform sampler2D u_src;
+uniform vec2 u_tx;                      // the SMALL target's texel (uv)
+out vec4 o;
+float lt(vec3 c){ float l = dot(c, vec3(.299, .587, .114)); return l / (1. + l); }
+void main(){
+  float s = 0., w = 0.;                                                 // a wide soft blur: shapes 'see' each other from afar
+  for(int j = -2; j <= 2; j++) for(int i = -2; i <= 2; i++){ float k = exp(-float(i * i + j * j) * .3); s += lt(texture(u_src, v_uv + vec2(float(i), float(j)) * u_tx).rgb) * k; w += k; }
+  o = vec4(vec3(s / w), 1.);
+}`;
+AEIOU.POST.demons = `#version 300 es
+precision highp float;
+in vec2 v_uv;
+uniform sampler2D u_fld, u_la, u_lb;
+uniform vec2 u_tx;
+out vec4 o;
+vec2 D(vec2 uv){ return (texture(u_fld, uv).rg - .5) * .5; }
+void main(){
+  vec2 d = vec2(0.); float w = 0.;                                     // smooth the field strongly (5x5 binomial): the warp bends
+  for(int j = -2; j <= 2; j++) for(int i = -2; i <= 2; i++){            // like one fluid sheet - no saw-teeth, no tearing
+    float k = float((i == 0 ? 6 : abs(i) == 1 ? 4 : 1) * (j == 0 ? 6 : abs(j) == 1 ? 4 : 1));
+    d += D(v_uv + vec2(float(i), float(j)) * u_tx) * k; w += k; }
+  d /= w;
+  vec2 p = v_uv + d;
+  float a = texture(u_la, p).r, b = texture(u_lb, v_uv).r, diff = a - b;
+  vec2 gA = vec2(texture(u_la, p + vec2(u_tx.x, 0.)).r - texture(u_la, p - vec2(u_tx.x, 0.)).r, texture(u_la, p + vec2(0., u_tx.y)).r - texture(u_la, p - vec2(0., u_tx.y)).r) * .5;
+  vec2 gB = vec2(texture(u_lb, v_uv + vec2(u_tx.x, 0.)).r - texture(u_lb, v_uv - vec2(u_tx.x, 0.)).r, texture(u_lb, v_uv + vec2(0., u_tx.y)).r - texture(u_lb, v_uv - vec2(0., u_tx.y)).r) * .5;
+  vec2 g = gA + gB;
+  vec2 step_ = diff * g / (dot(g, g) + diff * diff * .25 + 1e-4);     // symmetric demons force (in texels)
+  d -= step_ * u_tx * 2.2;
+  d = clamp(d, vec2(-.24), vec2(.24));
+  o = vec4(.5 + d * 2., 0., 1.);
+}`;
+
 AEIOU.POST.blur = `#version 300 es
 precision highp float;
 in vec2 v_uv;
