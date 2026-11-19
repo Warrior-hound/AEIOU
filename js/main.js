@@ -112,7 +112,7 @@ const FAMH = [], CROWD_T = { t: (() => { try { return +localStorage.getItem('aei
 const famPen = nm => { const f = famOf(nm), n = FAMH.filter(x => x === f).length; return 1.2 * n + (f === 'CR' ? .8 + (Date.now() - CROWD_T.t < 480e3 ? 20 : 0) : 0); };   /* dancers: at most once every 8 minutes */
 // SPATIAL JOURNEYS (3D flights, tunnels, warp, flyovers - and any pattern in a 3D camera mode): pure journeys - nothing drawn
 // over them (no 2nd pattern, no outlines / slices / sorting), and they get more time (~20 s instead of ~10 s)
-const JOURNEY = new Set(['T3_WORMHOLE', 'T3_SHARDS', 'TUNNEL', 'LINETUNNEL', 'HYPERSPACE', 'VORTEX', 'TERRAIN', 'WARP', 'CUBEFIELD', 'STAIRCASE', 'CRYSTALCAVE', 'GALAXY', 'BLACKHOLE']);
+const JOURNEY = new Set(['T3_WORMHOLE', 'T3_SHARDS', 'TUNNEL', 'LINETUNNEL', 'HYPERSPACE', 'VORTEX', 'TERRAIN', 'WARP', 'CUBEFIELD', 'STAIRCASE', 'CRYSTALCAVE', 'GALAXY', 'BLACKHOLE', 'CO_NEBULA', 'CO_TEMPLE', 'CO_FOLDCITY', 'SA_GYROID', 'SA_MENGER']);   // (the last 5: fly-throughs among the 50 new, ?try=new)
 const isJourneyGen = g => !!g && (/^F3_/.test(g.name) || JOURNEY.has(g.name));
 const isJourney = c => !!c && !!c.L[0] && (isJourneyGen(G[c.L[0].g]) || c.L[0].xf >= 7);
 const MOOD_E = { calm: .25, mid: .6, hard: .95 };
@@ -1012,7 +1012,7 @@ function extrapolate(st){
 }
 
 function openOutput(role, rect){
-  const url = location.pathname + '?output=1&role=' + encodeURIComponent(role || 'full');
+  const url = location.pathname + '?output=1&role=' + encodeURIComponent(role || 'full') + (Q.get('try') ? '&try=' + encodeURIComponent(Q.get('try')) : '');   // same A/B switches = same pattern list on the projector
   const feat = rect ? `popup=yes,left=${rect.left},top=${rect.top},width=${rect.width},height=${rect.height}` : 'popup=yes,width=960,height=540';
   const w = window.open(url, 'aeiou-out-' + Date.now(), feat);
   if(!w){ toast('Popup blocked - allow popups for this site'); return null; }
