@@ -663,7 +663,11 @@ function triggerDrop(auto, src, mag){
     const sc = showpieceScene(); if(sc){ c = sc; CH.note('showpiece: ' + G[c.L[0].g].name); } }
   if(Math.random() < .35 && !(G[c.L[0].g].monster || G[c.L[0].g].showpiece)) c.pal = 14;                  // white is rare: some drops only
   if(classic || TRY.has('classic')) CH.preDropT = 0;                     // the drop has landed: the hold is over
-  if(S.auto || !auto){ D.dropping = true; D.cut(c); D.dropping = false; if(Math.random() < .7 && CH.hypeMag > .6) roomStart('drop', 16); }
+  if(S.auto || !auto){
+    D.dropping = true;
+    if(TRY.has('classic') && auto && !classic){ if(D.B) D.q = { c, dur: beatSec() * 2, trans: 9, beat: audio.lastBeatInt }; else D.fade(c, beatSec() * 2, 9, true); }   // try=classic: the director's own drops MORPH in (only the real, classical drop cuts behind its white hit)
+    else D.cut(c);
+    D.dropping = false; if(Math.random() < .7 && CH.hypeMag > .6) roomStart('drop', 16); }
   if(A.AI && S.show === 'party') A.AI.onBigDrop(S.aiEvery);
   if(c.fx.invertOnDrop || !auto) invertPulse = 1;
   toast('DROP! ' + D.describe(c));
@@ -772,7 +776,10 @@ function layersChanged(ins, outs){
   if(ins.length) CH.layerB = audio.lastBeatInt;
   if(did.length && A.mapping && A.mapping.onChange) A.mapping.onChange({ kind: 'layer_in', mag: 1.5 });
   if(did.length){ toast('layers: ' + did.join(', ')); CH.note('layers: ' + did.join(', ')); }
-  if(smooth && did.length) D.fade(c, beatSec() * 4, 9, true);           // (folds doubling, outline on/off, spin flip: no snap)
+  if(smooth && did.length){
+    if(did.some(s => /finer detail|outline|spin flips|hats out/.test(s))) D.fade(c, beatSec() * 4, 9, true);   // structural: folds / outline / spin -> MORPH
+    else D.A = c;                                                             // small (sparkle, routing, a fading 2nd layer): no transition needed
+  }
 }
 
 function srcVal(F, name){
