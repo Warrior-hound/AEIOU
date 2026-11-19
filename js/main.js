@@ -195,17 +195,16 @@ const D = {
         if(pf.length >= 3 && Math.random() < .25) g1 = pick(pf);          // the hand-picked ones come up a bit more often ...
         this.pfRemix = true;                                               // ... but ANY pattern can be the drop - every drop is remixed
       }
-      const pSec = this.forDrop ? .7 : { calm: .15, mid: .3, hard: .45 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);   /* try=classic drop: usually a 2nd layer on top */
+      const pSec = this.forDrop ? .4 : { calm: .15, mid: .3, hard: .45 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);   /* try=classic drop: usually a 2nd layer on top */
       let g2 = -1;
       const solo = G[g1].strokes || G[g1].showpiece || G[g1].monster || G[g1].crowd || isJourneyGen(G[g1]);    /* drawings & showpieces are never blended with a 2nd pattern */
       if(!solo && Math.random() < (S.show === 'gathering' ? .3 : pSec)){
         const c = [...Array(NG).keys()].filter(i => i !== g1 && ok(i) && (!G[i].text || S.show === 'gathering') && (S.show !== 'gathering' || G[i].style !== 'psy') && G[i].sec > 0 && !(G[i].cost >= 2 && G[g1].cost >= 2) && !(G[i].cost >= 3));
         if(c.length) g2 = S.smart && S.show !== 'gathering' ? A.SMART.pick(c, i => A.SMART.score(A.SMART.GEN[G[i].name] || []) + .5 * Math.log(G[i].sec + .05) + .5 * Math.log(recent(i)) + .3 * Math.log(psyP(i) + .05) - .6 * Math.log1p(PLAYED.n(G[i].name)), .3, c.length).i   /* every overlay can be chosen; shown ones step back */ : wpick(c, i => G[i].sec * (.3 + fit(G[i])) * recent(i) * psyP(i));
       }
-      if(TRY.has('classic') && !this.forDrop && S.show !== 'gathering' && !isJourneyGen(G[g1]) && Math.random() < .33) this.pfRemix = true;   // repeats look new
       const L1 = this.makeLayer(g1, true, mood, flavor);
       if(this.pfRemix){ this.pfRemix = false;                                         // REMIX: every appearance looks like a different pattern -
-        L1.xf = wpick([0, 1, 2, 3, 4, 5, 6], k => [1, 3, 1.5, 1.2, 1.5, 1, 1][k]);    // a new symmetry (kaleidoscope / mirror / tunnel / tiling / swirl / fisheye),
+        L1.xf = wpick([0, 1, 2, 3, 4, 5, 6], k => [1.5, 3, 1.5, 1, 0, 1, 1][k]);   // (no tiling: it carpets the wall)    // a new symmetry (kaleidoscope / mirror / tunnel / tiling / swirl / fisheye),
         L1.xn = L1.xf === 1 ? pick([5, 6, 7, 8, 10, 12]) : L1.xf === 2 ? rnd(0, 1) : L1.xf === 3 ? pick([1, 2, 3]) : L1.xf === 4 ? pick([2, 3, 4]) : L1.xf === 5 ? rnd(1.5, 4) : L1.xf === 6 ? rnd(1.5, 3) : 1;
         L1.xrot0 = rnd(0, 6.28); L1.xrotSpd = rnd(-.2, .2); L1.xzoom = rnd(.7, 1.4); L1.speed = rnd(1, 1.3); L1.punch = rnd(1, 1.4);   // new genome (seed), angle, scale, speed
       }
@@ -894,7 +893,7 @@ function startJourney(){
 function preDrop(){ return TRY.has('classic') && CH.preDropT > 0 && performance.now() / 1000 - CH.preDropT < 30; }
 // try=classic DROP DANCE: after a classical drop, for ~16 bars (fading over ~20 s, sized by the drop), the pattern hits EVERY beat:
 // a bounce + a zoom punch + a rotation snap alternating left / right on each kick, and a liquid wobble in between.
-const DROP_PF = new Set(["SL_LASERFANS", "SL_BLOWOUT", "P_ORNATUNNEL", "DS_SQUIDSKIN", "D_WIRETORUS", "G_PKIFS", "P_CHLADNI", "F3_WARP", "F3_VOXELS", "SL_FOLDCHECK", "P_BIPOLAR", "G_FDOPPLER", "SHARDS", "SL_SPIRALJUMP", "G_FSTARGATE", "PS_DMT", "T_ISOBLOCKS", "G_FTWISTRIBBON"]);   // try=classic drop portfolio (picked by measured richness + eye)
+const DROP_PF = new Set(["SL_LASERFANS", "SL_BLOWOUT", "P_ORNATUNNEL", "DS_SQUIDSKIN", "D_WIRETORUS", "G_PKIFS", "P_CHLADNI", "F3_WARP", "F3_VOXELS", "SL_FOLDCHECK", "P_BIPOLAR", "G_FDOPPLER", "SHARDS", "SL_SPIRALJUMP", "G_FSTARGATE", "PS_DMT", "T_ISOBLOCKS", "G_FTWISTRIBBON", "WD_CHROME", "WD_PRISM", "WD_EYE"]);   // try=classic drop portfolio (picked by measured richness + eye)
 function danceH(){ if(!TRY.has('classic') || !CH.danceT) return 0; const s = performance.now() / 1000 - CH.danceT; return s < 0 || s > 40 ? 0 : (CH.danceK || 1) * Math.exp(-s / 20); }
 function dropDance(L, c){
   const h = danceH(); if(h <= 0 || !L || !c || isJourney(c)) return;
@@ -940,7 +939,7 @@ function stillGroove(L, c){
 function tripCam(L, c, k){
   if(!TRY.has('classic') || !L || !c || isJourney(c)) return;
   const g = G[L.g]; if(!g || g.showpiece || g.monster || g.crowd || g.strokes || g.text || L.ride) return;
-  const F = audio.F, bp = F.beatPos || audio.lastBeatInt || 0, s = L.seed || .5, P = Math.PI, a = (k || 1) * (.65 + .7 * clamp(F.energy || 0, 0, 1));
+  const F = audio.F, bp = F.beatPos || audio.lastBeatInt || 0, s = L.seed || .5, P = Math.PI, a = (k || 1) * (.3 + .3 * clamp(F.energy || 0, 0, 1));
   const ph = s * 40, dir = s > .5 ? 1 : -1;
   const o = L.xoff || [0, 0];
   L.xoff = [o[0] + a * (.09 * Math.sin(bp * P / 14 + ph) + .04 * Math.sin(bp * P / 5.5 + ph * 2)), o[1] + a * (.06 * Math.sin(bp * P / 11 + ph * 1.3) + .03 * Math.cos(bp * P / 7 + ph))];
@@ -949,7 +948,7 @@ function tripCam(L, c, k){
   // HOP: when the music is hot (or in a drop) the pattern's centre SNAPS to a new spot on the wall every 2 beats (fast, on the
   // beat) and holds there; calm music lets the hops fade out so it only flows
   if(k === undefined){
-    const hot = danceH() > 0 || (F.energy || 0) > .6 ? 1 : 0;
+    const hot = danceH() > .25 ? 1 : 0;                                   // only in a real drop (the drop dance), not just loud music
     CH.hopA = (CH.hopA || 0) + (hot - (CH.hopA || 0)) * (hot ? .05 : .01);
     if(CH.hopA > .01){
       const SP = [[0, 0], [-.3, 0], [.3, 0], [-.22, .15], [.22, -.15], [.22, .15], [-.22, -.15], [0, .16], [0, -.16]];
@@ -964,7 +963,7 @@ function tripCam(L, c, k){
 // every bar and the tunnel rolls 30 deg every 2 bars. Fast eases on the beat, then hold.
 function beatShape(L, c){
   if(!TRY.has('classic') || !L || !c) return;
-  if(isJourney(c)){ const hot = danceH() > 0 || (audio.F.energy || 0) > .6 ? 1 : 0; CH.hopA = (CH.hopA || 0) + (hot - (CH.hopA || 0)) * (hot ? .05 : .01); }   // (tripCam skips journeys)
+  if(isJourney(c)){ const hot = danceH() > .25 ? 1 : 0; CH.hopA = (CH.hopA || 0) + (hot - (CH.hopA || 0)) * (hot ? .05 : .01); }   // (tripCam skips journeys)
   const A1 = CH.hopA || 0; if(A1 < .01) return;
   const g = G[L.g]; if(!g || g.showpiece || g.monster || g.crowd || g.strokes || g.text) return;
   const F = audio.F, bp = F.beatPos || audio.lastBeatInt || 0, bi = Math.floor(bp), fr = bp - bi, bar = Math.floor(bi / 4), s = L.gene || L.seed || .5;
