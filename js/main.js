@@ -171,14 +171,19 @@ const D = {
       const SM = A.SMART, jOn = journeyOn(), cands0 = [...Array(NG).keys()].filter(i => ok(i) && (this.qualityHeavyOk || G[i].cost < 3) && (!jOn || isJourneyGen(G[i])));
       // try=classic: a DROP picks only from patterns that are rated hard AND fill the screen (smart matching still chooses among them)
       const cover = i => (A.COVER && A.COVER[G[i].name] !== undefined ? A.COVER[G[i].name] : .3);
-      const strong = this.forDrop ? cands0.filter(i => G[i].energy >= .65 && cover(i) >= .12 && !G[i].showpiece && !G[i].monster && !G[i].strokes) : [];
-      const cands = strong.length >= 8 ? strong : cands0;
+      const dropRecent = new Set((CH.dropHist || []).slice(-12));                      // the last 12 drop patterns are not used again
+      const strong = this.forDrop ? cands0.filter(i => G[i].energy >= .55 && cover(i) >= .1 && !G[i].showpiece && !G[i].monster && !G[i].strokes && !dropRecent.has(G[i].name)) : [];
+      let cands = strong.length >= 8 ? strong : cands0;
+      if(TRY.has('classic')){                                                         // try=classic: never one of the last 24 patterns
+        const seen = new Set(this.genHist.slice(-24)), fresh = cands.filter(i => !seen.has(i));
+        if(fresh.length >= (this.forDrop ? 8 : 20)) cands = fresh;
+      }
       const special = i => (G[i].monster || G[i].showpiece) ? -4 : G[i].strokes ? -2 : 0;
       const smartScore = i => special(i) + SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - 1.6 * Math.log1p(PLAYED.n(G[i].name)) - famPen(G[i].name) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
       let g1;
       if(forceGen !== undefined) g1 = forceGen;
       else if(S.show === 'gathering') g1 = gatherG();
-      else if(S.smart){ const pk = SM.pick(cands, smartScore, .45, cands.length); g1 = pk.i; this.lastScore = SM.score(SM.GEN[G[g1].name] || []); }   /* every pattern can be chosen; fit only weights it */
+      else if(S.smart){ const pk = SM.pick(cands, smartScore, TRY.has('classic') ? .9 : .45, cands.length);   /* try=classic: samples wider (less predictable) */ g1 = pk.i; this.lastScore = SM.score(SM.GEN[G[g1].name] || []); }   /* every pattern can be chosen; fit only weights it */
       else g1 = wpick(cands, i => G[i].prim * fit(G[i]) * recent(i) * psyP(i) * Math.pow(1 + PLAYED.n(G[i].name), -1.6) * Math.exp(-famPen(G[i].name)));
       const pSec = { calm: .15, mid: .3, hard: .45 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);
       let g2 = -1;
@@ -235,7 +240,7 @@ const D = {
         why: (CH.log || []).slice(-1)[0] || '', layers: LY.sig || '', v: 'b38' + (TRY.size ? ' try=' + [...TRY].join(',') : '') }); } } catch(e){}
     this.hist.push(c.sig); if(this.hist.length > 12) this.hist.shift();
     this.genHist.push(c.L[0].g); if(c.L[1]) this.genHist.push(c.L[1].g);
-    while(this.genHist.length > 10) this.genHist.shift();
+    while(this.genHist.length > (TRY.has('classic') ? 48 : 10)) this.genHist.shift();   // try=classic: a longer memory (no repeats)
     this.sinceAEIOU = (G[c.L[0].g].name === 'AEIOU' || (c.L[1] && G[c.L[1].g].name === 'AEIOU')) ? 0 : this.sinceAEIOU + 1;
     this.lastNewBeat = audio.lastBeatInt; this.lastNewT = performance.now() / 1000;
     if(this.A){ this.back.push(this.A); if(this.back.length > 20) this.back.shift(); }
@@ -658,6 +663,7 @@ function triggerDrop(auto, src, mag){
   let c = D.make('hard', undefined, chooseFlavor(true));
   if(TRY.has('drops') || TRY.has('stems') || classic) for(let k = 0; k < 6 && G[c.L[0].g].energy < .55; k++) c = D.make('hard', undefined, c.flavor);   // the drop scene: never a calm pattern
   D.forDrop = false;
+  CH.dropHist = (CH.dropHist || []).concat(G[c.L[0].g].name).slice(-24);           // remembers the drop patterns (no repeats)
   // SHOWPIECE MOMENT: some drops (about 1 in 3, at most every 4 min) bring a giant neon face mask or a dragon, alone on stage
   if(auto && S.show === 'party' && !journeyOn() && CH.hypeMag > .8 && !TRY.has('classic') &&   /* try=classic: drops land on beat-locked patterns, never a showpiece */
      performance.now() / 1000 - (CH.showT || -1e9) > 180 && Math.random() < .5){
