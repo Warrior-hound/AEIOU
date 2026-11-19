@@ -174,18 +174,27 @@ const D = {
       const dropRecent = new Set((CH.dropHist || []).slice(-12));                      // the last 12 drop patterns are not used again
       const strong = this.forDrop ? cands0.filter(i => G[i].energy >= .55 && cover(i) >= .1 && !G[i].showpiece && !G[i].monster && !G[i].strokes && !dropRecent.has(G[i].name)) : [];
       let cands = strong.length >= 8 ? strong : cands0;
+      if(this.forDrop && strong.length >= 8){                                         // try=classic: a drop is never calmer than the build it replaces
+        const eA = this.A && this.A.L[0] && G[this.A.L[0].g] ? Math.min(.8, G[this.A.L[0].g].energy || 0) : 0, up = strong.filter(i => G[i].energy >= eA);
+        if(up.length >= 8) cands = up;
+      }
       if(TRY.has('classic')){                                                         // try=classic: never one of the last 24 patterns
         const seen = new Set(this.genHist.slice(-24)), fresh = cands.filter(i => !seen.has(i));
         if(fresh.length >= (this.forDrop ? 8 : 20)) cands = fresh;
       }
       const special = i => (G[i].monster || G[i].showpiece) ? -4 : G[i].strokes ? -2 : 0;
-      const smartScore = i => special(i) + SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - 1.6 * Math.log1p(PLAYED.n(G[i].name)) - famPen(G[i].name) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0);
+      const smartScore = i => special(i) + SM.score(SM.GEN[G[i].name] || [.5, .5, .5, .5, .5, .5, .5, .5]) + .2 * Math.log(psyP(i) + .05) + .5 * Math.log(recent(i)) - 1.6 * Math.log1p(PLAYED.n(G[i].name)) - famPen(G[i].name) + (FAVS.has(G[i].name) ? .35 : 0) + (mood === 'calm' ? -.6 * Math.abs(G[i].energy - .3) : mood === 'hard' ? -.6 * Math.abs(G[i].energy - .9) : 0) + (this.forDrop ? 2.5 * G[i].energy + 1.5 * Math.min(cover(i), .5) : 0);   /* try=classic drop: the most intense, screen-filling ones win more often */
       let g1;
       if(forceGen !== undefined) g1 = forceGen;
       else if(S.show === 'gathering') g1 = gatherG();
       else if(S.smart){ const pk = SM.pick(cands, smartScore, TRY.has('classic') ? .9 : .45, cands.length);   /* try=classic: samples wider (less predictable) */ g1 = pk.i; this.lastScore = SM.score(SM.GEN[G[g1].name] || []); }   /* every pattern can be chosen; fit only weights it */
       else g1 = wpick(cands, i => G[i].prim * fit(G[i]) * recent(i) * psyP(i) * Math.pow(1 + PLAYED.n(G[i].name), -1.6) * Math.exp(-famPen(G[i].name)));
-      const pSec = { calm: .15, mid: .3, hard: .45 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);
+      // try=classic DROP PORTFOLIO: drops come from a hand-picked set of rich, intense patterns (never one of the last 5 drops)
+      if(this.forDrop && forceGen === undefined && S.show !== 'gathering'){
+        const lastD = new Set((CH.dropHist || []).slice(-5)), pf = cands0.filter(i => DROP_PF.has(G[i].name) && !lastD.has(G[i].name));
+        if(pf.length >= 3){ g1 = pick(pf); this.pfRemix = true; }
+      }
+      const pSec = this.forDrop ? .7 : { calm: .15, mid: .3, hard: .45 }[mood] * (flavor === 'techno' ? .5 : flavor === 'peak' ? 1.15 : 1);   /* try=classic drop: usually a 2nd layer on top */
       let g2 = -1;
       const solo = G[g1].strokes || G[g1].showpiece || G[g1].monster || G[g1].crowd || isJourneyGen(G[g1]);    /* drawings & showpieces are never blended with a 2nd pattern */
       if(!solo && Math.random() < (S.show === 'gathering' ? .3 : pSec)){
@@ -193,6 +202,11 @@ const D = {
         if(c.length) g2 = S.smart && S.show !== 'gathering' ? A.SMART.pick(c, i => A.SMART.score(A.SMART.GEN[G[i].name] || []) + .5 * Math.log(G[i].sec + .05) + .5 * Math.log(recent(i)) + .3 * Math.log(psyP(i) + .05) - .6 * Math.log1p(PLAYED.n(G[i].name)), .3, c.length).i   /* every overlay can be chosen; shown ones step back */ : wpick(c, i => G[i].sec * (.3 + fit(G[i])) * recent(i) * psyP(i));
       }
       const L1 = this.makeLayer(g1, true, mood, flavor);
+      if(this.pfRemix){ this.pfRemix = false;                                         // REMIX: every appearance looks like a different pattern -
+        L1.xf = wpick([0, 1, 2, 3, 4, 5, 6], k => [1, 3, 1.5, 1.2, 1.5, 1, 1][k]);    // a new symmetry (kaleidoscope / mirror / tunnel / tiling / swirl / fisheye),
+        L1.xn = L1.xf === 1 ? pick([5, 6, 7, 8, 10, 12]) : L1.xf === 2 ? rnd(0, 1) : L1.xf === 3 ? pick([1, 2, 3]) : L1.xf === 4 ? pick([2, 3, 4]) : L1.xf === 5 ? rnd(1.5, 4) : L1.xf === 6 ? rnd(1.5, 3) : 1;
+        L1.xrot0 = rnd(0, 6.28); L1.xrotSpd = rnd(-.2, .2); L1.xzoom = rnd(.7, 1.4); L1.speed = rnd(1, 1.3); L1.punch = rnd(1, 1.4);   // new genome (seed), angle, scale, speed
+      }
       const L2 = g2 >= 0 ? this.makeLayer(g2, false, mood, flavor) : null;
       const ov = g2 >= 0 && OVERLAY[G[g2].name];
       const blend = g2 < 0 ? 0 : ov ? wpick([0, 1, 2, 3, 4, 5], b => [4, 4, 2, .7, .5, .4][b]) : wpick([0, 1, 2, 3, 4, 5], b => [1, 1.5, 1, 2, 2, 2.5][b]);
@@ -270,8 +284,12 @@ const D = {
       this.mt = 0; this.trans = 10; this.dur = Math.max(this.dur, beatSec() * 6); }  // the next starts at this one's vanishing point (no fly-out)
     else if(!q.evo && isJourney(this.A)){ this.mt = 2; this.mdir = [1, 0]; this.trans = 0; this.dur = Math.min(this.dur, beatSec() * (TRY.has('tunnel') ? 4 : 1.5)); this.A.exitBoost = true; }   // leaving a journey: a warp-speed exit
     else if(TRY.has('classic') && q.trans === undefined){         // try=classic: ONE CONTINUOUS JOURNEY - every change MORPHS
-      this.trans = wpick([9, 8, 4, 7], k => [6, 3, 1, 1][[9, 8, 4, 7].indexOf(k)]);   // mostly MORPH (A's shapes pushed onto B's), CONVERGE (traffic merge), liquid / symmetry morph
-      this.dur = Math.max(this.dur, beatSec() * 6);                 // 1.5 bars at least: the elements have time to travel and merge
+      // MORPH / CONVERGE stay the backbone; the showpieces (shatter, shockwave, kaleido, vortex, tile flip, burn, glitch, portal, swarm)
+      // are weighted by the music's energy, and the same transition never runs twice in a row
+      const hot = clamp((audio.F.energy || 0) * 1.4 - .3, 0, 1), TR = [9, 8, 4, 7, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+      const TW = { 9: 4, 8: 2, 4: .5, 7: .5, 11: .6 + hot * 1.6, 12: .6 + hot * 1.4, 13: 1.4 - hot * .6, 14: 1.2 - hot * .4, 15: .5 + hot * 1.2, 16: 1.2 - hot * .5, 17: hot * 1.2, 18: 1.2, 19: 1.3 - hot * .5 };
+      this.trans = wpick(TR, k => k === this.lastTrans ? 0 : TW[k]);
+      this.dur = Math.max(this.dur, beatSec() * ({ 12: 4, 17: 4, 11: 4, 15: 4 }[this.trans] || 6));   // beat-hit showpieces 1 bar, the flowing ones 1.5 bars
     }
     else if(q.trans === undefined && Math.random() < .33){   /* an extra variation: about a third of transitions travel */
       const orient = q.c.L[0] && G[q.c.L[0].g].orient;
@@ -279,6 +297,7 @@ const D = {
       this.mdir = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); this.trans = 0;
     }
     if(TRY.has('classic') && journeyOn() && !q.evo && isJourney(this.A) && isJourney(q.c)){ this.mt = 0; this.A.exitBoost = false; this.trans = 10; this.dur = Math.max(this.dur, beatSec() * 6); }   // journey mode: the same one-tunnel handoff
+    this.tseed = Math.random(); this.lastTrans = this.trans;
   },
   // small musical variation on phrase boundaries - same layers, new flavour
   vary(){
@@ -379,10 +398,10 @@ function handleEvents(){
         if(!D.lastNewT){ D.lastNewT = performance.now() / 1000; D.lastNewBeat = b; }   /* the first scene after a load gets its full time */
         if(S.auto && S.show === 'party' && b >= D.hold && toDown === 0 && !D.B && !D.q &&
            ((TRY.has('classic') && F.phraseAnchor !== undefined ? ((b - F.phraseAnchor) % 16 + 16) % 16 === 0   /* try=classic: on the song's PHRASE boundary (4 bars) */
-             : Math.round((b - D.lastNewBeat) / 4) % 2 === 0) || performance.now() / 1000 - D.lastNewT > (isJourney(D.A) ? 40 : 30))){   /* every 2nd bar since the scene began */
+             : Math.round((b - D.lastNewBeat) / 4) % 2 === 0) || performance.now() / 1000 - D.lastNewT > (isJourney(D.A) ? 40 : TRY.has('classic') ? 14 : 30))){   /* every 2nd bar since the scene began */
           // ~10 s per scene, changing on a 2-bar boundary from its start; a good moment holds on (a build waits for its drop,
           // a drop scene keeps playing while the hype is high) - never longer than 30 s
-          const held = performance.now() / 1000 - D.lastNewT, good = F.build > .35 || hype > .6;
+          const held = performance.now() / 1000 - D.lastNewT, good = TRY.has('classic') ? F.build > .35 && held < 20 : F.build > .35 || hype > .6;   /* try=classic: only a build (waiting for its drop) holds a scene on, and never past 20 s */
           const jr = isJourney(D.A);                                             // a spatial journey gets ~20 s (and up to 40 s when good)
           if(held < (jr ? 19 : 9.5) || (good && held < (jr ? 40 : 30))) { /* keep it */ } else {
           const dens = LY.sig ? [...LY.sig].filter(x => x !== '.').length : 5, mx = Math.max(LY.maxD || 0, dens);
@@ -842,6 +861,11 @@ function rideShape(el){
 }
 function rideTick(dt){
   if(D.B && D.A && D.A.exitBoost && D.A.L[0]){ const L = D.A.L[0]; L.tOff = (L.tOff || 0) + dt * (TRY.has('tunnel') ? 14 * D.mix * D.mix : 6) * (audio.bpm || 120) / 120; }   // rockets out of the tunnel (try=tunnel: accelerating)
+  { const h = Math.min(1, danceH() * 1.4);                                    // try=classic DROP POP-LOCK: the pattern's own clock bursts
+    if(h > 0){ const bp = audio.F.beatPos || audio.lastBeatInt || 0, fr = bp - Math.floor(bp);   // forward on every beat and nearly freezes between -
+      const rate = fr < .2 ? .2 + 8 * (1 - fr / .2) : .2;                       // same average speed, but every element HITS and holds
+      for(const c of [D.A, D.B]){ const L = c && c.L[0]; if(!L || isJourney(c) || L.ride) continue; const g = G[L.g]; if(!g || g.showpiece || g.monster || g.crowd || g.strokes) continue;
+        L.tOff = (L.tOff || 0) + dt * (rate - 1) * h; } } }
   const L0 = D.A && D.A.L[0]; if(!L0 || !L0.ride) return;
   const r = rideShape((audio.F.beatPos || audio.lastBeatInt) - L0.ride.b0);
   L0.tOff = (L0.tOff || 0) + dt * (r.speed - 1) * .8 * (audio.bpm || 120) / 120;    // the speed surges ride on top of the music clock
@@ -868,6 +892,7 @@ function startJourney(){
 function preDrop(){ return TRY.has('classic') && CH.preDropT > 0 && performance.now() / 1000 - CH.preDropT < 30; }
 // try=classic DROP DANCE: after a classical drop, for ~16 bars (fading over ~20 s, sized by the drop), the pattern hits EVERY beat:
 // a bounce + a zoom punch + a rotation snap alternating left / right on each kick, and a liquid wobble in between.
+const DROP_PF = new Set(["SL_LASERFANS", "SL_BLOWOUT", "P_ORNATUNNEL", "DS_SQUIDSKIN", "D_WIRETORUS", "G_PKIFS", "P_CHLADNI", "F3_WARP", "F3_VOXELS", "SL_FOLDCHECK", "P_BIPOLAR", "G_FDOPPLER", "SHARDS", "SL_SPIRALJUMP", "G_FSTARGATE", "PS_DMT", "T_ISOBLOCKS", "G_FTWISTRIBBON"]);   // try=classic drop portfolio (picked by measured richness + eye)
 function danceH(){ if(!TRY.has('classic') || !CH.danceT) return 0; const s = performance.now() / 1000 - CH.danceT; return s < 0 || s > 40 ? 0 : (CH.danceK || 1) * Math.exp(-s / 20); }
 function dropDance(L, c){
   const h = danceH(); if(h <= 0 || !L || !c || isJourney(c)) return;
@@ -877,6 +902,23 @@ function dropDance(L, c){
   L.bulge = (L.bulge || 0) + .7 * h * k;                      // bounce
   L.xzoom *= 1 + .14 * h * k;                                 // zoom punch
   L.xrot += side * .07 * h * k;                               // rotation snap, alternating each beat
+  // CHOREOGRAPHY: the drop pattern doesn't pulse in one place - every bar it does a MOVE (orbit, swing, side-step, dolly,
+  // figure-8). Moves step forward ON the beat (eased, no snap) and the next bar's move blends in over its first beat.
+  const bp = F.beatPos || audio.lastBeatInt || 0, bi = Math.floor(bp), fr = bp - bi;
+  const e = fr < .15 ? 1 - Math.pow(1 - fr / .15, 3) : 1, bs = bi + e, P = Math.PI;   // a hard, fast hit on the beat, then hold
+  const bar = Math.floor(bi / 4), sd = Math.floor((CH.danceT || 0) * 7) % 5, dir = (L.seed || 0) > .5 ? 1 : -1;
+  const MV = [
+    s => [.12 * Math.cos(s * P / 2), .08 * Math.sin(s * P / 2), 0, 1],                    // ORBIT: one circle per bar
+    s => [0, .03 * Math.cos(s * P), dir * .45 * Math.sin(s * P / 4), 1],                  // SWING: rocks side to side over 2 bars
+    s => [.11 * Math.cos(s * P), .04 * Math.abs(Math.sin(s * P / 2)), 0, 1],              // SIDE-STEP: left / right on every beat
+    s => [0, 0, dir * .12 * Math.sin(s * P / 2), 1 + .28 * Math.sin(s * P / 4)],          // DOLLY: rushes in and pulls back over 2 bars
+    s => [.13 * Math.sin(s * P / 4), .07 * Math.sin(s * P / 2), 0, 1],                    // FIGURE-8
+  ];
+  const mvAt = n => MV[((n * 3 + sd) % 5 + 5) % 5](bs);
+  const cur = mvAt(bar), prev = mvAt(bar - 1), t = bi % 4 === 0 ? e : 1, m = cur.map((v, i) => prev[i] + (v - prev[i]) * t);
+  const o = L.xoff || [0, 0]; L.xoff = [o[0] + m[0] * h, o[1] + m[1] * h];
+  if(!g.orient) L.xrot += m[2] * h;
+  L.xzoom *= 1 + (m[3] - 1) * h;
 }
 // try=motion (in try=classic) GROOVE for STILL patterns: the ones the motion scan (factory/motion_scan.py) measured as barely
 // moving get layer motion on the beat - a slow turn that SNAPS forward on every beat (not for upright patterns), a zoom punch
@@ -974,7 +1016,7 @@ function buildState(dt){
     pal: smartPal(currentPalette(), SD, sk),
     L: travel([layerPack(cA.L[0], F, I), layerPack(cA.L[1], F, I), cB ? layerPack(cB.L[0], F, I) : null, cB ? layerPack(cB.L[1], F, I) : null], cB ? m : -1),
     blendA: cA.blend, amtA: cA.amt2 * midiAmt2, blendB: cB ? cB.blend : 0, amtB: cB ? cB.amt2 * midiAmt2 : 0,
-    mix: m, trans: D.trans,
+    mix: m, trans: D.trans, tlin: cB ? D.mix : 0, tb: D.dur / beatSec(), tseed: D.tseed || 0,
     fb: clamp(fb * midiFb * (0.85 + 0.15 * F.energy + .1 * calm) * (1 + sk * ((SD[7] + 1 - SD[4]) / 2 - .5) * .5), 0, .8),   /* trails never pile up into a haze */
     fbZoom: lerp(cA.fbZoom, cB ? cB.fbZoom : cA.fbZoom, m) + F.kick * I * 0.012 + F.drop * 0.02 + F.build * 0.025,
     fbRot: lerp(cA.fbRot, cB ? cB.fbRot : cA.fbRot, m) * (1 + 2 * F.build),

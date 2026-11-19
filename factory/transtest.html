@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><title>transition test</title></head><body style="margin:0;background:#000">
+<canvas id="c" width="1440" height="270"></canvas>
+<script src="../js/scenes.js"></script>
+<script src="../js/post.js"></script>
+<script>
+// TRANSITION TEST: renders two patterns and runs the REAL comp shader from js/post.js for one transition id,
+// drawing 6 frames (mix 0 .2 .4 .6 .8 1) side by side. window.runTrans(srcA, srcB, trans) -> PNG data URL.
+const A = window.AEIOU, cv = document.getElementById('c'), gl = cv.getContext('webgl2', { preserveDrawingBuffer: true });
+gl.getExtension('EXT_color_buffer_float');
+const W = 240, H = 135;
+function sh(t, s){ const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
+const vs = sh(gl.VERTEX_SHADER, A.VS);
+function prog(fs){ const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
+function tgt(w, h){ const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; }
+function draw(T, vp){ gl.bindFramebuffer(gl.FRAMEBUFFER, T ? T.f : null); if(vp) gl.viewport(...vp); else gl.viewport(0, 0, T.w, T.h); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+const U = (p, n, v) => { const l = gl.getUniformLocation(p, n); if(l === null) return; if(typeof v === 'number') gl.uniform1f(l, v); else if(v.length === 2) gl.uniform2fv(l, v); else if(v.length === 3) gl.uniform3fv(l, v); else gl.uniform4fv(l, v); };
+const I = (p, n, v) => { const l = gl.getUniformLocation(p, n); if(l !== null) gl.uniform1i(l, v); };
+const fft = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, fft); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(256).fill(90));
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+function genProg(src){ return prog('#version 300 es\n' + A.COMMON + src + A.GEN_MAIN); }
+function renderGen(P, T, t){ gl.useProgram(P); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fft); I(P, 'u_fft', 0);
+  U(P, 'u_res', [T.w, T.h]); U(P, 'u_view', [0, 0, 1, 1]); U(P, 'u_aspect', T.w / T.h); U(P, 'u_time', t); U(P, 'u_mtime', t); U(P, 'u_beat', .3); U(P, 'u_beatCount', 37); U(P, 'u_beatPos', 37.3);
+  for(const k of ['kick', 'bass', 'mid', 'high', 'snare', 'hat', 'energy']) U(P, 'u_' + k, .4); U(P, 'u_seed', .37); U(P, 'u_gene', .37); U(P, 'u_bpm', 140);
+  U(P, 'u_palA', [.5, .5, .5]); U(P, 'u_palB', [.5, .5, .5]); U(P, 'u_palC', [1, 1, 1]); U(P, 'u_palD', [0, .33, .67]);
+  I(P, 'u_xf', 0); U(P, 'u_xn', 6); U(P, 'u_xrot', 0); U(P, 'u_xzoom', 1);
+  draw(T); }
+const SHOW = `#version 300 es
+precision highp float; in vec2 v_uv; uniform sampler2D u_s; out vec4 o;
+void main(){ vec3 c = texture(u_s, v_uv).rgb; o = vec4(c / (1. + c) * 1.6, 1.); }`;
+window.runTrans = function(srcA, srcB, trans){
+  try {
+    const PA = genProg(srcA), PB = genProg(srcB), Pc = prog(A.POST.comp), Ps = prog(SHOW);
+    const ta = tgt(W, H), tb = tgt(W, H), blk = tgt(W, H), out = tgt(W, H);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, blk.f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clear(gl.COLOR_BUFFER_BIT);
+    [0, .2, .4, .6, .8, 1].forEach((lin, i) => {
+      const mix = lin * lin * (3 - 2 * lin), t = 12 + lin * 3;
+      renderGen(PA, ta, t); renderGen(PB, tb, t);
+      gl.useProgram(Pc);
+      [[0, ta], [1, ta], [2, tb], [3, tb], [4, blk], [5, blk]].forEach(([u, T]) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, T.t); });
+      ['u_a1', 'u_a2', 'u_b1', 'u_b2', 'u_prev', 'u_fld'].forEach((n, k) => I(Pc, n, k));
+      I(Pc, 'u_blendA', 0); I(Pc, 'u_blendB', 0); U(Pc, 'u_amtA', 0); U(Pc, 'u_amtB', 0);
+      U(Pc, 'u_mix', lin >= 1 ? .999 : Math.max(mix, .001)); U(Pc, 'u_tlin', lin >= 1 ? .999 : lin); U(Pc, 'u_tb', 4); U(Pc, 'u_tseed', .3); I(Pc, 'u_trans', trans);
+      U(Pc, 'u_fb', 0); U(Pc, 'u_zoom', 1); U(Pc, 'u_rot', 0); U(Pc, 'u_hue', 0); U(Pc, 'u_aspect', W / H); U(Pc, 'u_view', [0, 0, 1, 1]); U(Pc, 'u_texel', [1 / W, 1 / H]);
+      draw(out);
+      gl.useProgram(Ps); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, out.t); I(Ps, 'u_s', 0);
+      draw(null, [i * W, 0, W, H]);
+    });
+    return { ok: true, image: cv.toDataURL('image/png') };
+  } catch(e){ return { ok: false, error: String(e.message || e).slice(0, 2000) }; }
+};
+window.transReady = true;
+</script></body></html>

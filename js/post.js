@@ -27,6 +27,9 @@ uniform float u_amtA;     // layer-2 opacity (0 = single layer)
 uniform float u_amtB;
 uniform float u_mix;
 uniform int   u_trans;
+uniform float u_tlin;     // transition progress, linear (u_mix is eased)
+uniform float u_tb;       // transition length in beats (beat-stepped transitions hit on every beat)
+uniform float u_tseed;    // per-transition random
 uniform float u_fb;
 uniform float u_zoom;
 uniform float u_rot;
@@ -75,6 +78,14 @@ vec3 blendL(vec3 a, vec3 b, int m, float k){
 }
 vec3 SA(vec2 uv){ return blendL(texture(u_a1, uv).rgb, u_amtA > 0. ? texture(u_a2, uv).rgb : vec3(0.), u_blendA, u_amtA); }
 vec3 SB(vec2 uv){ return blendL(texture(u_b1, uv).rgb, u_amtB > 0. ? texture(u_b2, uv).rgb : vec3(0.), u_blendB, u_amtB); }
+// ---- helpers for the "wow" transitions 11-19 (screen coords c: centred, aspect-correct)
+vec2 toUV(vec2 c){ return (c / vec2(u_aspect, 1.) + .5 - u_view.xy) / u_view.zw; }
+mat2 rot2(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+float bstep(float x){ float nb = max(floor(u_tb + .5), 1.), b = x * nb; return min(1., (floor(b) + smoothstep(0., .45, fract(b))) / nb); }   // moves on each beat, rests between
+vec2 vseed(vec2 id){ return id + .15 + .7 * vec2(h21(id), h21(id + 17.31)); }
+vec2 vcell(vec2 p){ vec2 ip = floor(p), best = ip; float d1 = 9.; for(int j = -1; j <= 1; j++) for(int i = -1; i <= 1; i++){ vec2 id = ip + vec2(i, j); float d = length(p - vseed(id)); if(d < d1){ d1 = d; best = id; } } return best; }
+float vedge(vec2 p){ vec2 ip = floor(p); float d1 = 9., d2 = 9.; for(int j = -1; j <= 1; j++) for(int i = -1; i <= 1; i++){ float d = length(p - vseed(ip + vec2(i, j))); if(d < d1){ d2 = d1; d1 = d; } else if(d < d2) d2 = d; } return (d2 - d1) * .5; }
+vec3 SBin(vec2 c){ vec2 uv = toUV(c); float ok = step(0., uv.x) * step(uv.x, 1.) * step(0., uv.y) * step(uv.y, 1.); return SB(uv) * ok; }
 void main(){
   vec2 g = u_view.xy + v_uv * u_view.zw;
   vec3 A = SA(v_uv);
@@ -83,7 +94,111 @@ void main(){
     vec3 B = SB(v_uv);
     float m = u_mix;                       // already eased (smootherstep) on the CPU
     bool done = false;
-    if(u_trans == 10){                     // DEPTH HANDOFF (tunnel -> tunnel): the next tunnel starts at the vanishing point of this one
+    vec2 c0 = (g - .5) * vec2(u_aspect, 1.);
+    float r0 = length(c0);
+    if(u_trans == 11){                     // SHATTER: A cracks into glass shards (glowing cracks) that spin, shrink and fly away beat by beat; B behind
+      vec2 p = c0 * 4.5, ip = floor(p);
+      float tq = bstep(u_tlin), crack = smoothstep(0., .12, u_tlin) * (1. - smoothstep(.7, 1., u_tlin));
+      vec3 S = vec3(0.); float hit = 0.;
+      for(int j = -1; j <= 1; j++) for(int i = -1; i <= 1; i++){
+        if(hit > 0.) continue;
+        vec2 id = ip + vec2(i, j), sd = vseed(id); float r = h21(id + 3.7);
+        float pc = clamp(tq * 1.5 - r * .5, 0., 1.); pc = pc * pc * (3. - 2. * pc);
+        float sc = 1. - pc; if(sc < .02) continue;
+        vec2 drift = (normalize(sd + 1e-4) * .5 + vec2(0., -.35)) * pc * pc;
+        vec2 q = sd + rot2(-pc * (r - .5) * 6.) * (p - sd - drift) / sc;
+        if(vcell(q) != id) continue;
+        float e = vedge(q);
+        vec3 a = SA(toUV(q / 4.5)) * (1. + pc * .6);
+        S = a + (a * 1.5 + vec3(.35)) * (1. - smoothstep(0., .05 + .04 * pc, e)) * max(crack, pc * (1. - pc) * 3.); hit = 1.;
+      }
+      vec3 B2 = SB(toUV(c0 / (1.12 - .12 * u_mix))) * smoothstep(0., .5, u_mix);
+      col = hit > 0. ? S : B2;
+      done = true;
+    } else if(u_trans == 12){              // SHOCKWAVE: a refracting ring (with chromatic split and an echo ring) rolls out; B lives inside it
+      vec2 dir = c0 / (r0 + 1e-4);
+      float R = u_mix * (.5 * sqrt(u_aspect * u_aspect + 1.) + .3) - .04;
+      float w = exp(-pow((r0 - R) / .07, 2.)), w2 = exp(-pow((r0 - R * .7) / .05, 2.)) * .5;
+      vec2 off = dir * (.09 * w + .05 * w2) * (1. - .5 * u_mix);
+      float ins = 1. - smoothstep(R - .03, R + .03, r0);
+      vec2 cb = c0 * (1. + .3 * (1. - u_mix));
+      vec3 Ar = vec3(SA(toUV(c0 - off * 1.4)).r, SA(toUV(c0 - off)).g, SA(toUV(c0 - off * .6)).b);
+      vec3 Br = vec3(SBin(cb + off * 1.4).r, SBin(cb + off).g, SBin(cb + off * .6).b);
+      col = mix(Ar, Br, ins) + (Ar + Br) * .6 * (w + w2) + vec3(.3) * w * (1. - u_mix);
+      done = true;
+    } else if(u_trans == 13){              // KALEIDO FOLD: the screen folds into a spinning kaleidoscope, A turns into B inside it, it unfolds as B
+      float f = sin(3.14159265 * u_mix); f = f * f * (3. - 2. * f);
+      float N = 6. + 2. * floor(u_tseed * 4.), s = 6.2831853 / N;
+      float a = atan(c0.y, c0.x) + f * 1.4 + u_mix * 1.2;
+      float af = abs(mod(a, s) - s * .5);
+      vec2 cc = mix(c0, r0 * vec2(cos(af), sin(af)) * (1. - .22 * f), f);
+      col = okMix(SA(toUV(cc)), SB(toUV(cc)), smoothstep(.4, .6, u_mix));
+      float seam = 1. - smoothstep(0., .006, min(af, s * .5 - af) * r0);
+      col += (col + vec3(.15)) * seam * f * .5;
+      done = true;
+    } else if(u_trans == 14){              // VORTEX: A is swirled down a black hole (lensing ring), B is spun back out of it
+      float tA = smoothstep(0., .6, u_mix), tB = 1. - smoothstep(.4, 1., u_mix), sw = 7. * exp(-r0 * 2.2), pull = exp(-r0 * 1.5);
+      vec3 A2 = SA(toUV(rot2(tA * tA * sw) * c0 * (1. + 2.5 * tA * tA * pull)));
+      vec3 B2 = SB(toUV(rot2(-tB * tB * sw) * c0 * (1. + 2.5 * tB * tB * pull)));
+      float pk = sin(3.14159265 * u_mix);
+      float hole = mix(1., smoothstep(.03, .15, r0), pk);
+      float ring = exp(-pow((r0 - .16) / .025, 2.)) * pk;
+      col = okMix(A2, B2, smoothstep(.35, .65, u_mix)) * hole + (A2 + B2 + vec3(.15)) * ring * .9;
+      done = true;
+    } else if(u_trans == 15){              // TILE FLIP: a board of tiles flips over in diagonal waves, beat by beat - A on the front, B on the back
+      float ny = 7., nx = ceil(u_aspect * ny * .5);
+      vec2 tid = floor(c0 * ny), lu = c0 * ny - tid - .5;
+      float del = ((tid.x + nx) + (tid.y + ny * .5)) / (2. * nx + ny);
+      if(u_tseed > .5) del = 1. - del;
+      del = clamp(del, 0., 1.) * .62 + h21(tid + 5.) * .13;
+      float ph = clamp((bstep(u_tlin) - del) / .25, 0., 1.); ph = ph * ph * (3. - 2. * ph);
+      float th = ph * 3.14159265, cw = cos(th), w = max(abs(cw), .001), sn = sin(th);
+      float sx = lu.x / w, sy = lu.y / (1. + .35 * sn * sx * sign(cw)), gap = .5 - .05 * sn;
+      if(abs(sx) < gap && abs(sy) < gap){
+        vec2 cc = (tid + .5 + vec2(sx, sy)) / ny;
+        col = (cw > 0. ? SA(toUV(cc)) : SB(toUV(cc))) * (.5 + .5 * w) + vec3(.4) * pow(sn, 12.) * (.5 + .5 * sx);
+      } else col = okMix(A, B, ph) * .1;
+      done = true;
+    } else if(u_trans == 16){              // BURN: B burns through A (A's bright parts catch first), a white-hot edge with heat shimmer
+      float v = .55 * n2(c0 * 3. + u_tseed * 40.) + .3 * n2(c0 * 8.) + .15 * n2(c0 * 21.);
+      v = v * .85 + .15 * (1. - lt(A));
+      float d = v - (u_mix * 1.3 - .15);
+      float near = 1. - smoothstep(0., .2, abs(d));
+      vec2 heat = (vec2(n2(c0 * 12. + u_tlin * 4.), n2(c0 * 12. + 9. - u_tlin * 4.)) - .5) * .025 * near;
+      vec3 A2 = SA(toUV(c0 + heat)) * (.25 + .75 * smoothstep(0., .12, d)), B2 = SB(toUV(c0 + heat));
+      vec3 hot = normalize(A2 + B2 + vec3(.06));
+      col = mix(A2, B2, 1. - smoothstep(-.01, .01, d)) + (hot * .9 + vec3(.15)) * exp(-pow(d / .012, 2.)) * (.4 + lt(A2 + B2) * 2.) + hot * exp(-pow(d / .05, 2.)) * .15;
+      done = true;
+    } else if(u_trans == 17){              // GLITCH SLICE: on every beat, slices tear sideways with an RGB split and some of them come back as B
+      float nb = max(floor(u_tb + .5), 1.), bp = u_tlin * nb, bi = floor(bp);
+      float env = smoothstep(0., .06, fract(bp)) * exp(-fract(bp) * 5.) * (1. - smoothstep(.85, 1., u_tlin));
+      float K = 6. + floor(h21(vec2(bi, 3.)) * 18.), row = floor(g.y * K);
+      float sh = (h21(vec2(row, bi + 7.)) - .5) * .35 * env * step(.45, h21(vec2(row, bi + 1.)));
+      float onB = step(h21(vec2(row * 1.37, 11.3 + floor(u_tseed * 50.))), bstep(u_tlin) * 1.05 - .02);
+      vec2 cc = c0 + vec2(sh, 0.), ca = vec2(.025 * env, 0.);
+      vec3 X0 = mix(SA(toUV(cc + ca)), SB(toUV(cc + ca)), onB), X1 = mix(SA(toUV(cc)), SB(toUV(cc)), onB), X2 = mix(SA(toUV(cc - ca)), SB(toUV(cc - ca)), onB);
+      col = vec3(X0.r, X1.g, X2.b) * (1. + env * .5);
+      done = true;
+    } else if(u_trans == 18){              // PORTAL: a wobbling portal opens with all of B inside it; we fly into A and through the portal
+      float a = atan(c0.y, c0.x), diag = .5 * sqrt(u_aspect * u_aspect + 1.), e = pow(u_mix, 1.4);
+      float rho = exp(mix(log(.03), log(diag * 1.25), e)), rr = rho * (1. + .07 * sin(a * 5. + u_tlin * 9.) * (1. - e));
+      float ins = 1. - smoothstep(rr - .012, rr + .012, r0), rim = exp(-pow((r0 - rr) / .016, 2.));
+      vec2 lens = c0 / (r0 + 1e-4) * .05 * exp(-pow((r0 - rr) / .08, 2.)) * (1. - e);
+      vec3 A2 = SA(toUV((c0 - lens) / (1. + 2.2 * e * e)));
+      vec3 B2 = SBin(c0 * mix(diag / rho, 1., smoothstep(.55, 1., u_mix)));
+      col = mix(A2, B2, ins) + (A2 + B2 + vec3(.25)) * rim * (1. - e * .7) * 1.5;
+      done = true;
+    } else if(u_trans == 19){              // SWARM: A breaks into glowing particles that blow away on a wind, B's particles fly in and assemble
+      float cs = .022, pa = smoothstep(0., .65, u_mix), pb = 1. - smoothstep(.35, 1., u_mix);
+      vec2 qA = c0 - ((vec2(n2(c0 * 2.3 + 1.7), n2(c0 * 2.3 + 8.1)) - .5) * 1.6 + c0 * .6 + vec2(0., .25)) * pa * pa;
+      vec2 qB = c0 - ((vec2(n2(c0 * 2.3 + 4.2), n2(c0 * 2.3 + 2.9)) - .5) * 1.6 - c0 * .6 - vec2(0., .25)) * pb * pb;
+      vec2 iA = floor(qA / cs), iB = floor(qB / cs), kA = (iA + .5) * cs, kB = (iB + .5) * cs;
+      float rA = cs * (.42 - .25 * pa * h21(iA)), rB = cs * (.42 - .25 * pb * h21(iB));
+      vec3 dA = SA(toUV(kA)) * (1. - smoothstep(rA * .55, rA, length(qA - kA))) * (1.7 + pa);
+      vec3 dB = SB(toUV(kB)) * (1. - smoothstep(rB * .55, rB, length(qB - kB))) * (1.7 + pb);
+      col = mix(A, dA, smoothstep(0., .12, pa)) * (1. - smoothstep(.55, .85, u_mix)) + mix(B, dB, smoothstep(0., .12, pb)) * smoothstep(.15, .45, u_mix);
+      done = true;
+    } else if(u_trans == 10){              // DEPTH HANDOFF (tunnel -> tunnel): the next tunnel starts at the vanishing point of this one
       vec2 c = (g - .5) * vec2(u_aspect, 1.);                               // and grows toward you along the depth - one continuous tunnel
       float lr = log(length(c) + .004);                                     // depth in a tunnel ~ log of the distance from the centre
       float edge = mix(log(.012), log(1.4), u_mix);                         // the boundary travels from the far end to past the screen
