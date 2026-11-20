@@ -308,7 +308,9 @@ def('irisdilate', 'object', 'FILLS FRAME:.4', [1, .7], .45, [.45, .6, .2, .5, .4
 
 // ============================================================ STUDIO PATTERN WINDOWS (used through the shape's content type, never auto-picked)
 // shared world: the main director scene seen through the shape; own pattern: an independent generator rendered for this window
-const WIN = `vec3 c = u_genOk > .5 ? texture(u_gen, clamp((P - u_bbox.xy) / max(u_bbox.zw - u_bbox.xy, vec2(1.)), 0., 1.)).rgb : texture(u_room, gl_FragCoord.xy / u_tsize).rgb;`;
+// 4-corner shapes sample the window's pattern through the quad HOMOGRAPHY (UV, perspective-correct on an angled wall; the pattern is
+// rendered at the wall's real width/height, js/mapping.js surfAspect) - other shapes keep the flat bounding-box mapping
+const WIN = `vec3 c = u_genOk > .5 ? texture(u_gen, clamp(u_quad == 1 ? UV : (P - u_bbox.xy) / max(u_bbox.zw - u_bbox.xy, vec2(1.)), 0., 1.)).rgb : texture(u_room, gl_FragCoord.xy / u_tsize).rgb;`;
 def('patternwindow', 'window', 'ALL', [1, 1], .5, [.5, .5, .5, .5, .5, .5, .5, .5], 1, WIN + `
   return c;`, { g: 'window', manual: 1, window: 1 });
 def('patternedge', 'window', 'ALL', [1, 1], .55, [.55, .5, .5, .5, .6, .5, .5, .5], 1, WIN + `
