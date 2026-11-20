@@ -642,7 +642,7 @@ function renderWindowGens(R, st, sfx, W, H){
         const T = winTarget(R, s.id + key, w, h), p = st.pal;
         const pal = [p[0], p[1], p[2], p[3].map(v => v + wg.ph)];        // same palette family, phase-shifted per window
         R._gen({ g: wg.g, seed: wg.seed, speed: 1, xf: wg.xf, xn: wg.xn, xrot: st.t * .05 * wg.dir, xzoom: 1, punch: (st.kick || 0) * .5, kick: st.kick || 0,
-                 bass: st.L && st.L[0] ? st.L[0].bass : 0, mid: st.L && st.L[0] ? st.L[0].mid : 0, high: st.hat || 0, pal }, st, [0, 0, 1, 1], bw / bh, T);
+                 bass: st.L && st.L[0] ? st.L[0].bass : 0, mid: st.L && st.L[0] ? st.L[0].mid : 0, high: st.hat || 0, pal }, st, [0, 0, 1, 1], d.uvMode === 1 ? surfAspect(s, d) : bw / bh, T);   /* 4-corner shapes: drawn at the WALL's real width/height (the quad homography then lays it on the wall undistorted), not the projector-space box */
         return T;
       };
       const r = { cur: mk(a[9], 'c') };

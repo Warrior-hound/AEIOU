@@ -393,6 +393,7 @@ function buildSide(){
     const gens = (FA.GENS || []).map((g, i) => ({ g, i })).filter(x => !x.g.text && !x.g.world && !x.g.tex);
     if(cur === 'pattern' || cur === 'pattern+edge'){
       h += `<div class="row"><span class="lbl">source</span><select id="pSrc">${[['', 'layout default (' + L.winSrc + ')'], ['mixed', 'Mixed'], ['own', 'Own pattern'], ['shared', 'Shared world']].map(([v, t]) => `<option value="${v}"${(s.winSrc || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
+      if(s.pts && s.pts.length === 4) h += `<div class="row"><span class="lbl" title="the real wall area's width / height (e.g. 4 m x 2.5 m = 1.6). Empty = estimated. Watch a round pattern (rings, mandala): adjust until circles are round">real w / h</span><input id="pAsp" type="number" step="0.05" min="0.2" max="8" value="${s.aspect || ''}" placeholder="auto" style="width:70px"></div>`;
       h += `<div class="row"><span class="lbl">pattern</span><select id="pGen"><option value="">auto (contrasting)</option>${gens.map(x => `<option value="${x.i}"${+s.winGen === x.i && s.winGen !== undefined && s.winGen !== '' ? ' selected' : ''}>${x.g.name}</option>`).join('')}</select></div>`;
     } else if(cur === 'fx'){
       const lib = (FA.SHAPEFX ? FA.SHAPEFX.LIB : []).filter(e => !e.manual);
@@ -416,6 +417,7 @@ function buildSide(){
   const on = (id, f) => { const e = el.querySelector(id); if(e) e.onchange = () => { snapshot(); f(e.value); push(); buildSide(); }; };
   on('#pSrc', v => { if(v) s.winSrc = v; else delete s.winSrc; });
   on('#pGen', v => { if(v === '') delete s.winGen; else s.winGen = +v; });
+  on('#pAsp', v => { if(+v > 0) s.aspect = +v; else delete s.aspect; });   // real wall proportions -> undistorted pattern (js/mapping.js surfAspect)
   on('#pFx', v => { if(v) s.fxLock = v; else delete s.fxLock; });
   on('#pDr', v => { if(v === '') delete s.drawing; else s.drawing = +v; });
   on('#pMon', v => { if(v) s.monRole = v; else delete s.monRole; });
