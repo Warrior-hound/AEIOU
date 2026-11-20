@@ -583,7 +583,9 @@ class Reactor:
                     self.on_block(np.zeros(n, np.float32), now, src.n_total)
                     self._fill_until = now
             never = src.last_arrival is None and now - getattr(src, "opened_at", now) > 6.0   # opened, but not ONE block yet
-            stale = ((src.last_arrival is not None and now - src.last_arrival > 8.0) or never) and                 now - getattr(self, "_last_reopen", 0) > 10.0
+            # re-open only a device that NEVER delivered: WASAPI loopback sends nothing while the music is paused, which is normal -
+            # re-opening on that silence tore down and re-initialised PortAudio and crashed the reactor natively (no traceback)
+            stale = never and now - getattr(self, "_last_reopen", 0) > 10.0
             changed = False
             if follow_default and now - last_check > 3.0:
                 last_check = now
