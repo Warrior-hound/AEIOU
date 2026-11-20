@@ -93,7 +93,8 @@ try { R = new A.Renderer(canvas); }
 catch(e){ $('err').textContent = String(e.message || e); $('err').style.display = 'block'; throw e; }
 const audio = new A.AudioEngine();
 audio.visualLatency = S.visLat / 1000;
-const reactor = new A.ReactorClient('ws://localhost:' + (/^\d{4,5}$/.test(Q.get('rxport') || '') && Q.get('rxport') !== '8766' ? Q.get('rxport') : 8766));   // ?rxport=8873: a TEST page talks to a test reactor (never fake 8766)
+const RXHOST = /^(\d{1,3}\.){3}\d{1,3}$|^[A-Za-z0-9-]{1,63}(\.[A-Za-z0-9-]{1,63})*$/.test(Q.get('rxhost') || '') ? Q.get('rxhost') : 'localhost';   // ?rxhost=192.168.1.20: the reactor runs on the laptop that PLAYS the music (only small event messages cross the network; clocks synced by ping)
+const reactor = new A.ReactorClient('ws://' + RXHOST + ':' + (/^\d{4,5}$/.test(Q.get('rxport') || '') && Q.get('rxport') !== '8766' ? Q.get('rxport') : 8766));   // ?rxport=8873: a TEST page talks to a test reactor (never fake 8766)
 audio.reactor = reactor;
 reactor.onStatus = s => { const el = $('reactorSt'); if(el) el.textContent = s; };
 
