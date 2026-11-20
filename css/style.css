@@ -81,8 +81,7 @@ button.party { border-color: #ff3d7f; color: #ff3d7f; font-weight: bold; }
 
 /* ---------- mapping editor ---------- */
 #mapov { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3; cursor: crosshair; touch-action: none; }
-body.mapping #panel { opacity: .25; }
-body.mapping #panel:hover { opacity: 1; }
+body.mapping #panel { display: none; }   /* mapping editor open: the control panel steps aside (it covered the walls you need to click) */
 #mapbar { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 10; display: flex; gap: 4px; flex-wrap: wrap; justify-content: center;
   max-width: calc(100vw - 360px); padding: 6px 8px; background: rgba(12, 10, 20, .88); border: 1px solid #ffd23d; border-radius: 10px; }
 #mapbar button.on { background: #ffd23d; color: #000; border-color: #ffd23d; }
