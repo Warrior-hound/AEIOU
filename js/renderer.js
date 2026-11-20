@@ -124,7 +124,8 @@ class Renderer {
     if(this.par){ for(const P of this.gens) if(P.lazy && P.p && !P.checked){ if(!this.ready(P)) pend++; } }   // poll first (non-blocking), so finished ones free their slot
     else { const P = this.gens.find(P => P.lazy && P.p && !P.checked); if(P){ if(!calm){ this.check(P); this.lastStart = now; } return; } }   // no extension: finish one (blocking) when frames are smooth
     const cheap = this.par && this.compMs < 30;                // compiles finishing within ~2 frames = Chrome's shader cache is serving them: go fast
-    let n = cheap ? 6 : 1; const cap = cheap ? 12 : 2;        // real (CPU-heavy) compiles: at most 2 at once, one new start per frame
+    const capR = window.AE_COMPCAP || 16;                      // measured on the RTX 5080 laptop, idle GPU: 2 -> all in 170 s, 8 -> 66 s, 16 -> 51 s with 1 slow frame in 21k, 32 -> 54 s with 46 stutters (AE_COMPCAP: test override)
+    let n = cheap ? 6 : 1; const cap = cheap ? Math.max(12, capR) : capR;   // one new start per frame
     if(pend >= cap || calm) return; n = Math.min(n, cap - pend);
     while(n > 0){
       let i = this.compQ.length ? this.compQ.shift() : -1;
