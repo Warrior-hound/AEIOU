@@ -78,6 +78,7 @@ export class WireMesh {
   }
   push(co, rgba) {
     const P = this.pos.array, C = this.colb.array, ea = this.ea, eb = this.eb, K = GLOW * this.master;
+    if (this.pz && this.pz.on) return this.pushPressure(co, rgba, P, C, K);
     for (let e = 0; e < ea.length; e++) {
       const a = ea[e], b = eb[e], o = e * 6;
       P[o] = co[a * 3]; P[o + 1] = co[a * 3 + 1]; P[o + 2] = co[a * 3 + 2]; P[o + 3] = co[b * 3]; P[o + 4] = co[b * 3 + 1]; P[o + 5] = co[b * 3 + 2];
@@ -85,6 +86,35 @@ export class WireMesh {
       C[o] = rgba[a * 4] * ga; C[o + 1] = rgba[a * 4 + 1] * ga; C[o + 2] = rgba[a * 4 + 2] * ga;
       C[o + 3] = rgba[b * 4] * gb; C[o + 4] = rgba[b * 4 + 1] * gb; C[o + 5] = rgba[b * 4 + 2] * gb;
     }
+    this.pos.needsUpdate = true; this.colb.needsUpdate = true;
+  }
+  // The music's air pressure as a longitudinal wave: every point is pushed out / pulled in along its ray from the
+  // world's centre by the pressure the sound had r/R * D frames ago, so swells and gaps visibly radiate outward.
+  // A vacuum sucks the whole pattern toward the centre and swirls it (air rushing into the hole).
+  pushPressure(co, rgba, P, C, K) {
+    const z = this.pz, ea = this.ea, eb = this.eb, [cx, cy, cz] = z.c, H = z.hist, N = H.length, idx = z.idx;
+    const invR = 1 / Math.max(z.R, .5), D = z.D, gain = z.gain, suck = z.suck, tw = z.twist, glow = z.glow;
+    let rMax = 0;
+    const xf = (i, o) => {                                      // transform vertex i into P[o..o+2], glow scale -> return
+      const vx = co[i * 3] - cx, vy = co[i * 3 + 1] - cy, vz = co[i * 3 + 2] - cz;
+      const r = Math.sqrt(vx * vx + vy * vy + vz * vz); if (r > rMax) rMax = r;
+      const u = r * invR, d = Math.min(u, 1.4) * D, d0 = Math.floor(d), f = d - d0;
+      const h0 = H[(idx - d0 + N * 2) % N], h1 = H[(idx - d0 - 1 + N * 2) % N], h = h0 + (h1 - h0) * f;
+      let s = 1 + gain * h * (.35 + .65 * Math.min(u, 1)) - suck * (1 - .45 * Math.min(u, 1));
+      if (s < .25) s = .25;
+      let x = vx * s, y = vy * s;
+      if (tw > .002) { const an = tw * (1 - Math.min(u, 1)) ** 2, c = Math.cos(an), sn = Math.sin(an), x2 = x * c - y * sn; y = x * sn + y * c; x = x2; }
+      P[o] = cx + x; P[o + 1] = cy + y; P[o + 2] = cz + vz * s;
+      return 1 + glow * (h > 0 ? h : .3 * h);
+    };
+    for (let e = 0; e < ea.length; e++) {
+      const a = ea[e], b = eb[e], o = e * 6;
+      const sa = xf(a, o), sb = xf(b, o + 3);
+      const ga = rgba[a * 4 + 3] * K * sa, gb = rgba[b * 4 + 3] * K * sb;
+      C[o] = rgba[a * 4] * ga; C[o + 1] = rgba[a * 4 + 1] * ga; C[o + 2] = rgba[a * 4 + 2] * ga;
+      C[o + 3] = rgba[b * 4] * gb; C[o + 4] = rgba[b * 4 + 1] * gb; C[o + 5] = rgba[b * 4 + 2] * gb;
+    }
+    z.Rm = Math.max(z.Rm * .995, rMax);                          // the world's size, so the wave spans it at any scale
     this.pos.needsUpdate = true; this.colb.needsUpdate = true;
   }
 }

@@ -4,22 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AEIOU 3D</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
 <style>
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: #eef; font: 15px/1.35 system-ui, Segoe UI, sans-serif; }
-  canvas { display: block; width: 100vw; height: 100vh; }
-  #hud { position: fixed; left: 24px; bottom: 20px; pointer-events: none; text-shadow: 0 0 8px #000; }
-  #msg { font-size: 24px; transition: opacity .2s; }
-  #status { font-size: 12px; opacity: .55; margin-top: 4px; letter-spacing: .04em; }
-  #help { position: fixed; left: 24px; bottom: 90px; font-size: 15px; line-height: 1.7; background: rgba(0,0,0,.55); padding: 10px 14px; border-radius: 8px; pointer-events: none; }
-  #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(#0b0b18, #000); }
-  #start .box { max-width: 560px; padding: 28px; text-align: center; }
-  #start h1 { font-weight: 300; letter-spacing: .3em; margin: 0 0 6px; }
-  #start p { opacity: .75; }
-  #start button { display: block; width: 100%; margin: 10px 0; padding: 14px; font-size: 16px; color: #fff; background: #151528; border: 1px solid #3dffb1; border-radius: 8px; cursor: pointer; }
-  #start button:hover { background: #1d1d38; }
-  #start small { display: block; opacity: .55; margin-top: 14px; }
-  #err { position: fixed; top: 10px; left: 10px; right: 10px; display: none; white-space: pre-wrap; color: #ff6b8a; background: rgba(0,0,0,.8); padding: 10px; font: 12px monospace; }
-  kbd { border: 1px solid #556; border-radius: 4px; padding: 0 5px; }
+  #c { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #panel select { max-width: 150px; }
+  #panel #worldSel { max-width: 170px; }
 </style>
 <script type="importmap">
 { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/addons/" } }
@@ -27,23 +17,110 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div id="msg"></div><div id="status"></div></div>
-<div id="help">
-  <kbd>→</kbd>/<kbd>←</kbd> next / previous world &nbsp; <kbd>↑</kbd>/<kbd>↓</kbd> jump group (classic, designs, objects, props)<br>
-  <kbd>1</kbd>-<kbd>0</kbd> world 1-10 &nbsp; <kbd>Shift</kbd>+digit 11-20 &nbsp; <kbd>Alt</kbd>+digit 21-25 &nbsp; <kbd>Space</kbd> random world<br>
-  <kbd>A</kbd> auto director on/off &nbsp; <kbd>C</kbd> new camera path &nbsp; <kbd>V</kbd> variation + palette<br>
-  <kbd>Enter</kbd>/<kbd>D</kbd> drop &nbsp; <kbd>F</kbd> fullscreen &nbsp; <kbd>H</kbd> hide text &nbsp; <kbd>F1</kbd> this help
+
+<div id="panel">
+  <div class="row title"><b>aeiou 3d</b><span id="fps"></span></div>
+  <div class="row"><span id="status">DEMO</span></div>
+  <div class="row"><span id="sceneName"></span></div>
+
+  <div class="sec">AUDIO IN</div>
+  <div class="row">
+    <button id="btnTab" class="hot" title="YouTube Music / Spotify / anything playing on this laptop: pick the tab (Share tab audio) or Entire screen (Also share system audio)">System audio</button>
+    <button id="btnDemo" title="Synthetic 120 BPM beat">Demo</button>
+  </div>
+  <div class="row">
+    <select id="devSel" title="Input device (labels appear after first permission grant)"><option value="">Default input</option></select>
+    <button id="btnMic" title="Microphone / line-in / USB interface (no echo cancel, no AGC)">Line-in / Mic</button>
+    <button id="btnFile">File...</button>
+    <input type="file" id="fileIn" accept="audio/*" hidden>
+  </div>
+  <div class="row"><label>Gain</label><input type="range" id="gain" min="0" max="6" step="0.01"><span id="gainV" class="v"></span></div>
+  <div class="row"><label class="cb" title="Python analysis service on ws://localhost:8766 (reactor\run_reactor.bat) - falls back to in-browser analysis automatically"><input type="checkbox" id="reactor"> External reactor</label><span id="reactorSt" class="small">off</span></div>
+  <canvas id="meter" width="300" height="70"></canvas>
+  <div class="row"><label title="Fire beat-locked visuals this much early to cancel render + screen latency">Visual latency</label><input type="range" id="visLat" min="-50" max="250" step="1"><span id="visLatV" class="v"></span></div>
+
+  <div class="sec">DIRECTOR</div>
+  <div class="row">
+    <select id="worldSel" title="Pick a world (the director resumes after 2 phrases)"></select>
+    <label class="cb" title="Auto director (A): changes follow the music"><input type="checkbox" id="auto"> Auto</label>
+  </div>
+  <div class="row">
+    <select id="pace" title="How long scenes last. 2D speed = exactly like the 2D show (~10 s); Smooth = long trance-like scenes and blends"><option value="2d">Pace: 2D show (main)</option><option value="smooth">Pace: smooth (trance)</option></select>
+    <select id="flavor" title="Visual flavor (U): auto-detects psy vs techno from BPM / rolling bass / acid; or lock one"><option value="auto">Flavor: auto</option><option value="psy">Flavor: PSY</option><option value="techno">Flavor: TECHNO</option><option value="peak">Flavor: PEAK</option></select>
+    <select id="phrase" data-num="1" title="Phrase length in beats"><option value="16">16</option><option value="32">32</option><option value="64">64</option></select>
+  </div>
+  <div class="row"><label>Intensity</label><input type="range" id="intensity" min="0.2" max="2" step="0.05"><span id="intensityV" class="v"></span></div>
+  <div class="row"><label>Brightness</label><input type="range" id="bright" min="0.5" max="1.6" step="0.05"><span id="brightV" class="v"></span></div>
+  <div class="row"><label>Beat flash</label><input type="range" id="flashAmt" min="0" max="1" step="0.05"><span id="flashAmtV" class="v"></span></div>
+  <div class="row"><label title="Air pressure of the music: swells radiate out through the pattern, gaps (vacuums) suck it in and swirl it, and the form changes when the sound rushes back in. 0 = off">Pressure</label><input type="range" id="pressure" min="0" max="2" step="0.05"><span id="pressureV" class="v"></span></div>
+  <div class="row"><label title="How much the camera swings, breathes on the kick and sways on the snare">Camera</label><input type="range" id="motion" min="0" max="1.5" step="0.05"><span id="motionV" class="v"></span></div>
+
+  <div class="sec">3D</div>
+  <div class="row">
+    <select id="camPath" title="Camera path (C = next)"></select>
+    <button id="btnVary" title="Small variation (N)">Variation</button>
+    <button id="btnDrop" title="Force a DROP (Enter)">Drop</button>
+  </div>
+  <div class="row">
+    <button id="btnBlack" title="Blackout (B)">Blackout</button>
+    <button id="btnFs" title="Fullscreen (F)">Fullscreen</button>
+  </div>
+  <div class="row">
+    <label class="cb" title="FPV drone camera (G): momentum, nose into the flight, banks into turns, wide lens"><input type="checkbox" id="fpv"> FPV drone</label>
+    <label class="cb" title="Dives into the models at irregular moments (I = dive now, Shift+I on/off)"><input type="checkbox" id="dives"> Dives</label>
+    <label class="cb" title="The big patterned shell around every world (E = new shape, Shift+E on/off)"><input type="checkbox" id="encl"> Enclosure</label>
+  </div>
+  <div class="row small">H hide UI &middot; D debug &middot; / help</div>
 </div>
-<div id="start"><div class="box">
-  <h1>AEIOU 3D</h1>
-  <p>Live neon 3D show driven by your music.</p>
-  <button id="b-share">Use the music playing in Chrome<br><small>Pick the YouTube Music tab (or Entire screen) and switch on "Share tab audio" / "Also share system audio"</small></button>
-  <button id="b-mic">Use the microphone</button>
-  <button id="b-demo">Demo song (no audio)</button>
-  <small id="reactor"></small>
-</div></div>
-<div id="err"></div>
+
+<div id="capHelp">
+  <div class="htitle">Capture YouTube Music / system audio</div>
+  <ol>
+    <li>In Chrome's dialog pick the <b>tab</b> that plays the music (or the <b>Entire screen</b> tab).</li>
+    <li>Switch ON <b>"Also share tab audio"</b> / <b>"Also share system audio"</b>.</li>
+    <li>Click <b>Share</b>. Then click <b>Hide</b> on the "Chrome is sharing" bar.</li>
+  </ol>
+  <div class="warnmsg">No audio arrived - the audio switch was off. Click "System audio" again and turn it on.</div>
+  <div class="small">The Spotify desktop app needs Entire screen.</div>
+  <button id="capClose">close</button>
+</div>
+
+<div id="help">
+  <div class="htitle">aeiou 3d &mdash; keys</div>
+  <div class="cols">
+    <div><b>&rarr; &larr;</b> next / previous world</div>
+    <div><b>&uarr; &darr;</b> jump group</div>
+    <div><b>1-9 0</b> world 1-10 (Shift 11-20, Alt 21-25)</div>
+    <div><b>Space</b> random world</div>
+    <div><b>A</b> director on/off</div>
+    <div><b>U</b> flavor auto/psy/techno/peak</div>
+    <div><b>N / V</b> small variation</div>
+    <div><b>C</b> new camera path</div>
+    <div><b>G</b> FPV drone on/off</div>
+    <div><b>I</b> dive in now (Shift+I auto on/off)</div>
+    <div><b>E</b> new shell shape (Shift+E on/off)</div>
+    <div><b>P</b> palette</div>
+    <div><b>Enter</b> force DROP</div>
+    <div><b>T</b> tap tempo</div>
+    <div><b>Backspace</b> tempo auto</div>
+    <div><b>, .</b> nudge beat phase</div>
+    <div><b>Z</b> one flash</div>
+    <div><b>B</b> blackout</div>
+    <div><b>D</b> debug</div>
+    <div><b>F</b> fullscreen</div>
+    <div><b>H</b> hide UI</div>
+  </div>
+  <div class="small">/ toggles this help</div>
+</div>
+<div id="toast"></div>
+<pre id="debug"></pre>
+<pre id="err"></pre>
 <div id="log" style="display:none"></div>
+
+<!-- the 2D show's analysis engine (main branch), unchanged: window.AEIOU.AudioEngine / ReactorClient / STEMBARS -->
+<script src="js/aeiou2d/reactor.js"></script>
+<script src="js/aeiou2d/audio.js"></script>
+<script src="js/aeiou2d/stembars.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

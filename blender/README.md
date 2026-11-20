@@ -17,11 +17,15 @@ Everything is in one script, [aeiou3d.py](aeiou3d.py), and it renders with EEVEE
 | key | action |
 |---|---|
 | **→ / ←** (or PgDn / PgUp) | next / previous world |
-| **↑ / ↓** | jump to the first world of the previous / next group: classic, designs, objects, props |
-| **1–9, 0** | worlds 1–10; **Shift**+digit for 11–20, **Ctrl**+digit for 21–25 |
+| **↑ / ↓** | jump to the first world of the previous / next group: classic, designs |
+| **1–9, 0** | worlds 1–10; **Shift**+digit for 11–17 |
 | **Space** | random world |
 | **A** | auto director on/off. Off means only you change worlds; drops still flash, punch and dolly-zoom |
 | **C** | new camera path |
+| **M** | camera motion strength: x0.5 / x1 / x1.5 / x2 / off (paths only) |
+| **E** | the enclosure morphs to a new shape now; **Shift+E** turns it on/off |
+| **F** | FPV drone camera on/off (on by default; off = the smooth cinema camera) |
+| **I** | dive into the current model now; **Shift+I** turns automatic dives on/off |
 | **V** | variation of the current world + a new palette |
 | **Enter** or **D** | fire a drop now |
 | **H** | hide / show the on-screen text |
@@ -59,99 +63,26 @@ Everything is in one script, [aeiou3d.py](aeiou3d.py), and it renders with EEVEE
 | GYRO | gyroscope, stargate | 5 nested gimbal rings, each flipping a quarter turn on its own grid (beat, bar, 2/4/8 bars), around a spinning core |
 | CRYSTALS | CRYSTALCAVE, SHARDS | a cluster of hexagonal quartz points that grow with energy and build; the snare lights a new handful |
 
-### Real-life objects
+### The enclosure ([enclosure.py](enclosure.py))
 
-| world | what it is | moves with the music |
-|---|---|---|
-| DJ DECKS | 2 turntables + a 3-channel mixer | records turn once per bar (33⅓ rpm at ~128 BPM) with strobe dots; faders ride bass/mids/highs; VU meters, knobs, an 8-bar crossfader swing; the right deck speeds up during builds |
-| SOUND SYSTEM | a 4×3 speaker wall | sub cones punch with sub + kick, mid woofers with the bass, horn tweeters with the hats; every kick fires a pressure ring at the camera |
-| DISCO BALL | a mirror ball + dance floor | one turn per 2 bars; beams sweep the room and land as spots; the beam set reshuffles every half beat; facets glitter on the hats; all beams on after a drop |
-| FERRIS WHEEL | a festival wheel | ticks forward each beat (one turn per 8 bars); cabins hang upright and sway on the kick; a light chase runs round the spokes; the rims twinkle |
-| JELLYFISH | 3 glowing jellies | each bell contracts on its own beat and swims up; tentacles trail with a lag, curl with the bass and sparkle with the hats |
+Every world sits inside one huge patterned shell, about 70 units across, and the camera always stays inside it. The shell is built from the **3D superformula** (Gielis): two 2D superformulas multiplied give a closed shape around the centre, such as a sphere, urchin, rounded cube, flower, star, crown, gem, gear barrel or lantern.
 
-### Party props with physics ([props.py](props.py))
+- **Shape changes:** it morphs to a new shape when the inner world changes and every 8 bars (over 2 bars), and quickly on a drop (2 beats). The two shapes' radius fields are blended, so the morph is seamless.
+- **Music:**
+  - energy sharpens the spikes;
+  - bass makes the whole shell breathe;
+  - every kick rolls a bright ring across it from pole to pole, once per beat;
+  - the spectrum ripples and lights its latitude bands (lows at the equator, highs at the poles);
+  - a build twists its rows into spirals;
+  - hi-hats sparkle on it;
+  - the beat clock turns it slowly.
+- **Brightness:** dimmer than the inner model, so the model stays the subject.
+- **Containment:** its radius never drops below 55 % of full size, and the camera is clamped to 80 % of the smallest radius, so it can't leave. In tests the camera never got past 27 %.
+- **Inner worlds:** the shell keeps going while they change, and glides to centre on each new one.
 
-These are **high-quality smooth models** ([prop_models.py](prop_models.py)):
-- spline profiles turned at 48–64 segments;
-- rounded boxes, extruded fins and leaves, and swept tubes;
-- smooth shading that keeps crisp edges at caps and lips.
+### Removed: objects and props
 
-Details: a ridged bottle cap, label and liquid level; a cigarette filter, gold print ring, ash and ember ring; a ringed hookah stem, tray, clay bowl, coals and a hose with a mouthpiece; a serrated leaf with veins; a twisted joint tip; rocket fins and stick; a firecracker fuse.
-
-Each prop is its own Blender object sharing its kind's mesh. Per frame only its transform and colour change, so the GPU draws the detail and Python costs about 1 ms per frame.
-
-The models are **solid neon glass**. They use the `AEIOU_SOLID` material:
-- each body is filled with its glow colour;
-- it burns brightest and turns white-hot at the silhouette (facing-ratio rim), like lit acrylic;
-- shapes are smooth-shaded, with closed ends and real tubes for the hoses and strings.
-
-To go back to the wire look, pass `solid=False` to `PropSet`. The props are:
-cigarette, cigar, vape pen, liquor bottle, shot glass, hookah (with hose), joint, cannabis leaf, edible brownie, firework rocket, firecracker and nitrous canister (balloons were removed).
-
-Each model has three light zones:
-- **body**;
-- **accent**: labels, bands, the leaf;
-- **hot**: embers, LEDs, rocket nozzles. These pulse with the kick.
-
-Lit tips leave glowing smoke or exhaust trails.
-
-**Realistic physics** lives in [prop_physics.py](prop_physics.py). Units are 1 unit = 10 cm, with real gravity (98 u/s²). Time runs at `TIME_SCALE` = 0.75, slightly slowed for a cinematic look.
-
-- **Rigid bodies.**
-  - Each prop's collision shape is a few capsules and spheres that follow its real form. The bottle has a heavy body, a thin neck and a flat base ring, so it can stand, tip over and roll; the hookah has a vase, stem, tray and bowl.
-  - Mass, centre of mass and the full inertia tensor come from those shapes and a density per material.
-  - Rotation carries angular momentum through each step, so long objects tumble and precess like real ones, stably.
-- **Contacts** are impulses at the contact point, with restitution and Coulomb friction per material: glass, paper, metal, rubber, leaf. Off-centre hits spin things; they slide, roll and settle, and slow contacts don't bounce.
-- **Air.**
-  - Quadratic drag against the local wind, so light things are carried first.
-  - The leaf is a flat plate: strong drag along its normal and a centre of pressure ahead of its centre, so it flutters and glides.
-  - Rockets fly on thrust; their fins turn them into the airflow, gravity bends them into arcs, and canted motors corkscrew.
-- **Soft parts.**
-  - The hookah hose is a Verlet rope (distance and bending constraints, gravity, drag, floor). It swings, wiggles and drapes.
-  - The leaf mesh bends with the air load on it and flutters.
-- **Music as forces.**
-  - Kicks bump the floor: an impulse at each resting contact point.
-  - Builds spin up a tornado wind (light props lift first, bottles last).
-  - Drops are blasts (impulse ∝ exposed area ÷ distance).
-  - In zero G, kicks are pressure pulses and the bass drives an air swirl.
-  - Firecrackers are real little blasts that throw their neighbours.
-
-Earlier, simpler physics notes (still true for sparks and trails):
-- gravity and drag;
-- spin (rotation integration);
-- bounces off the floor and walls;
-- sphere collisions between props, which bounce and add spin;
-- **crashes**: fast hits throw spark bursts and make the props flash.
-
-| world | what happens |
-|---|---|
-| PARTY RAIN | props rain from above, tumble, bounce and smash into each other; the dance floor hops them on every kick; builds lift everything into a tornado; the drop blasts them outward in a shower of sparks |
-| ZERO G | a weightless swarm that drifts, spins and ricochets; kicks breathe it outward, the bass swirls it, snares spin random props, builds crush it into a ball, the drop blows it apart |
-| FIREWORKS | rockets launch from random points all around the scene and fly through it in every direction (across, diagonal, climbing, diving; 1 in 4 corkscrews); each bursts into a spark shell when its fuse runs out; new ones launch on the kicks (one per bar in breakdowns); firecrackers bang and jump on the snare; the drop bursts every rocket and fires a fresh volley |
-
-### Liquor bottle pack (optional)
-
-The model is "20 Liquor bottles" by Yannick Deharo (Sketchfab, **CC BY-SA 4.0**; see [assets/CREDITS.md](assets/CREDITS.md)). To use it:
-1. Download it from Sketchfab (free account needed).
-2. Save it as `blender/assets/liquor_bottles.glb` (or `.gltf`, `.fbx`, `.obj`).
-
-At startup, [external_models.py](external_models.py) does the rest:
-- splits the pack into individual bottles (glass, cap and liquid pieces are grouped by footprint);
-- keeps only the geometry and welds the seams;
-- normalises the sizes and stands each bottle on its base;
-- lights it as neon glass (liquid / glass / metal cap) and subdivides it;
-- builds each bottle's physics shape from its measured outline (body, neck, flat base).
-
-Each run picks a fresh random set: 3 different bottles in party rain, 2 in zero G. Without the file, the show uses its own bottle.
-
-Each scene has a **small cast that belongs together** (`RAIN_CAST`, `ZEROG_CAST` in `props.py`), so a frame reads clearly:
-- **party rain**: a night out. 12 props: 3 different bottles, 2 shots, cigarette, cigar, joint, vape, hookah, edible, leaf.
-- **zero G**: a smoke lounge. 2 bottles, hookah, joint, cigarette, vape, leaf and the nitrous canister.
-- **fireworks**: just fireworks. 6 rockets, at most 3 in the air at once, 3 firecrackers.
-
-The props are shown larger and the spark bursts are smaller.
-
-The director picks among all 25 worlds by flavor (psy / techno / peak) and calmness, exactly as before.
+The show is patterns only. The real-life objects (DJ DECKS, SOUND SYSTEM, DISCO BALL, FERRIS WHEEL, JELLYFISH) and the party props with physics (PARTY RAIN, ZERO G, FIREWORKS, the liquor bottle pack) are no longer built or shown. Their code is still in `worlds_more.py`, `props.py`, `prop_models.py`, `prop_physics.py` and `external_models.py`, but `aeiou3d.py` does not load it.
 
 ## Director
 
@@ -191,6 +122,28 @@ The camera never moves on wall-clock time. It runs on a **music clock B**, measu
 - **energy**: scales how far everything moves; breakdowns move less.
 - **build**: spirals in. The turn accelerates with build % squared, the camera rises, and the roll oscillates on the half-bar.
 - **drop**: a **dolly zoom (vertigo)** over 2 beats, then a new path. The distance halves while the focal length follows it (f ∝ d), so the subject keeps its size and the space stretches around it.
+
+**Music motion (strength set by the M key).**
+- **Rotation speed**: energy, bass and how busy the rhythm is (hats, snares, kicks) set how fast the camera circles. It drifts in breakdowns (about 13 deg/s) and spins at peaks (about 40 deg/s). A drop reverses the direction, and some new phrases do too.
+- **Beat turns**: on every beat the camera takes an extra quick eased turn, twice as big on the bar's 1, so the rotation visibly steps with the rhythm.
+- **Height from the frequencies**: the spectral centroid (where the sound sits) sets the angle. Bright, hat-heavy music lifts the camera to look down; bass-heavy music drops it low to look up.
+- **Bass** pulls the camera closer, and every beat gives a small downward dip.
+- **Fly worlds** (tunnel, lasers, terrain): the camera corkscrews around the flight axis with the spin. In the tunnel it barrel-rolls a quarter turn on strong downbeats; worlds with a horizon tilt instead of rolling over.
+- The console prints the live spin speed every 5 s (spin=..deg/s).
+
+**Dives into the models.** At irregular moments, with gaps of 3 to 44 beats that never settle into a fixed rhythm, the camera flies into the model and out again. Each dive uses one of four styles:
+- **through**: straight in, lingering at the centre, then out the far side;
+- **graze**: skims through the outer shell;
+- **spiral**: corkscrews in around the centre, then out the far side;
+- **float**: drifts in, hangs inside looking all around for a full turn, then drifts out.
+
+The music chooses the style: breakdowns start a long float, builds spiral in, and peaks punch straight through. A drop bursts the camera back out. Inside a model the lens widens and the beat-turns drop away, so the motion becomes a slow drift. On the way out the camera turns round to watch the model it flew through. In tunnel-type worlds it slides out through the tunnel wall (or rises into the sky, or sinks under the terrain) and comes back in. The console prints every dive.
+
+**FPV drone (key F, on by default).** Everything above is the drone's flight plan. The camera itself is a drone that chases the plan with momentum:
+- the nose points where it flies (so a dive looks straight into the model), but never more than 55° away from the subject and never nose-first away from it;
+- it banks into turns, dips its nose when accelerating and lifts it when braking;
+- it flies closer to the models than the cinema camera, with a wide FPV lens (12–18 mm) that widens with speed;
+- propeller buzz rattles harder with the hi-hats, plus slow air turbulence.
 
 **When the path changes.**
 - At each phrase boundary there's a 50 % chance of a new path, cross-faded over 1 bar.

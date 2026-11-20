@@ -10,14 +10,71 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { Polylines } from './gfx.js';
 import { clamp, smooth, rand, gauss, TAU } from './util.js';
 
-export const MODES = { pass: 0, liquid: 1, dissolve: 2, luma: 3, zoom: 4 };
+export const MODES = { pass: 0, liquid: 1, dissolve: 2, luma: 3, zoom: 4, register: 5 };
+
+// ---- REGISTER (the 2D show's MORPH, transition 9 in main's js/post.js + js/renderer.js) ------------------------------------
+// "Demons" image registration between the two world renders at low resolution: mlum turns each render into a small blurred
+// brightness map; demons refines a smooth warp field d (B(x) ~ A(x + d)) 8 steps per frame, carried over between frames so it
+// keeps tracking both moving worlds; the composite then slides A along d onto B's shapes while B relaxes out of A's.
+// The visible shapes transform into each other without the meshes having to match. Field encoded as 0.5 + d * 2 (as in 2D).
+const FSQ_VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+const MLUM = `
+  uniform sampler2D uSrc; uniform vec2 uTx; varying vec2 vUv;
+  float lt(vec3 c){ float l = dot(c, vec3(.299, .587, .114)); return l / (1. + l); }
+  void main(){
+    float s = 0., w = 0.;                                                 // a wide soft blur: shapes 'see' each other from afar
+    for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { float k = exp(-float(i * i + j * j) * .3); s += lt(texture2D(uSrc, vUv + vec2(float(i), float(j)) * uTx).rgb) * k; w += k; }
+    gl_FragColor = vec4(vec3(s / w), 1.);
+  }`;
+const DEMONS = `
+  uniform sampler2D uFld, uLa, uLb; uniform vec2 uTx; varying vec2 vUv;
+  vec2 D(vec2 uv){ return (texture2D(uFld, uv).rg - .5) * .5; }
+  void main(){
+    vec2 d = vec2(0.); float w = 0.;                                      // smooth the field strongly (5x5 binomial): one fluid sheet
+    for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
+      float k = float((i == 0 ? 6 : (i == 1 || i == -1) ? 4 : 1) * (j == 0 ? 6 : (j == 1 || j == -1) ? 4 : 1));
+      d += D(vUv + vec2(float(i), float(j)) * uTx) * k; w += k; }
+    d /= w;
+    vec2 p = vUv + d;
+    float a = texture2D(uLa, p).r, b = texture2D(uLb, vUv).r, diff = a - b;
+    vec2 gA = vec2(texture2D(uLa, p + vec2(uTx.x, 0.)).r - texture2D(uLa, p - vec2(uTx.x, 0.)).r, texture2D(uLa, p + vec2(0., uTx.y)).r - texture2D(uLa, p - vec2(0., uTx.y)).r) * .5;
+    vec2 gB = vec2(texture2D(uLb, vUv + vec2(uTx.x, 0.)).r - texture2D(uLb, vUv - vec2(uTx.x, 0.)).r, texture2D(uLb, vUv + vec2(0., uTx.y)).r - texture2D(uLb, vUv - vec2(0., uTx.y)).r) * .5;
+    vec2 g = gA + gB;
+    vec2 st = diff * g / (dot(g, g) + diff * diff * .25 + 1e-4);         // symmetric demons force (in texels)
+    d -= st * uTx * 2.2;
+    d = clamp(d, vec2(-.24), vec2(.24));
+    gl_FragColor = vec4(.5 + d * 2., 0., 1.);
+  }`;
+export class Register {
+  constructor(W = 160, H = 90) {
+    const mk = () => new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+    this.la = mk(); this.lb = mk(); this.f = [mk(), mk()]; this.cur = 0;
+    const tx = new THREE.Vector2(1 / W, 1 / H);
+    this.mlum = new THREE.ShaderMaterial({ uniforms: { uSrc: { value: null }, uTx: { value: tx } }, vertexShader: FSQ_VERT, fragmentShader: MLUM, depthTest: false, depthWrite: false });
+    this.dem = new THREE.ShaderMaterial({ uniforms: { uFld: { value: null }, uLa: { value: this.la.texture }, uLb: { value: this.lb.texture }, uTx: { value: tx } }, vertexShader: FSQ_VERT, fragmentShader: DEMONS, depthTest: false, depthWrite: false });
+    this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mlum); this.quad.frustumCulled = false;
+    this.scene = new THREE.Scene(); this.scene.add(this.quad); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  }
+  get field() { return this.f[this.cur].texture; }
+  _draw(R, mat, target) { this.quad.material = mat; R.setRenderTarget(target); R.render(this.scene, this.cam); }
+  // texA / texB: this frame's world renders; fresh = a new transition (start from "no warp")
+  step(R, texA, texB, fresh) {
+    const ac = R.autoClear, cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha();
+    R.autoClear = true;
+    if (fresh) { R.setClearColor(0x808080, 1); for (const f of this.f) { R.setRenderTarget(f); R.clear(); } R.setClearColor(cc, ca); }
+    this.mlum.uniforms.uSrc.value = texA; this._draw(R, this.mlum, this.la);
+    this.mlum.uniforms.uSrc.value = texB; this._draw(R, this.mlum, this.lb);
+    for (let k = 0; k < 8; k++) { this.dem.uniforms.uFld.value = this.f[this.cur].texture; this._draw(R, this.dem, this.f[this.cur ^ 1]); this.cur ^= 1; }
+    R.setRenderTarget(null); R.autoClear = ac;
+  }
+}
 
 export function transitionPass() {
   return new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, tA: { value: null }, tB: { value: null }, k: { value: 0 }, mode: { value: 0 }, time: { value: 0 }, res: { value: new THREE.Vector2(1280, 720) } },
+    uniforms: { tDiffuse: { value: null }, tA: { value: null }, tB: { value: null }, tFld: { value: null }, k: { value: 0 }, mode: { value: 0 }, time: { value: 0 }, res: { value: new THREE.Vector2(1280, 720) } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `
-      uniform sampler2D tA, tB; uniform float k, time; uniform int mode; uniform vec2 res; varying vec2 vUv;
+      uniform sampler2D tA, tB, tFld; uniform float k, time; uniform int mode; uniform vec2 res; varying vec2 vUv;
       float lum(vec3 c){ return dot(c, vec3(.299, .587, .114)); }
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -48,6 +105,12 @@ export function transitionPass() {
           float keepA = smoothstep(e * 1.3 - .3, e * 1.3, la) * (1. - smoothstep(.7, 1., e));
           float showB = smoothstep(1. - e * 1.3, 1.3 - e * 1.3, lb) * smoothstep(0., .25, e) + smoothstep(.6, 1., e);
           col = a * keepA + b * clamp(showB, 0., 1.);
+        } else if (mode == 5) {              // REGISTER: A's shapes are pushed along the warp field onto B's, B unfolds back
+          vec2 d = (texture2D(tFld, uv).rg - .5) * .5;                     // B(x) ~ A(x + d)
+          a = texture2D(tA, uv + d * e).rgb;                                // A travels toward B's shapes
+          b = texture2D(tB, uv - d * (1. - e)).rgb;                         // B starts in A's shapes and relaxes into its own
+          float kk = smoothstep(.35, .75, e);
+          col = max(mix(a, b, kk), max(a * (1. - kk), b * kk) * .85);       // stays lit through the middle
         } else {
           vec2 c = uv - .5;
           vec2 uA = rot(e * .9) * c * (1. - e * .55) + .5, uB = rot(-(1. - e) * .9) * c * (1. + (1. - e) * 1.4) + .5;

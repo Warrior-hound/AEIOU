@@ -9,12 +9,13 @@ export class World {
   constructor(scene) {
     this.group = new THREE.Group(); scene.add(this.group); this.group.visible = false;
     this.variant = 0; this.seed = Math.random() * 100; this.stage = null; this.wires = []; this._px = null; this._acc = 0;
+    this.pz = { on: false, c: [0, 0, 0], R: 6, Rm: 0, D: 42, gain: 0, suck: 0, twist: 0, glow: 0, hist: null, idx: 0 };   // set by the director
   }
   get flavors() { return this.constructor.flavors; }
   get calm() { return this.constructor.calm; }
   get name() { return this.constructor.title; }
-  wire(n, faces, width) { const w = new WireMesh(this.group, n, faces, width); this.wires.push(w); return w; }
-  lines(K, N, closed, width) { const l = new Polylines(this.group, K, N, closed, width); this.wires.push(l.w); return l; }
+  wire(n, faces, width) { const w = new WireMesh(this.group, n, faces, width); w.pz = this.pz; this.wires.push(w); return w; }
+  lines(K, N, closed, width) { const l = new Polylines(this.group, K, N, closed, width); l.w.pz = this.pz; this.wires.push(l.w); return l; }
   show(on) { this.group.visible = on; }
   vary() { this.variant++; this.seed = Math.random() * 100; }
   setMaster(m) { for (const w of this.wires) w.master = m; }

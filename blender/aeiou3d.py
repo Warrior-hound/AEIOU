@@ -487,18 +487,49 @@ def path_rose(B):            # ROSE r = cos(k th), k = 3/2: a 6-petal flower tra
 PATHS = {"step": path_step, "lissajous": path_lissajous, "pendulum": path_pendulum, "golden": path_golden, "rose": path_rose}
 
 
+# DIVES: the camera flies INTO the model and out again. Beats per trip (min, max) by style:
+#   through - straight in, lingers at the centre, out the other side        graze  - skims through the outer shell
+#   spiral  - corkscrews in around the centre and out the far side          float  - drifts in, hangs inside looking
+#                                                                                     around (a full turn), drifts out the far side
+DIVE_BEATS = {"through": (8, 16), "graze": (6, 10), "spiral": (12, 24), "float": (24, 40)}
+
+
+def _rot_about(v, axis, ang):
+    """Rodrigues rotation of vector v about a unit axis."""
+    c, s_ = math.cos(ang), math.sin(ang)
+    return v * c + np.cross(axis, v) * s_ + axis * float(np.dot(axis, v)) * (1 - c)
+
+
 class CameraRig:
     """Moves the camera on mathematical paths of the music clock, plus physical reactions:
        kick  -> dolly punch-in (critically damped spring)       snare -> roll kick, alternating side (2 vs 4)
        bass  -> FOV breathing                                    build -> spiral in + accelerate (ramps with build %)
        drop  -> DOLLY ZOOM (vertigo): distance halves while focal length follows, subject size stays fixed
-       phrase boundary -> may pick a new path; any path / clock change cross-fades over one bar (no jumps)."""
+       phrase boundary -> may pick a new path; any path / clock change cross-fades over one bar (no jumps).
+       MUSIC MOTION (x self.motion, live key M):
+       energy + bass + rhythm density -> orbit rotation speed (a drop reverses it)    every beat -> an eased turn step (x2 on the "1")
+       spectral centroid -> height (bright = high, looking down; bass-heavy = low)     bass -> dolly in     beat -> small dip
+       fly worlds: corkscrew around the flight axis with the spin, barrel roll a quarter turn on strong downbeats.
+       DIVES (live key I, Shift+I on/off): at irregular moments the camera flies INTO the model and out the other side
+       (through / graze / spiral / float); breakdowns drift inside, builds spiral in, a drop bursts back out.
+       FPV DRONE (live key F): all of the above is the drone's flight plan; the camera is a drone with momentum that
+       chases it, nose into the direction of flight, banking into turns, wide lens, prop buzz + turbulence."""
 
     def __init__(self, cam):
         self.cam = cam; self.mode = "lissajous"; self.blend = None  # (mode, B offset, B start)
         self.kick = Spring(28); self.snare = Spring(22); self.punch = Spring(10); self.buildk = Spring(3)
         self.drop_B = -99.0; self.snare_side = 1.0; self.last_snare = 0.0; self.last_phrase = None
         self.az0 = random.random() * TAU
+        # music-driven motion (see apply): rotation speed, beat turns, spectral height, bass distance, barrel roll
+        self.motion = 1.0                                  # live key M: 0.5 / 1 / 1.5 / 2 / 0
+        self.spin = 0.0; self.spin_dir = 1.0; self.spin_rate = 0.0; self.prev_B = None; self.last_beat = None
+        self.turn_tgt = 0.0; self.turn = Spring(7)         # beat-locked turns: a quick eased step on every beat
+        self.roll_tgt = 0.0; self.rollacc = Spring(5)      # fly worlds: barrel roll a quarter turn on strong downbeats
+        self.bright = Spring(1.2); self.bassS = Spring(2.5); self.energyS = Spring(1.0); self.rhythm = Spring(.8)
+        # dives into the models (live key I = dive now, Shift+I = automatic dives on/off)
+        self.dives_on = True; self.dive = None; self.next_dive = 12.0; self.dive_world = None; self.prev_state = None
+        # FPV drone (live key F): the camera is a drone with momentum chasing the music path
+        self.fpv = True; self.dp = None; self.dv = np.zeros(3); self.dfwd = None; self.bankS = Spring(4); self.tacc = 0.0
 
     def set_mode(self, B, mode=None, offset=0.0, instant=False):
         mode = mode or random.choice([m for m in PATHS if m != self.mode])
@@ -510,10 +541,18 @@ class CameraRig:
 
     def on_drop(self, B):
         self.drop_B = B; self.set_mode(B, instant=True); self.az0 += GOLDEN
+        self.spin_dir = -self.spin_dir                     # the drop reverses the rotation
+        if self.dive is not None and "burst" not in self.dive:
+            self.dive["burst"] = B                         # a drop bursts the camera back out of the model
 
     def on_resync(self, B, offset):
         """The beat clock re-anchored (track change / reactor fix): blend from the old timeline to the new."""
         self.blend = (self.mode, offset, B)
+        if self.dive is not None:                          # a running dive keeps its progress across the jump
+            self.dive["B0"] -= offset
+            if "burst" in self.dive:
+                self.dive["burst"] -= offset
+        self.next_dive -= offset; self.prev_B = None
 
     def sample(self, B):
         p = PATHS[self.mode](B)
@@ -527,6 +566,96 @@ class CameraRig:
                 p = tuple(x + (y - x) * k for x, y in zip(q, p))
         return p
 
+    # ---------------------------------------------------------------------------------------------- dives
+    def schedule_dive(self, B, after=0.0):
+        """Irregular gaps (never a fixed period), sometimes starting off the downbeat."""
+        gap = random.choices([3, 6, 10, 14, 22, 30, 44], [1, 3, 3, 3, 2, 2, 1])[0] + random.choice([0, 0, 0, .5, 1.5, 2.5])
+        self.next_dive = B + after + gap
+
+    def plan_dive(self, B, F, kind=None):
+        if kind is None:
+            W = {"through": 3.0, "graze": 2.0, "spiral": 1.5, "float": 1.0}
+            st = F["state"]
+            if st == "breakdown":
+                W.update(float=6.0, through=1.0, graze=.5)           # breakdowns: long trance floats inside
+            elif st == "build":
+                W.update(spiral=5.0, float=.3)                        # builds: corkscrew in
+            elif st == "drop":
+                W.update(through=4.0, graze=3.0, float=.2)            # peaks: fast punches through
+            ks = list(W); kind = random.choices(ks, [W[k] for k in ks])[0]
+        lo, hi = DIVE_BEATS[kind]
+        beats = float(random.randrange(lo, hi + 1, 2))
+        if F.get("bpm", 120) > 0 and F["energy"] < .5:
+            beats *= 1.25                                             # calm music: slower trips
+        self.dive = {"kind": kind, "B0": B, "beats": beats, "dir": None, "phi": random.random() * TAU,
+                     "turns": random.choice([1, 1, 2]) * random.choice([-1, 1]), "sign": random.choice([-1, 1])}
+        print(f"[aeiou3d] camera dive: {kind} ({beats:.0f} beats)", flush=True)
+
+    def _dive_weight(self, B):
+        d = self.dive
+        w = min(smooth(clamp((B - d["B0"]) / 2.0)), smooth(clamp((d["B0"] + d["beats"] - B) / 3.0)))
+        if "burst" in d:
+            w = min(w, 1 - smooth(clamp((B - d["burst"]) / 1.5)))
+        return w
+
+    def _dive_orbit(self, B, t, pos, R):
+        """Pose of the current dive for an orbit world: (position, look point, weight, depth inside 0..1)."""
+        d = self.dive
+        s = clamp((B - d["B0"]) / d["beats"])
+        if d["dir"] is None:                                          # starts exactly where the camera is
+            v = pos - t; D0 = float(np.linalg.norm(v)) + 1e-9
+            d["dir"] = v / D0; d["D0"] = D0
+            e1 = np.cross(d["dir"], (0.0, 0.0, 1.0))
+            if np.linalg.norm(e1) < 1e-3:
+                e1 = np.cross(d["dir"], (1.0, 0.0, 0.0))
+            e1 /= np.linalg.norm(e1); d["e1"] = e1; d["e2"] = np.cross(d["dir"], e1)
+        dir0, D0, e1, e2, k = d["dir"], d["D0"], d["e1"], d["e2"], d["kind"]
+        tau = s - .85 * math.sin(4 * math.pi * s) / (4 * math.pi)    # slow at the ends AND in the middle: lingers inside
+        lat = np.zeros(3); look_rot = 0.0
+        if k == "float":
+            fi, fo, Din = .28, .72, .1 * R
+            if s < fi:
+                dd = D0 + (Din - D0) * smooth(s / fi)
+            elif s < fo:
+                dd = Din - 2 * Din * (s - fi) / (fo - fi)             # drift slowly across the centre
+            else:
+                dd = -Din + (-.8 * D0 + Din) * smooth((s - fo) / (1 - fo))
+            look_rot = TAU * d["turns"] * smooth(clamp((s - fi) / (fo - fi)))   # look all around, facing forward again to exit
+            wob = math.sin(math.pi * s)
+            lat = (e1 * math.sin(TAU * B / 23 + d["phi"]) + e2 * math.cos(TAU * B / 31)) * .18 * R * wob
+        else:
+            dd = D0 * (1 - 1.8 * tau)
+            if k == "graze":                                          # a chord through the shell, not the centre
+                lat = (e1 * math.cos(d["phi"]) + e2 * math.sin(d["phi"])) * .55 * R * math.sin(math.pi * s) ** .5
+            elif k == "spiral":
+                ang = d["phi"] + TAU * 2 * d["turns"] * tau
+                lat = (e1 * math.cos(ang) + e2 * math.sin(ang)) * .4 * R * math.sin(math.pi * s)
+        if dd < 0 and not d.get("flipped"):
+            d["flipped"] = True; self.az0 += math.pi                 # came out the far side: the orbit continues from there
+        p = t + dir0 * dd + lat
+        fwd = -dir0
+        if look_rot:
+            fwd = _rot_about(fwd, np.array([0.0, 0.0, 1.0]), look_rot)
+        # on the way out: turn round (yaw, no flip) to watch the model you just flew through
+        back = smooth(clamp((s - .72) / .25)) if k == "float" else smooth(clamp((s - .5) / .4))
+        if back > 0:
+            fwd = _rot_about(fwd, np.array([0.0, 0.0, 1.0]), math.pi * back)
+            to_t = t - p; nt = float(np.linalg.norm(to_t))
+            if nt > 1e-3:
+                fwd = fwd * (1 - back * back) + (to_t / nt) * back * back
+                fwd /= float(np.linalg.norm(fwd)) + 1e-9
+        depth = clamp(1 - abs(dd) / max(R, 1e-3)) if np.linalg.norm(lat) < R else 0.0
+        return p, p + fwd * 6.0, self._dive_weight(B), depth
+
+    def _dive_fly(self, B, r_, u_, rf):
+        """Fly worlds: slide out through the tunnel wall / above or under the horizon, and back in."""
+        d = self.dive
+        s = clamp((B - d["B0"]) / d["beats"])
+        tau = s - .85 * math.sin(4 * math.pi * s) / (4 * math.pi)
+        m = math.sin(math.pi * tau) ** 2
+        ang = d["phi"] if rf >= .8 else d["sign"] * math.pi / 2       # tunnels: any side; horizons: up into the sky / down under
+        return (r_ * math.cos(ang) + u_ * math.sin(ang)) * 5.5 * m, self._dive_weight(B)
+
     def apply(self, stage, F, B, dt, D):
         if not stage:
             return
@@ -537,7 +666,49 @@ class CameraRig:
         self.last_phrase = ph
         a, u, v, w, roll = self.sample(B)
         amp = .45 + .55 * clamp(F["energy"] * 1.3)                    # breakdowns move less
-        # physical layers
+        M = self.motion
+        # ---- music-driven layers ------------------------------------------------------------------
+        dB = 0.0 if self.prev_B is None else clamp(B - self.prev_B, 0.0, 1.0)
+        self.prev_B = B
+        E = self.energyS.step(F["energy"], dt)
+        bs = self.bassS.step(clamp(F["bass"]), dt)
+        spec = F.get("spectrum")                                       # spectral centroid: where the sound "sits"
+        if spec is not None and len(spec) and float(np.sum(spec)) > 1e-4:
+            sp = np.asarray(spec, float); cen = float(np.dot(np.arange(len(sp)), sp) / np.sum(sp)) / (len(sp) - 1)
+        else:
+            cen = clamp(.5 * F["high"] + .3 * F["mid"] + .1)
+        br = self.bright.step(clamp((cen - .3) * 2.5, -1.0, 1.0), dt)  # bright music -> camera rises, bass-heavy -> low angle
+        dens = self.rhythm.step(clamp(F["hat_env"] * .6 + F["snare_env"] * .4 + F["kick_env"] * .3), dt)   # rhythmic density
+        # 1. ROTATION SPEED follows the music: energy + bass + busy rhythm push the orbit round, breakdowns drift
+        self.spin_rate = TAU / 32 * (.15 + .9 * E + .6 * bs + .4 * dens) * M
+        self.spin += self.spin_dir * self.spin_rate * dB
+        # 2. BEAT TURNS: on every beat a quick eased step of rotation (twice as big on the bar's "1")
+        bi = math.floor(B)
+        if self.last_beat is not None and bi != self.last_beat and F["state"] != "breakdown":
+            down = F.get("bar_beat", bi % 4) == 0
+            self.turn_tgt += self.spin_dir * TAU / 40 * (.3 + .9 * E) * (2.0 if down else 1.0) * M
+            if down and E > .6:                                        # fly worlds: barrel-roll a quarter turn
+                self.roll_tgt += self.spin_dir * TAU / 4 * M * (1 if (bi // 4) % 2 == 0 else .5)
+        self.last_beat = bi
+        if self.last_phrase is not None and math.floor(B / 32) != self.last_phrase and random.random() < .25:
+            self.spin_dir = -self.spin_dir                             # sometimes a new phrase turns the other way
+        turn = self.turn.step(self.turn_tgt, dt)
+        rollacc = self.rollacc.step(self.roll_tgt, dt)
+        # ---- dives into the model: irregular timing, the music picks the style
+        if D is not None and D.cur is not self.dive_world:          # new world: no dive straight away
+            self.dive_world = D.cur; self.dive = None; self.schedule_dive(B, 4); self.dp = None
+        st = F["state"]
+        if self.dive is None and M > 0 and self.dives_on:
+            if st == "breakdown" and self.prev_state not in (None, "breakdown") and random.random() < .7:
+                self.plan_dive(B, F, "float")                         # the breakdown starts: drift into the model
+            elif B >= self.next_dive:
+                self.plan_dive(B, F)
+        self.prev_state = st
+        if self.dive is not None and (B - self.dive["B0"] >= self.dive["beats"]
+                                      or ("burst" in self.dive and B - self.dive["burst"] >= 1.5)):
+            self.dive = None; self.schedule_dive(B, 2)
+        bounce = .07 * E * math.exp(-6 * (B % 1)) * M                  # the camera dips on every beat
+        # ---- physical layers
         kick = self.kick.step(F["kick_env"] * (.4 + .6 * F["energy"]), dt)
         if F["snare_env"] > .8 and B - self.last_snare > 1.0:
             self.snare_side = -self.snare_side; self.last_snare = B
@@ -549,25 +720,92 @@ class CameraRig:
         lens = stage["lens"] * (1 - .06 * F["bass"])
         if stage["kind"] == "orbit":
             el0, ela = stage["el"]
-            el = clamp(el0 + v * ela * amp + build * .5, -1.35, 1.45)
-            dist = stage["dist"] * (1 + (w - 1) * amp) * (1 - .06 * kick) * (1 - .4 * build) * (1 - .5 * vertigo)
-            az = self.az0 + a + spiral
+            el = clamp(el0 + v * ela * amp + build * .5 + .45 * br * M - bounce, -1.35, 1.45)
+            dist = (stage["dist"] * (1 + (w - 1) * amp) * (1 - .06 * kick) * (1 - .4 * build) * (1 - .5 * vertigo)
+                    * (1 - .16 * bs * M) * (.62 if self.fpv else 1.0))  # bass pulls the camera in; the drone flies close
+            az = self.az0 + a + spiral + self.spin + turn
             t = np.asarray(stage["target"], float)
             pos = t + dist * np.array([math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)])
-            rl = roll * stage.get("roll", .5) * amp + .05 * snare + .3 * build * math.sin(TAU * B / 8)
-            look_at(self.cam, pos, t, roll=rl)
+            rl = (roll * stage.get("roll", .5) * amp + .05 * snare + .3 * build * math.sin(TAU * B / 8)
+                  + .12 * M * math.sin(self.spin * .5))
+            look = t
+            if self.dive is not None:
+                R = stage.get("R", stage["dist"] * .42)               # rough model radius
+                dp, dl, dw, depth = self._dive_orbit(B, t, pos, R)
+                pos = pos + (dp - pos) * dw; look = t + (dl - t) * dw
+                lens *= 1 - .4 * depth * dw                           # wide-angle inside: immersive
+                rl = rl * (1 - dw) + dw * .5 * depth * math.sin(TAU * B / 16)   # slow trance roll inside
+            cam_pose = (pos, look, rl, (0.0, 0.0, 1.0), t)
             lens *= (1 - .5 * vertigo)                                # dolly zoom: f follows distance
         else:
             P = np.asarray(stage["pos"], float); L = np.asarray(stage["look"], float)
             up = stage.get("up", (0, 0, 1))
             r_, u_, f_ = frame_of(P, L, up)
             sx, sy, sz = stage["sway"]
-            pos = P + r_ * (u * sx * amp) + u_ * (v * sy * amp) + f_ * (w - 1 + kick * .5 + 3 * vertigo + 2 * build) * max(sz, 1)
-            look = L + r_ * (u * sx * amp * .35) + u_ * (v * sy * amp * .35)
-            rl = (roll + .3 * u * amp) * stage.get("roll", .5) + .06 * snare + build * .6 * math.sin(TAU * B / 4)
-            look_at(self.cam, pos, look, roll=rl, up=up)
+            ca = .85 * M * (.4 + .6 * E)                               # corkscrew: circle around the flight axis with the spin
+            cu, cv = math.cos(2 * self.spin + turn), math.sin(2 * self.spin + turn)
+            pos = (P + r_ * ((u * amp + cu * ca) * sx) + u_ * ((v * amp + cv * ca - bounce * 3) * sy)
+                   + f_ * (w - 1 + kick * .5 + 3 * vertigo + 2 * build) * max(sz, 1))
+            look = L + r_ * (u * sx * amp * .35 - cu * ca * sx * .3) + u_ * (v * sy * amp * .35 - cv * ca * sy * .3)
+            rf = stage.get("roll", .5)
+            spinroll = (rollacc + .5 * turn) if rf >= .8 else .35 * M * math.sin(rollacc * .5 + self.spin)   # tunnels barrel-roll, horizons tilt
+            rl = (roll + .3 * u * amp) * rf + .06 * snare + build * .6 * math.sin(TAU * B / 4) + spinroll
+            if self.dive is not None:
+                off, dw = self._dive_fly(B, r_, u_, rf)
+                pos = pos + off * dw; look = look + off * .25 * dw
+            cam_pose = (pos, look, rl, up, L)
             lens *= (1 - .45 * vertigo)                               # vertigo: rush in + widen
-        self.cam.data.lens = max(8.0, lens)
+        pos, look, rl, up, anchor = cam_pose
+        if self.fpv:
+            pos, look, rl, lens = self._drone(pos, look, rl, lens, dt, E, F, anchor)
+        look_at(self.cam, pos, look, roll=rl, up=up)
+        self.cam.data.lens = max(9.0, lens)
+
+    def _drone(self, goal, look, rl, lens, dt, E, F, anchor):
+        """First-person drone: a body with momentum chases the music path; the nose leads into the direction of
+        flight, it banks into turns, pitches with throttle, buzzes with the props and rides the air. Wide FPV lens."""
+        goal = np.asarray(goal, float); look = np.asarray(look, float)
+        if self.dp is None or dt <= 0:
+            self.dp = goal.copy(); self.dv = np.zeros(3); self.dfwd = None; self.bankS.x = self.bankS.v = 0.0
+        w = 4.5                                                       # inertia: critically damped chase (no overshoot)
+        n = max(1, int(math.ceil(w * dt / .04))); h = dt / max(n, 1)
+        acc = np.zeros(3)
+        for _ in range(n):
+            a = w * w * (goal - self.dp) - 2 * w * self.dv
+            self.dv = self.dv + a * h; self.dp = self.dp + self.dv * h; acc += a / n
+        speed = float(np.linalg.norm(self.dv))
+        to_l = look - self.dp; nl = float(np.linalg.norm(to_l)); to_l = to_l / nl if nl > 1e-6 else np.array([0.0, 1.0, 0.0])
+        lead = .75 * clamp((speed - 1.5) / 9.0)                       # fast = nose points where it flies...
+        if speed > 1e-3:                                              # ...unless that is away from what it is filming
+            lead *= smooth(clamp((float(np.dot(self.dv / speed, to_l)) + .2) / 1.0))
+        fwd = to_l if speed < 1e-3 else to_l * (1 - lead) + self.dv / speed * lead
+        fwd = fwd / (float(np.linalg.norm(fwd)) + 1e-9)
+        to_a = np.asarray(anchor, float) - self.dp; na = float(np.linalg.norm(to_a))
+        if na > 1.5:                                                  # keep the model in frame: nose <= 55 deg off its centre
+            to_a /= na; c = float(np.dot(fwd, to_a)); cmax = math.cos(math.radians(55))
+            if c < cmax:
+                perp = fwd - to_a * c; npp = float(np.linalg.norm(perp))
+                perp = perp / npp if npp > 1e-6 else np.cross(to_a, (0.0, 0.0, 1.0))
+                fwd = to_a * cmax + perp * math.sin(math.radians(55))
+        if self.dfwd is None:
+            self.dfwd = fwd
+        k = 1 - math.exp(-dt * 7)
+        self.dfwd = self.dfwd + (fwd - self.dfwd) * k; self.dfwd = self.dfwd / (float(np.linalg.norm(self.dfwd)) + 1e-9)
+        right = np.cross(self.dfwd, (0.0, 0.0, 1.0)); nr = float(np.linalg.norm(right))
+        right = right / nr if nr > 1e-4 else np.array([1.0, 0.0, 0.0])
+        bank = self.bankS.step(clamp(-.06 * float(np.dot(acc, right)), -.9, .9), dt)   # coordinated turn: bank into the curve
+        thr = float(np.dot(acc, self.dfwd))                            # throttle: nose dips accelerating, lifts braking
+        nose = self.dfwd + np.array([0.0, 0.0, -1.0]) * clamp(.01 * thr, -.18, .22)
+        self.tacc += dt; t = self.tacc
+        buzz = .004 + .012 * E + .02 * F["hat_env"]                    # prop vibration (hats rattle it)
+        turb = .05 * (.4 + E)                                          # air turbulence, slow
+        jit = (np.array([math.sin(t * 9.1) + .5 * math.sin(t * 23.7), math.sin(t * 7.3 + 1) + .5 * math.sin(t * 19.1),
+                         math.sin(t * 8.3 + 2) + .4 * math.sin(t * 17.9)]) * buzz
+               + np.array([math.sin(t * .9), math.sin(t * 1.3 + .5), .6 * math.sin(t * 1.1 + 1.2)]) * turb)
+        p = self.dp + jit
+        lk = p + nose * 8.0 + jit * 2.0
+        lens = clamp(lens * .6, 12.0, 18.0) * (1 - .15 * clamp(speed / 20.0))   # wide FPV lens, widens with speed
+        return p, lk, .35 * rl + bank + 1.5 * buzz * math.sin(t * 15.3), lens
 
 
 # ============================================================================ the 3D worlds
@@ -954,11 +1192,14 @@ class Spectrum(World3D):
         self.stage = dict(kind="orbit", target=(0, 0, 0), dist=22, el=(.65, .4), lens=28, roll=.6)
 
 
-_MORE = os.path.join(HERE, "worlds_more.py")          # 10 designs + 5 real-life objects (runs in this namespace)
+_MORE = os.path.join(HERE, "worlds_more.py")          # 10 more pattern designs (runs in this namespace)
 exec(compile(open(_MORE, encoding="utf-8").read(), _MORE, "exec"))
-_PROPS = os.path.join(HERE, "props.py")               # party props with physics (rain / zero-g / fireworks)
-exec(compile(open(_PROPS, encoding="utf-8").read(), _PROPS, "exec"))
-WORLDS = [Tunnel, Mandala, CubeField, Polyhedra, Lasers, Terrain, Spectrum] + MORE_WORLDS + PROP_WORLDS
+# Patterns only: the real-life objects (DJ decks, sound system, disco ball, ferris wheel, jellyfish) and the party props
+# with physics (props.py: rain / zero-g / fireworks + the bottle pack) are no longer part of the show.
+_ENCL = os.path.join(HERE, "enclosure.py")            # the huge patterned shell around every world (camera stays inside)
+exec(compile(open(_ENCL, encoding="utf-8").read(), _ENCL, "exec"))
+DESIGNS_MORE = [W for W in MORE_WORLDS if W.name not in ("DJ DECKS", "SOUND SYSTEM", "DISCO BALL", "FERRIS WHEEL", "JELLYFISH")]
+WORLDS = [Tunnel, Mandala, CubeField, Polyhedra, Lasers, Terrain, Spectrum] + DESIGNS_MORE
 
 
 # ============================================================================ director
@@ -975,6 +1216,7 @@ class Director:
         self.last_bar = -1; self.pending = None
         self.B = None; self.tprev = None; self.rig = CameraRig(cam)
         self.auto = True; self.hold_bar = -10 ** 9        # live keys: auto director on/off, hold after a manual pick
+        self.encl = Enclosure()                           # the big shell around everything (key E / Shift+E)
         for w in worlds:
             w.show(w is self.cur)
 
@@ -1095,6 +1337,8 @@ class Director:
         self.master = master
         self.cur.update(F, self, self.cam, now)
         self.rig.apply(self.cur.stage, F, self.B, dt, self)
+        self.encl.update(F, self, now, dt)
+        self.encl.contain(self.cam)
         for ob in self.cur.coll.objects:
             if not ob.get("aeiou_own"):                  # prop objects set their own colour (x master)
                 ob.color = (1, 1, 1, master)
@@ -1115,9 +1359,8 @@ class Show:
         self.demo = DemoSong()
         self.reactor = None
         self.source = "demo"
-        n0, nm = 7, len(MORE_WORLDS)
-        self.groups = [("classic", 0, n0), ("designs", n0, n0 + 10), ("objects", n0 + 10, n0 + nm),
-                       ("props", n0 + nm, len(self.worlds))]
+        n0 = 7
+        self.groups = [("classic", 0, n0), ("designs", n0, len(self.worlds))]
         self.hud = {"on": True, "help": False, "msg": "", "t": -99.0, "last": None}
         self.F = None
 
@@ -1175,6 +1418,25 @@ class Show:
             self.say("AUTO director ON - follows the music" if D.auto else "AUTO director OFF - you choose", now); return True
         elif k == "C":
             D.rig.set_mode(D.B or 0.0); self.say("camera path: " + D.rig.mode, now); return True
+        elif k == "I":
+            if shift:
+                D.rig.dives_on = not D.rig.dives_on; self.say("dives into the models " + ("ON" if D.rig.dives_on else "OFF"), now)
+            elif self.F is not None:
+                D.rig.plan_dive(D.B or 0.0, self.F); self.say("dive: " + D.rig.dive["kind"], now)
+            return True
+        elif k == "E":
+            if shift:
+                D.encl.show(not D.encl.on); self.say("enclosure " + ("ON" if D.encl.on else "OFF"), now)
+            else:
+                D.encl.morph(D.B or 0.0, 4.0); self.say("enclosure: new shape", now)
+            return True
+        elif k == "F":
+            D.rig.fpv = not D.rig.fpv; D.rig.dp = None
+            self.say("FPV drone camera " + ("ON" if D.rig.fpv else "OFF (cinema camera)"), now); return True
+        elif k == "M":
+            ms = [.5, 1.0, 1.5, 2.0, 0.0]
+            D.rig.motion = ms[(ms.index(D.rig.motion) + 1) % len(ms)] if D.rig.motion in ms else 1.0
+            self.say(f"camera motion x{D.rig.motion:g}" + ("  (paths only)" if D.rig.motion == 0 else ""), now); return True
         elif k == "V":
             D.cur.vary(); D.pal.set(D.flavor or "psy", now); self.say(D.cur.name + "  - variation", now); return True
         elif k in ("RET", "NUMPAD_ENTER", "D"):
@@ -1247,9 +1509,9 @@ def _setup_view():
         break
 
 
-HELP = ["RIGHT / LEFT   next / previous world          UP / DOWN   jump group (classic, designs, objects, props)",
-        "1-9, 0   world 1-10     Shift+digit 11-20     Ctrl+digit 21-25          SPACE   random world",
-        "A   auto director on/off          C   new camera path          V   variation + palette",
+HELP = ["RIGHT / LEFT   next / previous world          UP / DOWN   jump group (classic, designs)",
+        "1-9, 0   world 1-10     Shift+digit 11-17          SPACE   random world",
+        "A   auto director on/off      C   new camera path      M   camera motion x0.5/1/1.5/2/off      I   dive into the model (Shift+I auto on/off)      F   FPV drone on/off      E   new shell shape (Shift+E on/off)      V   variation + palette",
         "ENTER or D   drop          H   hide text          F1 or /   this help          Ctrl+Alt+Space   Blender UI"]
 
 
@@ -1319,7 +1581,7 @@ def _start_controls():
     _SHOW.hud["help"] = True
     _SHOW.say("AEIOU 3D  -  " + _SHOW.world_label(_SHOW.director.cur))
     bpy.app.timers.register(lambda: (_SHOW.hud.update(help=False), None)[1], first_interval=10.0)
-    print("[aeiou3d] live keys on: arrows / numbers / Space / A / C / V / Enter / H / F1", flush=True)
+    print("[aeiou3d] live keys on: arrows / numbers / Space / A / C / M / I / F / E / V / Enter / H / F1", flush=True)
 
 
 _stats = {"n": 0, "t0": 0.0}
@@ -1333,7 +1595,7 @@ def _timer():
         _stats["n"] += 1
         if now - _stats["t0"] > 5:
             fps = _stats["n"] / (now - _stats["t0"]) if _stats["t0"] else 0
-            print(f"[aeiou3d] {F['source']:7s} bpm={F['bpm']:.0f} {F['flavor']:6s} {F['state']:9s} world={_SHOW.director.cur.name:10s} cam={_SHOW.director.rig.mode:9s} ticks/s={fps:.0f}", flush=True)
+            print(f"[aeiou3d] {F['source']:7s} bpm={F['bpm']:.0f} {F['flavor']:6s} {F['state']:9s} world={_SHOW.director.cur.name:10s} cam={_SHOW.director.rig.mode:9s} spin={_SHOW.director.rig.spin_rate * F['bpm'] / 60 * 57.3:3.0f}deg/s ticks/s={fps:.0f}", flush=True)
             _stats["n"] = 0; _stats["t0"] = now
     except Exception as e:
         import traceback; traceback.print_exc(); sys.stdout.flush()
