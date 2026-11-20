@@ -5,14 +5,13 @@ hears the music with no delay. Only small event messages cross the network (a fe
 Use a private network: a phone hotspot or your laptop's Windows hotspot, not crowded venue Wi-Fi.
 
 Build/refresh this folder on the show laptop:  `reactor\.venv\Scripts\python reactor\dj_bundle\make_bundle.py D:\aeiou_dj`
-(committed reactor code only + Windows packages). Copy the folder to the DJ laptop (USB stick / network share).
-Never copy a `.venv` folder between machines - each laptop runs its own setup.
+(committed reactor code only + a portable Python with everything installed). Copy the folder to the DJ laptop
+(USB stick / network share).
 
-## DJ laptop = Windows
-1. Install **Python 3.12** from python.org (tick "Add python.exe to PATH").
-2. Double-click `setup_windows.bat` (offline, ~1 min).
-3. Double-click `start_windows.bat`. It prints the laptop's address (IPv4). If the firewall asks: allow on private networks.
-   It listens to the laptop's default output (loopback), so whatever the DJ software plays is heard.
+## DJ laptop = Windows: one click
+Double-click `START_REACTOR.bat`. Nothing to install. It shows the address to use; the first time, Windows asks
+about network access - click Allow. Keep the window open while playing. It hears whatever the laptop plays
+(the default output, loopback).
 
 ## DJ laptop = Mac
 1. Install **Python 3.12** from python.org and **BlackHole 2ch** (free: existential.audio/blackhole).
