@@ -112,14 +112,18 @@ class Renderer {
   want(i){ const P = this.gens[i]; if(P && P.lazy && !P.p && !P.q){ P.q = 1; this.compQ.push(i); } }
   prioritize(idx){ idx.forEach(i => this.want(i)); }
   prime(idx){ idx.forEach(i => this._start(i)); idx.forEach(i => { const P = this.gens[i]; if(P && P.p) this.check(P); }); }   // start-up set: compiled now (blocking, small)
-  tick(){                                                       // background queue: a few new compiles per frame, wanted ones first
-    let n = this.par ? 6 : 1;
-    if(this.par){ let pend = 0; for(const P of this.gens) if(P.lazy && P.p && !P.checked && !this.ready(P)) pend++; if(pend >= 24) return; n = Math.min(n, 24 - pend); }   // poll first (non-blocking), so finished ones free their slots
-    else { const P = this.gens.find(P => P.lazy && P.p && !P.checked); if(P){ this.check(P); return; } }   // no extension: finish one per frame (blocking), then start the next
-    while(n > 0){
+  tick(){                                                       // background queue, gentle: the CPU-heavy part (ANGLE -> HLSL -> D3D compiler) must never be felt
+    const now = performance.now(), dt = now - (this.lastTick || now); this.lastTick = now;
+    if(dt > 25) this.calmUntil = now + 600;                     // a slow frame (< 40 fps): back off for a moment
+    const calm = now < (this.calmUntil || 0) && now - (this.lastStart || 0) < 2000;   // ...but never stall: on a machine that is always slow, one every 2 s
+    let pend = 0;
+    if(this.par){ for(const P of this.gens) if(P.lazy && P.p && !P.checked && !this.ready(P)) pend++; }   // poll first (non-blocking), so finished ones free their slot
+    else { const P = this.gens.find(P => P.lazy && P.p && !P.checked); if(P){ if(!calm){ this.check(P); this.lastStart = now; } return; } }   // no extension: finish one (blocking) when frames are smooth
+    if(pend >= 2 || calm) return;        // at most 2 compiling at once, one new start per frame
+    for(;;){
       let i = this.compQ.length ? this.compQ.shift() : -1;
       if(i < 0){ while(this.compNext < this.gens.length && !(this.gens[this.compNext].lazy && !this.gens[this.compNext].p)) this.compNext++; if(this.compNext >= this.gens.length) return; i = this.compNext; }
-      const P = this.gens[i]; if(P && P.lazy && !P.p){ this._start(i); n--; }
+      const P = this.gens[i]; if(P && P.lazy && !P.p){ this._start(i); this.lastStart = now; return; }
     }
   }
   compiledCount(){ let c = 0, t = 0; for(const P of this.gens){ if(P.stroke) continue; t++; if(P.checked && P.ok) c++; } return [c, t]; }
