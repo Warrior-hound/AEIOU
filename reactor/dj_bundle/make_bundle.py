@@ -40,9 +40,7 @@ def main():
         if f.endswith(".command"):                                   # macOS bash breaks on CRLF line ends
             p = os.path.join(out, f)
             with open(p, "rb") as fh:
-                b = fh.read().replace(b"
-", b"
-")
+                b = fh.read().replace(b"\r\n", b"\n")
             with open(p, "wb") as fh:
                 fh.write(b)
     wh = os.path.join(out, "wheels")
