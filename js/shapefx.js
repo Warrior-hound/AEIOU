@@ -1217,7 +1217,7 @@ function setU(P, st, sfx, g, ps, first){
   gl.uniform3fv(u('u_c1'), sfx.c1); gl.uniform3fv(u('u_c2'), sfx.c2); gl.uniform3fv(u('u_ca'), sfx.ca);
   // white full-shape flash only on big moments (drop / kick return / party start), on the drop beat itself
   const wAge = st.beatPos - (sfx.wt || -99);
-  gl.uniform1f(u('u_white'), first && wAge >= 0 && wAge < 1.5 ? .85 * Math.exp(-wAge * 3.2) : 0);
+  gl.uniform1f(u('u_white'), first ? Math.max(wAge >= 0 && wAge < 1.5 ? .85 * Math.exp(-wAge * 3.2) : 0, st.strobe || 0) : 0);   // + the STROBE (S): mapped shapes flash with the show
   gl.uniform1f(u('u_amt'), st.master === undefined ? 1 : st.master);
   gl.uniform1f(u('u_alpha'), first && g.opaque ? 1 : 0);
   gl.uniform1f(u('u_ember'), first && info.edge ? (st.ember || 0) : 0);
