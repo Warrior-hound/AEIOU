@@ -108,11 +108,29 @@ function newShape(out, pts, kind){
   s.center = centroid(s.pts);
   return s;
 }
+// show-surface roles from where the shapes sit on the projector picture: the topmost = ceiling, the biggest other = main wall, the rest = side
+function autoRoles(out){
+  const sh = L.outputs[out].shapes.filter(x => x.content === 'surface' && x.pts.length === 4 && !x.surfManual);
+  if(!sh.length) return;
+  const cy = x => x.pts.reduce((a, p) => a + p[1], 0) / 4;
+  const area = x => Math.abs(x.pts.reduce((a, p, i) => { const q = x.pts[(i + 1) % 4]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+  const top = sh.length >= 3 ? sh.slice().sort((a, b) => cy(a) - cy(b))[0] : null;
+  const walls = sh.filter(x => x !== top).sort((a, b) => area(b) - area(a));
+  if(top) top.surf = 'ceiling';
+  walls.forEach((x, i) => { x.surf = i === 0 ? 'main' : 'side'; });
+}
+function wallsToShow(){                                    // one click: every 4-corner shape of every output plays the show
+  snapshot(); let n = 0;
+  L.outputs.forEach((o, i) => { o.shapes.forEach(x => { if(x.pts.length === 4 && x.content !== 'black'){ x.content = 'surface'; x.fill = 'show'; n++; } }); autoRoles(i); });
+  push(); buildSide(); toast(n + ' shapes now play the show (roles: ceiling / main / side - change any in the side panel)');
+}
 function addShape(out, pts, kind){
   if(pts.length < 3) return;
   snapshot();
   const s = newShape(out, pts, kind);
+  if(s.pts.length === 4 && S.newContent === 'pattern' && !S.contentPicked){ s.content = 'surface'; s.fill = 'show'; }   // DEFAULT: a 4-corner shape is a wall / ceiling playing the show
   L.outputs[out].shapes.push(s);
+  if(s.content === 'surface') autoRoles(out);
   S.sel = s.id; S.vsel = -1;
   push(); buildSide();
   toast(kind + ' -> ' + CONTENT[s.content].name);
@@ -344,7 +362,7 @@ window.addEventListener('keydown', e => {
     case 'h': if(sel){ snapshot(); sel.s.hidden = !sel.s.hidden; push(); buildSide(); } break;
     case 'o': if(sel){ L.solo = L.solo === sel.s.id ? null : sel.s.id; push(); buildSide(); } break;
     case 'tab': { const A = allShapes(); if(A.length){ const i = A.findIndex(x => x.s.id === S.sel); S.sel = A[(i + (e.shiftKey ? A.length - 1 : 1)) % A.length].s.id; S.vsel = -1; buildSide(); } e.preventDefault(); break; }
-    case '1': case '2': case '3': case '4': case '5': case '6': if(sel){ setContent(sel.s, CONTENT_KEYS[+k - 1]); } else { S.newContent = CONTENT_KEYS[+k - 1]; buildSide(); } break;
+    case '1': case '2': case '3': case '4': case '5': case '6': if(sel){ setContent(sel.s, CONTENT_KEYS[+k - 1]); } else { S.newContent = CONTENT_KEYS[+k - 1]; S.contentPicked = true; buildSide(); } break;
   }
 });
 window.addEventListener('keyup', e => { if(e.code === 'Space') S.space = false; });
@@ -393,7 +411,8 @@ function buildSide(){
   if(!L) return;
   const el = $('side'), sel = S.sel && findShape(S.sel), s = sel && sel.s;
   const cur = s ? (s.content || 'fx') : S.newContent;
-  let h = `<h3>${s ? 'Content of "' + esc(s.name) + '"' : 'Content for new shapes'}</h3><div class="cards">` +
+  let h = `<div class="row"><button id="wallsShow" title="every 4-corner shape becomes a show surface (ceiling / main / side picked automatically) - the 3 screens play the show with all its smooth transitions">Walls &rarr; show</button></div>` +
+    `<h3>${s ? 'Content of "' + esc(s.name) + '"' : 'Content for new shapes'}</h3><div class="cards">` +
     CONTENT_KEYS.map((k, i) => `<button class="card${cur === k ? ' on' : ''}" data-c="${k}"><b>${i + 1}. ${CONTENT[k].name}</b><span>${CONTENT[k].desc}</span></button>`).join('') + '</div>';
   if(s){
     const gens = (FA.GENS || []).map((g, i) => ({ g, i })).filter(x => !x.g.text && !x.g.world && !x.g.tex);
@@ -423,12 +442,13 @@ function buildSide(){
   h += `<h3>Keys</h3><div class="lbl" style="text-transform:none;line-height:1.6">S select &middot; V projectors align/live &middot; K corner-pin &middot; P pen &middot; F freehand &middot; R rect &middot; E ellipse &middot; G polygon &middot; T stream path<br>
     Shift = square / circle / 15&deg; &middot; Alt = no magnet &middot; dbl-click edge adds vertex, vertex removes it<br>arrows nudge 1 px (Shift 10) &middot; Ctrl Z / Y &middot; Ctrl D &middot; Del &middot; H hide &middot; O solo &middot; 1-5 content &middot; wheel zoom &middot; Space pan &middot; 0 fit</div>`;
   el.innerHTML = h;
-  el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = b.dataset.c; if(s) setContent(s, c); else { S.newContent = c; buildSide(); } });
+  el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = b.dataset.c; if(s) setContent(s, c); else { S.newContent = c; S.contentPicked = true; buildSide(); } });
+  const wb = el.querySelector('#wallsShow'); if(wb) wb.onclick = wallsToShow;
   const on = (id, f) => { const e = el.querySelector(id); if(e) e.onchange = () => { snapshot(); f(e.value); push(); buildSide(); }; };
   on('#pSrc', v => { if(v) s.winSrc = v; else delete s.winSrc; });
   on('#pGen', v => { if(v === '') delete s.winGen; else s.winGen = +v; });
   on('#pAsp', v => { if(+v > 0) s.aspect = +v; else delete s.aspect; });
-  on('#pSurf', v => { s.surf = v; });
+  on('#pSurf', v => { s.surf = v; s.surfManual = true; });
   on('#pSMode', v => { L.surfMode = v; });   // real wall proportions -> undistorted pattern (js/mapping.js surfAspect)
   on('#pFx', v => { if(v) s.fxLock = v; else delete s.fxLock; });
   on('#pDr', v => { if(v === '') delete s.drawing; else s.drawing = +v; });
