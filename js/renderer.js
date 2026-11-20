@@ -49,7 +49,14 @@ class Renderer {
     this.vs = this._shader(gl.VERTEX_SHADER, A.VS);
     this.post = {};
     for(const k in A.POST) this.post[k] = this._program(A.POST[k], 'post:' + k);
-    this.gens = A.GENS.map(g => g.strokes ? { stroke: true, ok: true, checked: true, name: g.name, u: {} } : this._program('#version 300 es\n' + A.COMMON + g.src + A.GEN_MAIN, g.name));
+    // LAZY + BACKGROUND shader compiles (start-up used to compile all ~500 pattern programs at once and then force every one with a
+    // draw - the page froze for many seconds, again in every output window / Studio). Now a pattern program is created when it is
+    // first wanted or by the background queue (tick(), a few per frame), and readiness is polled WITHOUT blocking via
+    // KHR_parallel_shader_compile (COMPLETION_STATUS_KHR, Khronos extension; MDN WebGL best practices: don't query compile/link status
+    // before it completes). genOk() is true only for finished programs, so the director never waits on a shader.
+    this.par = gl.getExtension('KHR_parallel_shader_compile');
+    this.gens = A.GENS.map(g => g.strokes ? { stroke: true, ok: true, checked: true, name: g.name, u: {} } : { lazy: true, p: null, name: g.name, checked: false, ok: false, u: {} });
+    this.compQ = []; this.compNext = 0;
     this.fftTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.fftTex);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -94,8 +101,29 @@ class Renderer {
     }
     return P.ok;
   }
-  checkAll(){ let ok = true; for(const k in this.post) ok = this.check(this.post[k]) && ok; this.gens.forEach(P => { ok = this.check(P) && ok; }); return ok; }
-  genOk(i){ return !!this.gens[i] && this.check(this.gens[i]); }
+  checkAll(){ let ok = true; for(const k in this.post) ok = this.check(this.post[k]) && ok; this.gens.forEach(P => { if(P.p && !P.lazy) ok = this.check(P) && ok; }); return ok; }
+  // ---- lazy pattern programs
+  _start(i){ const P = this.gens[i]; if(!P || !P.lazy || P.p) return; const g = A.GENS[i]; const Q = this._program('#version 300 es\n' + A.COMMON + g.src + A.GEN_MAIN, g.name); P.p = Q.p; P.fs = Q.fs; }
+  ready(P){
+    if(!P) return false; if(P.stroke) return true; if(!P.p) return false; if(P.checked) return P.ok;
+    if(this.par && !this.gl.getProgramParameter(P.p, this.par.COMPLETION_STATUS_KHR)) return false;   // still compiling: never block
+    return this.check(P);
+  }
+  want(i){ const P = this.gens[i]; if(P && P.lazy && !P.p && !P.q){ P.q = 1; this.compQ.push(i); } }
+  prioritize(idx){ idx.forEach(i => this.want(i)); }
+  prime(idx){ idx.forEach(i => this._start(i)); idx.forEach(i => { const P = this.gens[i]; if(P && P.p) this.check(P); }); }   // start-up set: compiled now (blocking, small)
+  tick(){                                                       // background queue: a few new compiles per frame, wanted ones first
+    let n = this.par ? 6 : 1;
+    if(this.par){ let pend = 0; for(const P of this.gens) if(P.lazy && P.p && !P.checked && !this.ready(P)) pend++; if(pend >= 24) return; n = Math.min(n, 24 - pend); }   // poll first (non-blocking), so finished ones free their slots
+    else { const P = this.gens.find(P => P.lazy && P.p && !P.checked); if(P){ this.check(P); return; } }   // no extension: finish one per frame (blocking), then start the next
+    while(n > 0){
+      let i = this.compQ.length ? this.compQ.shift() : -1;
+      if(i < 0){ while(this.compNext < this.gens.length && !(this.gens[this.compNext].lazy && !this.gens[this.compNext].p)) this.compNext++; if(this.compNext >= this.gens.length) return; i = this.compNext; }
+      const P = this.gens[i]; if(P && P.lazy && !P.p){ this._start(i); n--; }
+    }
+  }
+  compiledCount(){ let c = 0, t = 0; for(const P of this.gens){ if(P.stroke) continue; t++; if(P.checked && P.ok) c++; } return [c, t]; }
+  genOk(i){ const P = this.gens[i]; if(!P) return false; if(P.lazy && !P.p){ this.want(i); return false; } return this.ready(P); }
 
   _loc(P, n){ let l = P.u[n]; if(l === undefined) l = P.u[n] = this.gl.getUniformLocation(P.p, n); return l; }
   _f(P, n, v){ this.gl.uniform1f(this._loc(P, n), v); }
@@ -154,7 +182,8 @@ class Renderer {
       return;
     }
     const gl = this.gl, P = L ? this.gens[L.g] : null;
-    if(!P || !this.check(P)){
+    if(P && P.lazy && !P.p) this.want(L.g);                        // forced pick of a pattern not compiled yet: queue it, black meanwhile
+    if(!P || !this.ready(P)){
       gl.bindFramebuffer(gl.FRAMEBUFFER, target.f); gl.viewport(0, 0, target.w, target.h);
       gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return;
     }
@@ -205,7 +234,7 @@ class Renderer {
   warm(st){
     const T = this._target(8, 8);
     const L = { g: 0, seed: 0, speed: 1, xf: 0, xn: 4, xrot: 0, xzoom: 1, punch: 0, kick: 0, bass: 0, mid: 0, high: 0 };
-    this.gens.forEach((P, i) => { L.g = i; this._gen(L, st, [0, 0, 1, 1], 1, T); });
+    this.gens.forEach((P, i) => { if(P.p && this.ready(P)){ L.g = i; this._gen(L, st, [0, 0, 1, 1], 1, T); } });   // only the compiled ones
     const gl = this.gl;
     for(const k of ['comp', 'fx', 'bright', 'blur', 'final']){ const P = this.post[k]; if(this.check(P)){ gl.useProgram(P.p); this._draw(T); } }
     gl.deleteTexture(T.t); gl.deleteFramebuffer(T.f);

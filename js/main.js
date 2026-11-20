@@ -1565,6 +1565,8 @@ const LOGWS = { ws: null, lag: [], lastSend: 0,
   } };
 function frame(){
   requestAnimationFrame(frame);
+  if(R && R.tick){ R.tick();                                        // background shader compiles (js/renderer.js: lazy programs)
+    if(started && R.errors.length > (frame.errN || 0)){ frame.errN = R.errors.length; $('err').textContent = R.errors.join('\n\n'); $('err').style.display = 'block'; } }   // a pattern that fails later still shows
   const tnow = performance.now() / 1000;
   LOGWS.frame(tnow - last);
   const dt = clamp(tnow - last, 0, 0.1); last = tnow;
@@ -1609,6 +1611,11 @@ function start(){
   applyUi();
   $('loading').textContent = 'compiling shaders...';
   setTimeout(() => {
+    // start-up set compiled now (the gathering patterns + favourites the night opens with); everything else compiles in the
+    // background a few per frame (R.tick) and joins the director's pool as it finishes - no more start-up freeze
+    { const gi = n => G.findIndex(g => g.name === n), first = ['AEIOU', 'MANDALA', 'RINGS', 'SQUARES', 'RIDGES', 'HEX', 'SPECTRUM', 'WARP', 'YANTRA', 'METATRON', 'GRID', 'RINGMANDALA', 'TORUS', 'RIBBONS', 'FLOWER', 'RADAR'].map(gi).filter(i => i >= 0);
+      if(Q.has('gen')) first.push(+Q.get('gen') | 0);
+      R.prime(first); R.prioritize([...FAVS].map(gi).filter(i => i >= 0)); }
     R.checkAll();
     if(S.flavor && S.flavor !== 'auto') FL.cur = S.flavor;
     if(Q.has('flavor')) FL.cur = Q.get('flavor');
