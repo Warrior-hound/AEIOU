@@ -344,7 +344,7 @@ window.addEventListener('keydown', e => {
     case 'h': if(sel){ snapshot(); sel.s.hidden = !sel.s.hidden; push(); buildSide(); } break;
     case 'o': if(sel){ L.solo = L.solo === sel.s.id ? null : sel.s.id; push(); buildSide(); } break;
     case 'tab': { const A = allShapes(); if(A.length){ const i = A.findIndex(x => x.s.id === S.sel); S.sel = A[(i + (e.shiftKey ? A.length - 1 : 1)) % A.length].s.id; S.vsel = -1; buildSide(); } e.preventDefault(); break; }
-    case '1': case '2': case '3': case '4': case '5': if(sel){ setContent(sel.s, CONTENT_KEYS[+k - 1]); } else { S.newContent = CONTENT_KEYS[+k - 1]; buildSide(); } break;
+    case '1': case '2': case '3': case '4': case '5': case '6': if(sel){ setContent(sel.s, CONTENT_KEYS[+k - 1]); } else { S.newContent = CONTENT_KEYS[+k - 1]; buildSide(); } break;
   }
 });
 window.addEventListener('keyup', e => { if(e.code === 'Space') S.space = false; });
@@ -378,10 +378,16 @@ const CONTENT = {
   'pattern+edge': { name: 'Window + edge', desc: 'pattern window with a neon running edge' },
   fx: { name: 'Shape FX', desc: 'shape-aware effects, picked per shape' },
   drawing: { name: 'Drawing', desc: 'a neon drawing lives inside' },
-  black: { name: 'Black', desc: 'mask: nothing projected here' }
+  black: { name: 'Black', desc: 'mask: nothing projected here' },
+  surface: { name: 'Show surface', desc: 'the main show itself on a wall / ceiling: perspective-corrected, all its smooth transitions' }
 };
-const CONTENT_KEYS = ['pattern', 'pattern+edge', 'fx', 'drawing', 'black'];
-function setContent(s, c){ snapshot(); s.content = c; if(c === 'black') s.mask = false; push(); buildSide(); toast(s.name + ' -> ' + CONTENT[c].name); }
+const CONTENT_KEYS = ['pattern', 'pattern+edge', 'fx', 'drawing', 'black', 'surface'];
+function setContent(s, c){
+  snapshot(); s.content = c; if(c === 'black') s.mask = false;
+  // a SHOW SURFACE is the show's room surface (js/mapping.js: fill 'show', 4 corners on a real rectangle, role main/side/ceiling)
+  if(c === 'surface'){ s.fill = 'show'; s.surf = s.surf || 'main'; if(!s.pts || s.pts.length !== 4) toast('a show surface needs exactly 4 corners (R)'); }
+  else if(s.fill === 'show'){ delete s.fill; delete s.surf; }
+  push(); buildSide(); toast(s.name + ' -> ' + CONTENT[c].name); }
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function buildSide(){
   if(!L) return;
@@ -391,7 +397,11 @@ function buildSide(){
     CONTENT_KEYS.map((k, i) => `<button class="card${cur === k ? ' on' : ''}" data-c="${k}"><b>${i + 1}. ${CONTENT[k].name}</b><span>${CONTENT[k].desc}</span></button>`).join('') + '</div>';
   if(s){
     const gens = (FA.GENS || []).map((g, i) => ({ g, i })).filter(x => !x.g.text && !x.g.world && !x.g.tex);
-    if(cur === 'pattern' || cur === 'pattern+edge'){
+    if(cur === 'surface'){
+      h += `<div class="row"><span class="lbl">role</span><select id="pSurf">${[['main', 'main wall'], ['side', 'side wall'], ['ceiling', 'ceiling']].map(([v, t]) => `<option value="${v}"${(s.surf || 'main') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
+      h += `<div class="row"><span class="lbl" title="the real area's width / height (e.g. 4 m x 2.5 m = 1.6). Empty = estimated">real w / h</span><input id="pAsp" type="number" step="0.05" min="0.2" max="8" value="${s.aspect || ''}" placeholder="auto" style="width:70px"></div>`;
+      h += `<div class="row"><span class="lbl" title="how the show plays across all show surfaces">surfaces</span><select id="pSMode">${[['auto', 'auto (director)'], ['same', '3 screens in sync'], ['pano', 'one mural around the corner'], ['mirror', 'mirror walls + sky ceiling'], ['one', 'raw projector picture']].map(([v, t]) => `<option value="${v}"${(L.surfMode || 'auto') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
+    } else if(cur === 'pattern' || cur === 'pattern+edge'){
       h += `<div class="row"><span class="lbl">source</span><select id="pSrc">${[['', 'layout default (' + L.winSrc + ')'], ['mixed', 'Mixed'], ['own', 'Own pattern'], ['shared', 'Shared world']].map(([v, t]) => `<option value="${v}"${(s.winSrc || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
       if(s.pts && s.pts.length === 4) h += `<div class="row"><span class="lbl" title="the real wall area's width / height (e.g. 4 m x 2.5 m = 1.6). Empty = estimated. Watch a round pattern (rings, mandala): adjust until circles are round">real w / h</span><input id="pAsp" type="number" step="0.05" min="0.2" max="8" value="${s.aspect || ''}" placeholder="auto" style="width:70px"></div>`;
       h += `<div class="row"><span class="lbl">pattern</span><select id="pGen"><option value="">auto (contrasting)</option>${gens.map(x => `<option value="${x.i}"${+s.winGen === x.i && s.winGen !== undefined && s.winGen !== '' ? ' selected' : ''}>${x.g.name}</option>`).join('')}</select></div>`;
@@ -417,7 +427,9 @@ function buildSide(){
   const on = (id, f) => { const e = el.querySelector(id); if(e) e.onchange = () => { snapshot(); f(e.value); push(); buildSide(); }; };
   on('#pSrc', v => { if(v) s.winSrc = v; else delete s.winSrc; });
   on('#pGen', v => { if(v === '') delete s.winGen; else s.winGen = +v; });
-  on('#pAsp', v => { if(+v > 0) s.aspect = +v; else delete s.aspect; });   // real wall proportions -> undistorted pattern (js/mapping.js surfAspect)
+  on('#pAsp', v => { if(+v > 0) s.aspect = +v; else delete s.aspect; });
+  on('#pSurf', v => { s.surf = v; });
+  on('#pSMode', v => { L.surfMode = v; });   // real wall proportions -> undistorted pattern (js/mapping.js surfAspect)
   on('#pFx', v => { if(v) s.fxLock = v; else delete s.fxLock; });
   on('#pDr', v => { if(v === '') delete s.drawing; else s.drawing = +v; });
   on('#pMon', v => { if(v) s.monRole = v; else delete s.monRole; });
@@ -467,7 +479,7 @@ $('export').onclick = () => {
   let show = null; try { show = JSON.parse(localStorage.getItem('aeiou-mapping') || 'null'); } catch(e){}
   show = show || { version: 1, split: 2, outputs: [{ warp: [[0, 0], [1, 0], [1, 1], [0, 1]], shapes: [] }, { warp: [[0, 0], [1, 0], [1, 1], [0, 1]], shapes: [] }] };
   const src = clean(L);
-  const out = Object.assign({}, show, { wall: src.wall, wallDim: src.wallDim, winSrc: src.winSrc, stream: src.stream, monster: src.monster, shapeFx: true, solo: null,
+  const out = Object.assign({}, show, { wall: src.wall, wallDim: src.wallDim, winSrc: src.winSrc, stream: src.stream, monster: src.monster, surfMode: src.surfMode || show.surfMode, shapeFx: true, solo: null,
     outputs: src.outputs.map((o, i) => ({ warp: (MODE === 'live' ? o.warp : (show.outputs && show.outputs[i] && show.outputs[i].warp)) || o.warp, shapes: o.shapes.map(s => Object.assign({}, s, { hidden: undefined })) })) });
   if(MODE === 'sim') delete out.simRev;
   try { localStorage.setItem('aeiou-mapping', JSON.stringify(out)); } catch(e){ toast('could not save: ' + e.message); return; }
