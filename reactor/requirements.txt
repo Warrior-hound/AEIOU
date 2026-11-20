@@ -1,6 +1,7 @@
 numpy>=1.26
 scipy>=1.11
-PyAudioWPatch>=0.2.12
+PyAudioWPatch>=0.2.12; sys_platform == "win32"
+sounddevice>=0.4.6; sys_platform == "darwin"
 websockets>=13
 soundfile>=0.12
 python-osc>=1.8

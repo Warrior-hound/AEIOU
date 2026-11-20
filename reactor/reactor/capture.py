@@ -3,13 +3,43 @@
 Uses PyAudioWPatch (PortAudio fork with WASAPI loopback).  Blocks are delivered to a
 callback as (mono float32 ndarray, arrival_time perf_counter, n_frames_total_after_block).
 No audio is ever written to disk here.
+
+macOS (a DJ's Mac running the reactor next to the music; the show renders elsewhere with ?rxhost=): macOS has no
+loopback, so the music is routed into the free BlackHole virtual device (Audio MIDI Setup: a Multi-Output Device =
+the DJ's output + BlackHole). Capture there uses `sounddevice` (bundles PortAudio, pip-only); the default device is
+the first input whose name contains "BlackHole". Windows behaviour is unchanged.
 """
 from __future__ import annotations
 
+import sys
 import threading
 import time
 
 import numpy as np
+
+MAC = sys.platform == "darwin"
+
+
+def _mac_devices():
+    import sounddevice as sd
+    out = []
+    for i, d in enumerate(sd.query_devices()):
+        if d["max_input_channels"] > 0:
+            out.append(dict(index=i, name=d["name"], defaultSampleRate=float(d["default_samplerate"]),
+                            maxInputChannels=int(d["max_input_channels"])))
+    return out
+
+
+def _mac_resolve(spec):
+    devs = _mac_devices()
+    if spec is None or spec == "" or str(spec).lower() in ("default", "loopback"):
+        spec = "blackhole"
+    s = str(spec)
+    for d in devs:
+        if (s.isdigit() and d["index"] == int(s)) or (not s.isdigit() and s.lower() in d["name"].lower()):
+            return d
+    raise SystemExit(f"No input device matches {spec!r}. On a Mac install BlackHole and route the music into it "
+                     f"(see the README), or pass --device. Inputs: {[d['name'] for d in devs]}")
 
 
 def _pa():
@@ -18,6 +48,10 @@ def _pa():
 
 
 def list_devices():
+    if MAC:
+        return [dict(d, api="CoreAudio", channels=d["maxInputChannels"], rate=int(d["defaultSampleRate"]),
+                     loopback=False, default_loopback="blackhole" in d["name"].lower(), default_input=False)
+                for d in _mac_devices()]
     pyaudio = _pa()
     p = pyaudio.PyAudio()
     out = []
@@ -55,6 +89,8 @@ def print_devices():
 def resolve_device(spec):
     """spec: None -> default WASAPI loopback; int/str index; or substring of the name
     (WASAPI entries preferred, loopback preferred when the name says so)."""
+    if MAC:
+        return _mac_resolve(spec)
     pyaudio = _pa()
     p = pyaudio.PyAudio()
     try:
@@ -115,9 +151,24 @@ class LiveCapture:
             self.on_block(x.copy(), t, self.n_total)
         except Exception as e:  # never kill the audio thread
             print("on_block error:", e)
-        return (None, _pa().paContinue)
+        return None if MAC else (None, _pa().paContinue)
+
+    def _mac_start(self):
+        import sounddevice as sd
+
+        def cb(indata, frames, time_info, status):
+            self._cb(indata.tobytes(), frames, time_info, 1 if status else 0)
+        self.ch = min(2, self.ch)                 # the music is stereo; BlackHole 16ch would otherwise dilute it 8x in the mono mix
+        self.stream = sd.InputStream(device=self.info["index"], channels=self.ch, samplerate=self.sr,
+                                     blocksize=self.fpb, dtype="float32", callback=cb)
+        self.stream.start()
+        self.opened_at = time.perf_counter()
+        self.input_latency = getattr(self.stream, "latency", None)
+        return self
 
     def start(self):
+        if MAC:
+            return self._mac_start()
         pyaudio = _pa()
         self.p = pyaudio.PyAudio()
         self.stream = self.p.open(format=pyaudio.paFloat32, channels=self.ch, rate=self.sr, input=True,
@@ -132,6 +183,11 @@ class LiveCapture:
         return self
 
     def stop(self):
+        if MAC:
+            if self.stream:
+                self.stream.stop()
+                self.stream.close()
+            return
         try:
             if self.stream:
                 self.stream.stop_stream()
