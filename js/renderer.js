@@ -56,7 +56,10 @@ class Renderer {
     // before it completes). genOk() is true only for finished programs, so the director never waits on a shader.
     this.par = gl.getExtension('KHR_parallel_shader_compile');
     this.gens = A.GENS.map(g => g.strokes ? { stroke: true, ok: true, checked: true, name: g.name, u: {} } : { lazy: true, p: null, name: g.name, checked: false, ok: false, u: {} });
-    this.compQ = []; this.compNext = 0;
+    this.compQ = []; this.compNext = 0; this.compMs = 100;
+    { const C = A.COMPILE_COST || {}, k = 543 / 2035;            // background order: cheapest first (js/compile_cost.js; missing = source length x median ms/char)
+      const cost = i => { const g = A.GENS[i]; return C[g.name] !== undefined ? C[g.name] : (g.src || '').length * k; };
+      this.order = A.GENS.map((g, i) => i).filter(i => this.gens[i].lazy).sort((a, b) => cost(a) - cost(b)); }
     this.fftTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.fftTex);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -107,6 +110,7 @@ class Renderer {
   ready(P){
     if(!P) return false; if(P.stroke) return true; if(!P.p) return false; if(P.checked) return P.ok;
     if(this.par && !this.gl.getProgramParameter(P.p, this.par.COMPLETION_STATUS_KHR)) return false;   // still compiling: never block
+    if(P.t0 !== undefined) this.compMs += ((performance.now() - P.t0) - this.compMs) * .2;   // learn how long a compile takes (tick: cache hits -> go fast)
     return this.check(P);
   }
   want(i){ const P = this.gens[i]; if(P && P.lazy && !P.p && !P.q){ P.q = 1; this.compQ.push(i); } }
@@ -117,13 +121,15 @@ class Renderer {
     if(dt > 25) this.calmUntil = now + 600;                     // a slow frame (< 40 fps): back off for a moment
     const calm = now < (this.calmUntil || 0) && now - (this.lastStart || 0) < 2000;   // ...but never stall: on a machine that is always slow, one every 2 s
     let pend = 0;
-    if(this.par){ for(const P of this.gens) if(P.lazy && P.p && !P.checked && !this.ready(P)) pend++; }   // poll first (non-blocking), so finished ones free their slot
+    if(this.par){ for(const P of this.gens) if(P.lazy && P.p && !P.checked){ if(!this.ready(P)) pend++; } }   // poll first (non-blocking), so finished ones free their slot
     else { const P = this.gens.find(P => P.lazy && P.p && !P.checked); if(P){ if(!calm){ this.check(P); this.lastStart = now; } return; } }   // no extension: finish one (blocking) when frames are smooth
-    if(pend >= 2 || calm) return;        // at most 2 compiling at once, one new start per frame
-    for(;;){
+    const cheap = this.par && this.compMs < 30;                // compiles finishing within ~2 frames = Chrome's shader cache is serving them: go fast
+    let n = cheap ? 6 : 1; const cap = cheap ? 12 : 2;        // real (CPU-heavy) compiles: at most 2 at once, one new start per frame
+    if(pend >= cap || calm) return; n = Math.min(n, cap - pend);
+    while(n > 0){
       let i = this.compQ.length ? this.compQ.shift() : -1;
-      if(i < 0){ while(this.compNext < this.gens.length && !(this.gens[this.compNext].lazy && !this.gens[this.compNext].p)) this.compNext++; if(this.compNext >= this.gens.length) return; i = this.compNext; }
-      const P = this.gens[i]; if(P && P.lazy && !P.p){ this._start(i); this.lastStart = now; return; }
+      if(i < 0){ while(this.compNext < this.order.length && this.gens[this.order[this.compNext]].p) this.compNext++; if(this.compNext >= this.order.length) return; i = this.order[this.compNext]; }
+      const P = this.gens[i]; if(P && P.lazy && !P.p){ this._start(i); P.t0 = now; this.lastStart = now; n--; }
     }
   }
   compiledCount(){ let c = 0, t = 0; for(const P of this.gens){ if(P.stroke) continue; t++; if(P.checked && P.ok) c++; } return [c, t]; }
