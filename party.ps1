@@ -20,9 +20,9 @@ if ($Action -eq 'stop') {
   if (-not (Test-Path $pidFile)) { Write-Host 'Nothing to stop (no .party_pids file).'; exit 0 }
   foreach ($line in Get-Content $pidFile) {
     $id = [int]($line -split ' ')[0]
-    # children first (venv python.exe launches the real interpreter as a child)
-    Get-CimInstance Win32_Process -Filter "ParentProcessId=$id" -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }
-    Stop-Process -Id $id -ErrorAction SilentlyContinue
+    # the WHOLE process tree: venv python.exe -> the real interpreter -> its helpers (e.g. the reactor's beat-RNN worker, a
+    # grandchild that used to survive every stop and pile up as idle orphans)
+    & taskkill.exe /PID $id /T /F 2>$null | Out-Null
     Write-Host "  stopped $line"
   }
   Remove-Item $pidFile -ErrorAction SilentlyContinue
