@@ -1110,7 +1110,7 @@ function buildState(dt){
     // average-luminance cap (GPU side): mostly dark outside drops / peaks
     hueKeep: window.AE_HUEKEEP !== undefined ? window.AE_HUEKEEP : .9 - .5 * hype,   /* neon stays coloured; drops may go white */
     hype,
-    lumCap: window.AE_LUMCAP !== undefined ? window.AE_LUMCAP : .2 + .9 * hype,              /* dark theme: a frame's AVERAGE brightness is capped in the groove (washes), lifted at drops; dark neon frames are far below it */
+    lumCap: window.AE_LUMCAP !== undefined ? window.AE_LUMCAP : .2 + .9 * Math.max((CH.hypeMag === undefined ? 1 : CH.hypeMag) * Math.exp(-(performance.now() / 1000 - (CH.hypeT || -99)) / (2 * beatSec())), .7 * F.build),   /* dark theme: a frame's AVERAGE brightness is capped in the groove (washes); a drop lifts it only for the hit (gone in ~8 beats, not the 25 s hype tail that let big bright drop scenes light the room), builds as before */
     ember: S.ember && !blackout ? (1 - master) * .14 * (.55 + .45 * Math.sin(performance.now() / 1000 * 1.1)) : 0,
     fft: F.fft.slice(), trails: S.trails, flavor: (cB || cA).flavor || FL.cur, strobeOk: strobeOn, show: S.show, aiOn: !!S.ai,
     room: { mode: RS.mode, amt: (document.getElementById('roomFx') || {}).checked ? RS.amt * (master < 0.002 ? 0 : master) : 0, dir: RS.dir, n: RS.n, seed: RS.seed }   /* Room FX box (default off) */
