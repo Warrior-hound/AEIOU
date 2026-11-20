@@ -37,6 +37,14 @@ def main():
             t.extractall(out, filter="data")
     for f in ("README.md", "setup_windows.bat", "start_windows.bat", "setup_mac.command", "start_mac.command"):
         shutil.copy2(os.path.join(HERE, f), out)
+        if f.endswith(".command"):                                   # macOS bash breaks on CRLF line ends
+            p = os.path.join(out, f)
+            with open(p, "rb") as fh:
+                b = fh.read().replace(b"
+", b"
+")
+            with open(p, "wb") as fh:
+                fh.write(b)
     wh = os.path.join(out, "wheels")
     os.makedirs(wh, exist_ok=True)
     py = sys.executable

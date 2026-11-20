@@ -1,0 +1,2 @@
+reactor/dj_bundle/*.command text eol=lf
+reactor/dj_bundle/*.bat text eol=crlf
