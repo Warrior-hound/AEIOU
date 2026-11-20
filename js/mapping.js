@@ -1596,10 +1596,10 @@ function drawAlign(){
     const Hm = sq2quad(o.warp || IDW());
     const T = (cx, cy) => { const l = apply(Hm, cx, cy); return [(rg.x + l[0] * rg.w) * W, l[1] * H]; };
     const poly = (pts, close) => { x.beginPath(); pts.forEach((p, i) => { const s = T(p[0], p[1]); i ? x.lineTo(s[0], s[1]) : x.moveTo(s[0], s[1]); }); if(close) x.closePath(); x.stroke(); };
+    const lk = Math.max(1, H / 540);                   // projector-bright lines: thickness scales with the output resolution (1080p: x2)
     if(grid){
-      x.lineWidth = 1;
-      for(let i = 0; i <= 16; i++){ x.strokeStyle = i % 4 === 0 ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.4)'; poly([[i / 16, 0], [i / 16, 1]]); }
-      for(let j = 0; j <= 9; j++){ x.strokeStyle = j % 3 === 0 ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.4)'; poly([[0, j / 9], [1, j / 9]]); }
+      for(let i = 0; i <= 16; i++){ x.lineWidth = (i % 4 === 0 ? 1.6 : 1) * lk; x.strokeStyle = i % 4 === 0 ? '#fff' : 'rgba(255,255,255,.8)'; poly([[i / 16, 0], [i / 16, 1]]); }
+      for(let j = 0; j <= 9; j++){ x.lineWidth = (j % 3 === 0 ? 1.6 : 1) * lk; x.strokeStyle = j % 3 === 0 ? '#fff' : 'rgba(255,255,255,.8)'; poly([[0, j / 9], [1, j / 9]]); }
       x.strokeStyle = '#ff3d7f'; x.lineWidth = 4; poly([[0, 0], [1, 0], [1, 1], [0, 1]], true);
       x.strokeStyle = '#3dffb1'; x.lineWidth = 2; poly([[0, 0], [1, 1]]); poly([[1, 0], [0, 1]]);
       for(const r of [.18, .36]){ const c = []; for(let k = 0; k <= 64; k++){ const a = k / 64 * Math.PI * 2; c.push([.5 + Math.cos(a) * r * 9 / 16, .5 + Math.sin(a) * r]); } x.strokeStyle = '#fff'; x.lineWidth = 2; poly(c); }
@@ -1615,9 +1615,9 @@ function drawAlign(){
     // shapes
     (o.shapes || []).forEach((s, i) => {
       const sel = s.id === d.sel;
-      x.strokeStyle = sel ? '#ffd23d' : grid ? 'rgba(0,229,255,.45)' : '#00e5ff'; x.lineWidth = sel ? 3.5 : 1.5;
+      x.strokeStyle = sel ? '#ffd23d' : grid ? 'rgba(0,229,255,.8)' : '#00e5ff'; x.lineWidth = (sel ? 3.5 : 2) * lk;
       poly(s.pts, true);
-      s.pts.forEach((p, k) => { const q = T(p[0], p[1]); x.fillStyle = sel ? (k === d.vsel ? '#ff3d9a' : '#ffd23d') : '#00e5ff'; x.beginPath(); x.arc(q[0], q[1], sel ? 7 : 3, 0, 7); x.fill();
+      s.pts.forEach((p, k) => { const q = T(p[0], p[1]); x.fillStyle = sel ? (k === d.vsel ? '#ff3d9a' : '#ffd23d') : '#00e5ff'; x.beginPath(); x.arc(q[0], q[1], (sel ? 7 : 4) * lk, 0, 7); x.fill();
         if(sel && (s.pts.length <= 12 || k % 6 === 0)){ x.fillStyle = '#fff'; x.font = '12px system-ui,sans-serif'; x.textAlign = 'left'; x.fillText(String(k + 1), q[0] + 9, q[1] - 7); } });
       const f = T(s.pts[0][0], s.pts[0][1]); x.fillStyle = sel ? '#ffd23d' : '#9ff'; x.font = `bold ${sel ? 18 : 14}px system-ui,sans-serif`; x.textAlign = 'left'; x.fillText('#' + (i + 1), f[0] + 6, f[1] - 10);
     });
