@@ -106,7 +106,21 @@ function normalize(m){
   while(m.outputs.length < 2) m.outputs.push({ warp: IDW(), shapes: [] });
   ROOM = deriveRoom(m.room);
   m.outputs.forEach(o => { o.warp = o.warp && o.warp.length === 4 ? o.warp : IDW(); o.shapes = (o.shapes || []).filter(s => s.pts && s.pts.length >= 3); o.shapes.forEach(fixShape); });
+  if(!m.surfDefault){ m.outputs.forEach(o => wallsPlayShow(o.shapes)); m.surfDefault = 1; }   // once per layout: the walls play the show
   return m;
+}
+// DEFAULT (user, 2026-11-19): mapped WALLS / CEILING play the main show itself (room surfaces: perspective-corrected, every normal
+// transition). Every 4-corner shape that shows patterns / effects becomes a show surface; roles from where it sits on the projector
+// picture: the topmost = ceiling (when there are 3+), the biggest other = main wall, the rest = side. Roles already set are kept.
+function wallsPlayShow(shapes){
+  const sh = shapes.filter(s => s.pts.length === 4 && s.type !== 'frame' && !s.mask && s.content !== 'black' && s.content !== 'drawing' && (s.fill === 'auto' || s.fill === 'show'));
+  if(!sh.length) return;
+  sh.forEach(s => { s.fill = 'show'; s.content = 'surface'; });
+  const free = sh.filter(s => !s.surf), cy = s => s.pts.reduce((a, p) => a + p[1], 0) / 4;
+  const area = s => Math.abs(s.pts.reduce((a, p, i) => { const q = s.pts[(i + 1) % 4]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+  const top = sh.length >= 3 ? sh.slice().sort((a, b) => cy(a) - cy(b))[0] : null;
+  if(top && !top.surf) top.surf = 'ceiling';
+  free.filter(s => s !== top).sort((a, b) => area(b) - area(a)).forEach(s => { s.surf = sh.some(x => x.surf === 'main') ? 'side' : 'main'; });
 }
 function fixShape(s){
   s.id = s.id || newId(); s.name = s.name || 'shape'; s.tag = s.tag || 'other'; s.group = s.group || 'default';
