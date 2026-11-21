@@ -129,12 +129,13 @@ URL options: `&world=N` holds world N, `&wname=HOPF` holds a world by name, `&de
   - *Surfaces / complex analysis* (`js/math/surfaces.js`): HELICOID (catenoid-helicoid bending once per bar), RIEMANN (sheets of z^(1/n) / log z), POLES (|f(z)| landscape, zeros and poles placed by the spectrum), PSEUDOSPHERE (Dini / breather / Kuen, K = -1), LOXODROME (Mobius flow on the Riemann sphere, one step per beat)
   - *Number theory / rhythm* (`js/math/rhythm.js`): NECKLACE (Euclidean rhythms E(k,n)), TIMES TABLE (i -> m*i mod N), PHYLLOTAXIS (golden angle locking to Fibonacci rows on downbeats), HYPERCELL (600-cell / 120-cell / 24-cell turned by icosians, 5-against-4), FORD SPHERES (Ford spheres over Gaussian / Eisenstein integers, lit by harmonic ratios)
 
-- **Nature (5, `js/nature/`):** high-resolution GPU worlds in the same neon theme, all synced to the music.
+- **Nature (6, `js/nature/`):** high-resolution GPU worlds in the same neon theme, all synced to the music.
   - **SHOOTING STARS:** an 89k-star field with meteors launched on the kicks, showers in builds and a radiant burst on the drop.
   - **SEA NETTLE:** a Pacific sea nettle with a gold bell, red tentacles and cream oral arms. It swims by pulsing on the beat. Variations: mother with babies, swarm, giant, ring.
   - **SOLAR SYSTEM:** the Sun and all 8 planets with procedural surfaces, Saturn's ring gaps, the asteroid belt, orbits on the beat clock and a coronal mass ejection on the drop.
   - **CLOUDSCAPE:** a 200k-particle cloudscape with glowing edges and lightning on the kicks and snares. Variations: storm cell, sunset sea, cloud tunnel, cyclone.
   - **AURORA:** folding curtains of rays (the spectrum sets their height) over a mirror lake. Variations: great curtain, arcs, overhead corona, ring.
+  - **NEURONS:** a dense brain network of ~420 neurons (dendrite trees, curved axons, glitter beads, somas) running a real spiking simulation: spikes race down the axons and set off cascades. Kicks fire clusters at a wandering focus, each spectrum band fires its height layer (bass at the bottom), snares scatter spikes, builds raise excitability, the drop sends a firing wave through the whole brain, vacuums suck the network in. Variations: network, deep inside, round the giant hub neuron, whole brain.
 
 Also included:
 - the music-clock camera rig from the Blender version.
