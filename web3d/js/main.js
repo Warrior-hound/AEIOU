@@ -5,10 +5,11 @@ import { Director, PATHS, PACE } from './director.js';
 import { WORLDS } from './worlds.js';
 import { DESIGNS2 } from './worlds2.js';
 import { MATH_WORLDS } from './math/index.js';
-import { Enclosure } from './enclosure.js';
 import { NATURE_WORLDS } from './nature/index.js';
 import { choice, clamp } from './util.js';
 import { transitionPass, MorphCloud, Register, MODES } from './transitions.js';
+import { VRRig, Relay } from './vr.js';
+import { Constellation } from './constellation.js';
 
 const A = window.AEIOU;
 const $ = (id) => document.getElementById(id);
@@ -16,13 +17,57 @@ const Q = new URLSearchParams(location.search);
 
 // ---------------------------------------------------------------------------------------------- settings (saved)
 const DEFAULTS = { gain: 1, intensity: 1, flashAmt: .35, bright: 1, motion: 1, auto: true, phrase: 32, deviceId: '', visLat: 30,
-  reactor: true, debug: false, flavor: 'auto', pace: '2d', pressure: 1, fpv: true, dives: true, encl: true };
+  reactor: true, debug: false, flavor: 'auto', pace: '2d', pressure: 1, fpv: true, dives: true,
+  vrSend: false, vrComfort: 'glide', vrScale: 1, smart: true, vrLat: 0, vrMany: 0, theme: 'math', overlays: 5 };
 const SKEY = 'aeiou3d-settings-v2';                       // v2: the 2D director is the default (older saved 'smooth' pace is not carried over)
 const S = Object.assign({}, DEFAULTS);
 try { Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {}
 if (Q.has('noreactor')) S.reactor = false;
 if (Q.has('debug')) S.debug = true;
 if (Q.has('pace') && PACE[Q.get('pace')]) S.pace = Q.get('pace');
+if (Q.has('vrsend')) S.vrSend = true;
+// SENDING to the VR headset is automatic: any page that HEARS real music (browser capture, or main's reactor hearing the
+// PC) streams it; a page without music (the headset) follows. The 'Send music to VR' box forces it on.
+const sending = () => !!(S.vrSend || (audio && (audio.mode !== 'demo' || audio.reactorActive)));
+if (Q.has('vrscale')) S.vrScale = clamp(parseFloat(Q.get('vrscale')) || 1, .2, 5);
+// THEMES: the show runs ONE theme at a time - the director, the satellites / places, the world list, keys and the VR
+// trigger only use that theme's worlds. Chosen in the panel (saved) or by the URL (?theme=worlds / ?theme=math, as the
+// start_theme*.bat files do). The PC sends its theme to the VR headset with the music, so the headset follows it.
+//   math   = THEME 1, the mathematical meshes (classic, designs, math)
+//   combo  = THEME 1 + 2: you are inside a Theme 2 world (seen from inside, morphing into the next on the music) and
+//            Theme 1's mathematical patterns float around inside it (constellation.js overlay mode)
+//   worlds = THEME 2, the 13 nature worlds - laid out as PLACES all around you (life size, upright, on the horizon), and
+//            the main place is seen from INSIDE (its immersive camera variants), so you feel you are in these places
+const THEMES = { math: (w) => groupOf(w) !== 'nature', worlds: (w) => groupOf(w) === 'nature', combo: (w) => groupOf(w) === 'nature' };
+const IMMERSE = {   // nature world -> its camera variants (variant % 4) that put you inside the place
+  REEF: [1, 2], THUNDERSTORM: [0, 1], 'NEON CITY': [1, 2], 'BLACK HOLE': [2], 'ICE CAVE': [0, 2, 3], VOLCANO: [1, 2],
+  'FIREFLY FOREST': [0, 1, 2], NEURONS: [1, 2], AURORA: [2, 3], CLOUDSCAPE: [2], 'SOLAR SYSTEM': [0, 2], 'SEA NETTLE': [1, 2] };
+if (Q.has('theme') && THEMES[Q.get('theme')]) S.theme = Q.get('theme');
+let theme = THEMES[S.theme] ? S.theme : 'math', immerse = false;
+function installImmerse() {             // every nature world's vary() skips to an inside view while Theme 2 runs
+  for (const w of worlds) {
+    const set = IMMERSE[w.name]; if (!set || w._immerseVary) continue;
+    const base = w.vary.bind(w); w._immerseVary = true;
+    w.vary = () => { base(); for (let n = 0; immerse && n < 4 && !set.includes(((w.variant % 4) + 4) % 4); n++) base(); };
+  }
+}
+function applyTheme(t) {
+  theme = THEMES[t] ? t : 'math'; relay.theme = theme; immerse = theme === 'worlds' || theme === 'combo';
+  const list = worlds.filter(THEMES[theme]);
+  D.worlds = list; many.mode = theme === 'combo' ? 'overlay' : theme === 'worlds' ? 'places' : 'orbs';
+  many.pool = theme === 'combo' ? worlds.filter(THEMES.math) : null;      // the floating patterns come from Theme 1
+  for (const s of many.sats.slice()) many.remove(s);                    // the other theme's satellites go at once
+  if (!list.includes(D.cur)) D.cut(D.make('mid', D.flavor).w); else if (immerse) D.cur.vary();
+  fillWorldSel();
+  const el = $('theme'); if (el && el.value !== theme) el.value = theme;
+  toast('Theme ' + (theme === 'combo' ? '1 + 2: math patterns floating in the 3D worlds' : theme === 'worlds' ? '2: 3D worlds' : '1: math meshes') + ' (' + list.length + ' worlds)');
+}
+function fillWorldSel() {
+  const ws = $('worldSel'); if (!ws) return; ws.innerHTML = '';
+  (D ? D.worlds : worlds).forEach((w) => { const o = document.createElement('option'); o.value = worlds.indexOf(w); o.textContent = (worlds.indexOf(w) + 1) + '  ' + w.name + '  (' + groupOf(w) + ')'; ws.appendChild(o); });
+}
+if (!S.oneWorld) { S.vrMany = 0; S.oneWorld = true; }
+if (!(S.overlays >= 4)) S.overlays = 5;                  // Theme 1 + 2: at least 4 floating patterns     // one world at a time (the 'worlds around' layout is now opt-in)
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
 
 // ---------------------------------------------------------------------------------------------- core objects
@@ -31,9 +76,11 @@ const G = makeRenderer($('c'), tpass);
 const cloud = new MorphCloud(G.scene);
 const reg = new Register();                      // the 2D show's image-registration morph, on the two world renders
 const music = new Music(), audio = music.audio, reactor = music.reactor;
+const vr = new VRRig(G, S);                       // WebXR (Meta Quest): comfortable rig that rides the show camera
+const relay = new Relay(); music.relay = relay;   // PC -> headset music data (serve.js /relay)
 audio.visualLatency = S.visLat / 1000;
 reactor.onStatus = (s) => { const el = $('reactorSt'); if (el) el.textContent = s; };
-let D = null, worlds = [], groups = [], blackout = false;
+let D = null, many = null, worlds = [], groups = [], blackout = false;
 
 function toast(msg) {
   const el = $('toast'); if (!el) return;
@@ -53,7 +100,14 @@ async function boot() {
   groups = [['classic', 0, 7], ['designs', 7, nD], ['math', nD, nM], ['nature', nM, worlds.length]];
   D = new Director(worlds, { main: G.camera, a: G.camA, b: G.camB }, music, S, toast);
   D.onTransEnd = () => cloud.end();
-  D.encl = new Enclosure(G.scene);                     // the big shell around every world (camera stays inside)
+  D.onDrop = (mag, src) => { if (sending()) relay.outEv.push('xdrop|' + (mag === undefined ? '' : (+mag).toFixed(3)) + '|' + String(src || 'drop').replace(/^pc:/, '').replace(/\|/g, '/')); };   // the headset drops on the same kick
+  D.onScene = (s) => { if (sending()) relay.outEv.push('xscene|' + s.w + '|' + s.v + '|' + (s.beats || 4) + '|' + (s.cut ? 1 : 0)); };   // the headset mirrors every scene change
+  relay.scene = () => ({ w: D.cur.name, v: D.cur.variant, t: D.trans ? D.trans.w.name : '', pf: D.pal.flavor, pi: D.pal.idx,
+    ov: many.on ? many.sats.filter((s) => s.aT > 0 && !s.drive).map((s) => [s.w.name, s.slot, s.w.variant]) : [] });   // + the floating patterns
+  many = new Constellation(D, S);                     // VR: more worlds all around you (?many shows it on the PC too)
+  installImmerse(); applyTheme(theme);
+  D.startDetectors();                                  // ?try=drops / stems (the 2D show's optional drop detectors)
+  if (Q.has('test')) window.AEIOU3D = { D, music, audio, relay, worlds, S, many, G };   // test hook (headless checks)
   setupUI();
   const wn = Q.get('wname');                // test hook: ?wname=CHLADNI picks a world by title
   if (wn !== null) { const w = worlds.find((x) => x.name.toUpperCase() === wn.toUpperCase()); if (w) { D.cut(w); S.auto = false; $('auto').checked = false; } }
@@ -63,19 +117,48 @@ async function boot() {
     const w = worlds[parseInt(Q.get('to'), 10)];
     if (w) setTimeout(() => { D.morphTo(w, now(), 8, Q.get('mode') || null); if (Q.has('tk')) D.forceK = parseFloat(Q.get('tk')); }, 800);
   }
-  requestAnimationFrame(loop);
+  G.renderer.setAnimationLoop(loop);              // (also drives the headset's frames in VR)
+  setupVR();
 }
 
 // ---------------------------------------------------------------------------------------------- frame
-let lastTo = null, statT = 0, frames = 0, fps = 0, seqN = 0; const seq = [], t0 = now();
-function loop() {
-  requestAnimationFrame(loop);
+let xrTarget = null, lastTo = null, statT = 0, frames = 0, fps = 0, seqN = 0; const seq = [], t0 = now();
+// BACKGROUND TICK: Chrome freezes requestAnimationFrame when this window is minimised or covered (e.g. you put the headset
+// on). While "Send music to VR" is on, a worker timer (not frozen) keeps the music analysis, the director and the stream
+// to the headset going whenever no frame has been drawn for 120 ms - only the drawing pauses.
+let lastLoopMs = performance.now();
+try {
+  const tw = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 1000 / 60);'], { type: 'text/javascript' })));
+  tw.onmessage = () => { if (sending() && D && performance.now() - lastLoopMs > 120) loop(undefined, undefined, true); };
+} catch (e) {}
+function loop(time, xrFrame, bg = false) {
+  if (!bg) lastLoopMs = performance.now();
   const t = now();
+  xrTarget = G.renderer.getRenderTarget();        // in VR: the headset's framebuffer, set by three.js for this frame
+  const snd = sending(); music.relaySend = snd;
+  // how far ahead this frame is seen: in VR the headset's own predicted display time (WebXR) + the trim, else the
+  // visual latency slider - the relayed beat is aimed at the headset's photons
+  const xl = xrFrame && xrFrame.predictedDisplayTime ? clamp((xrFrame.predictedDisplayTime - performance.now()) / 1000, 0, .1) : 0;
+  music.lead = vr.presenting ? xl + S.vrLat / 1000 : audio.visualLatency;
+  D.follower = !snd && relay.live();   // following the PC: its director decides the drops
+  if (D.follower && relay.P && relay.P.th && relay.P.th !== theme) applyTheme(relay.P.th);
+  if (D.follower && relay.P && relay.P.sc) {                      // keep in step with the PC's scene (also catches up after joining late)
+    const sc = relay.P.sc;
+    if (!D.trans && !sc.t && sc.w !== D.cur.name) D.mirror({ w: sc.w, v: sc.v, cut: true, pf: sc.pf });
+    else if (!D.trans && sc.w === D.cur.name && sc.v !== D.cur.variant) D.cur.variant = sc.v;
+    if (!D.trans || sc.t) D.mirrorPal(sc.pf, sc.pi);
+    many.mirrorList = sc.ov || null;
+  }   // the headset takes the PC's theme
   const F = music.tick(t);
+  if (snd) relay.sendFrame(audio);           // PC: stream this frame's music analysis to the headset
   if (Q.has('vac')) { const v = +Q.get('vac'); F.vacuum = v; F.pzHist.fill(-.8 * v); }   // test hook: ?vac=0.8 holds a vacuum
-  try { D.blackout = blackout; D.step(F, t); } catch (e) { showError(e); return; }
+  try {
+    D.blackout = blackout; D.xr = vr.presenting; D.step(F, t);
+    if (theme === 'combo' ? S.overlays > 0 : (vr.presenting || Q.has('many')) && S.vrMany > 0) many.step(F, t, fps || 72, (vr.session && vr.session.frameRate) || 72); else many.off();
+  } catch (e) { showError(e); return; }
   if (D.trans && D.trans.w !== lastTo) { lastTo = D.trans.w; seq.push(`${(t - t0).toFixed(0)}s ${D.cur.name}->${D.trans.w.name} (${D.trans.mode})`); $('log').textContent = seq.join(' | '); }
   if (!D.trans) lastTo = null;
+  if (bg) return;                                 // background tick: no drawing
   render(t);
   frames++; if (t - statT > 1) { fps = frames / (t - statT); frames = 0; statT = t; }
   drawMeter();
@@ -85,6 +168,14 @@ function loop() {
 // one render per world into its own buffer, then the transition shader composites them (+ bloom)
 function render(t) {
   const T = D.trans, R = G.renderer, U = tpass.uniforms;
+  if (vr.presenting) {                            // VR: one scene render per eye (no screen-space passes / bloom)
+    vr.update(G.camera, D.cur, D.dt || 1 / 72, D.cur.stage);
+    D.cur.group.visible = true; if (T) T.w.group.visible = true;
+    if (T && T.mode === 'morph') { if (T.fresh) { cloud.begin(D.cur, T.w); T.fresh = false; } cloud.update(T.k, D.master, D.pal, t); }   // the 3D particle morph, in the headset too
+    else cloud.end();
+    R.setRenderTarget(xrTarget); R.render(G.scene, vr.cam);   // NOT null: null is the page canvas, the headset would stay black
+    return;
+  }
   if (T && T.mode === 'morph') {
     if (T.fresh) { cloud.begin(D.cur, T.w); T.fresh = false; }
     D.cur.group.visible = true; T.w.group.visible = true; cloud.update(T.k, D.master, D.pal, t);
@@ -105,7 +196,7 @@ function render(t) {
 function drawStatus() {
   const F = audio.F;
   $('fps').textContent = fps.toFixed(0) + ' fps';
-  $('status').textContent = (F.source === 'reactor' ? 'REACTOR + ' : '') + audio.label;
+  $('status').textContent = (theme === 'combo' ? 'THEME 1+2 | ' : theme === 'worlds' ? 'THEME 2 | ' : 'THEME 1 | ') + (F.source === 'reactor' ? 'REACTOR + ' : '') + audio.label + (D.follower ? ' | following the PC' : '');
   const T = D.trans, b = audio.lastBeatInt;
   $('sceneName').textContent = (T ? `${D.cur.name} -> ${T.w.name} (${T.mode} ${Math.round(T.k * 100)}%)` : label(D.cur)) +
     `  [${D.flavor}]` + (S.auto ? (b < D.hold ? '  [HOLD ' + Math.ceil((D.hold - b) / 4) + ' bars]' : '') : '  [MANUAL]') + (blackout ? '  [BLACKOUT]' : '');
@@ -154,7 +245,12 @@ function drawDebug() {
     `changes: ${audio.changeLog.slice(-3).map((c) => c.kind + ' ' + c.mag + (c.src === 'reactor' ? 'R' : '')).join('  ') || '-'}  novelty z ${(audio.novelty || 0).toFixed(2)}\n` +
     `director: ${CH.log.slice(-4).join(' | ')}`;
 }
-function showError(e) { console.error(e); const el = $('err'); el.style.display = 'block'; el.textContent = 'Error: ' + (e && e.stack || e); }
+function showError(e) {
+  console.error(e); const el = $('err'); el.style.display = 'block'; el.textContent = 'Error: ' + (e && e.stack || e);
+  if (!showError.n || showError.n++ < 20) { showError.n = showError.n || 1; remoteLog('ERROR ' + (e && e.stack || e)); }
+}
+// headset diagnostics: the Quest page reports to the PC server window (you can't see a console inside VR)
+function remoteLog(msg) { try { fetch('/log', { method: 'POST', body: String(msg).slice(0, 4000) }); } catch (e) {} }
 window.addEventListener('error', (e) => showError(e.error || e.message));
 
 // ---------------------------------------------------------------------------------------------- UI (same layout as the 2D show)
@@ -173,7 +269,7 @@ const setBlackout = (on) => { blackout = on; toast(on ? 'BLACKOUT' : 'blackout o
 
 function setupUI() {
   const ws = $('worldSel');
-  worlds.forEach((w, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (i + 1) + '  ' + w.name + '  (' + groupOf(w) + ')'; ws.appendChild(o); });
+  fillWorldSel();
   ws.onchange = () => { pick(worlds[+ws.value]); ws.blur(); };
   const cp = $('camPath');
   Object.keys(PATHS).forEach((m) => { const o = document.createElement('option'); o.value = m; o.textContent = 'Camera: ' + m; cp.appendChild(o); });
@@ -202,7 +298,13 @@ function setupUI() {
   bind('reactor', 'reactor', null, () => reactor.enable(S.reactor));
   bind('fpv', 'fpv', null, () => toast(S.fpv ? 'FPV drone camera ON' : 'FPV drone OFF (cinema camera)'));
   bind('dives', 'dives', null, () => toast(S.dives ? 'dives into the models ON' : 'dives OFF'));
-  bind('encl', 'encl', null, () => toast(S.encl ? 'enclosure ON' : 'enclosure OFF'));
+  bind('vrSend', 'vrSend', null, () => toast(S.vrSend ? 'sending this music to the VR headset' : 'not sending to VR'));
+  bind('vrComfort', 'vrComfort', null, () => toast('VR comfort: ' + S.vrComfort));
+  bind('theme', 'theme', null, () => applyTheme(S.theme));
+  bind('overlays', 'overlays', (v) => (+v ? v + '' : 'off'), () => toast(S.overlays ? 'Theme 1 + 2: ' + S.overlays + ' floating patterns' : 'Theme 1 + 2: no floating patterns'));
+  bind('vrMany', 'vrMany', (v) => (+v ? v + ' more' : 'off'), () => toast(S.vrMany ? 'VR: up to ' + S.vrMany + ' more worlds around you' : 'VR: one world at a time'));
+  bind('vrLat', 'vrLat', (v) => (v > 0 ? '+' : '') + v + ' ms');
+  bind('smart', 'smart', null, () => toast(S.smart ? 'SMART: worlds + colours follow the music' : 'smart off (mood + flavor weighting)'));
   audio.setGain(S.gain);
   document.querySelectorAll('#panel button').forEach((b) => b.addEventListener('click', () => b.blur()));
 
@@ -249,11 +351,11 @@ function pick(w) {
 // ---------------------------------------------------------------------------------------------- keys
 window.addEventListener('keydown', (e) => {
   if (!D || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-  const W = worlds, cur = D.trans ? D.trans.w : D.cur, i = W.indexOf(cur), k = e.key;
+  const W = D.worlds, cur = D.trans ? D.trans.w : D.cur, i = W.indexOf(cur), k = e.key;   // this theme's worlds only
   if (k === 'ArrowRight' || k === 'PageDown') pick(W[(i + 1) % W.length]);
   else if (k === 'ArrowLeft' || k === 'PageUp') pick(W[(i - 1 + W.length) % W.length]);
   else if (k === 'ArrowUp' || k === 'ArrowDown') {
-    const gi = groups.findIndex((g) => i >= g[1] && i < g[2]); const g = groups[(gi + (k === 'ArrowDown' ? 1 : groups.length - 1)) % groups.length]; pick(W[g[1]]); e.preventDefault();
+    const gs = [...new Set(W.map(groupOf))], gi = gs.indexOf(groupOf(cur)), g = gs[(gi + (k === 'ArrowDown' ? 1 : gs.length - 1)) % gs.length]; pick(W.find((w) => groupOf(w) === g)); e.preventDefault();
   } else if (/^Digit[0-9]$/.test(e.code)) {
     const d = parseInt(e.code.replace('Digit', ''), 10); const n = (d === 0 ? 10 : d) + (e.shiftKey ? 10 : 0) + (e.altKey || e.ctrlKey ? 20 : 0);
     pick(W[n - 1]); e.preventDefault();
@@ -261,10 +363,6 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'a' || k === 'A') { S.auto = !S.auto; $('auto').checked = S.auto; D.hold = -1e9; save(); toast(S.auto ? 'AUTO director ON - follows the music' : 'AUTO director OFF - you choose'); }
   else if (k === 'u' || k === 'U') { const L = ['auto', 'psy', 'techno', 'peak']; S.flavor = L[(L.indexOf(S.flavor) + 1) % L.length]; $('flavor').value = S.flavor; save(); toast('flavor: ' + S.flavor); }
   else if (k === 'n' || k === 'N' || k === 'v' || k === 'V') D.vary();
-  else if (k === 'e' || k === 'E') {
-    if (e.shiftKey) { S.encl = !S.encl; $('encl').checked = S.encl; save(); toast('enclosure ' + (S.encl ? 'ON' : 'OFF')); }
-    else if (D.encl) { D.encl.morph(D.B || 0, 4); toast('enclosure: new shape'); }
-  }
   else if (k === 'i' || k === 'I') {
     if (e.shiftKey) { S.dives = !S.dives; $('dives').checked = S.dives; save(); toast('dives ' + (S.dives ? 'ON' : 'OFF')); }
     else { D.rig.planDive(D.B || 0, music.F); toast('dive: ' + D.rig.dive.kind); }
@@ -286,3 +384,31 @@ window.addEventListener('keydown', (e) => {
 });
 
 boot();
+
+// ---------------------------------------------------------------------------------------------- VR (Meta Quest)
+async function setupVR() {
+  const btn = $('btnVR'), go = $('vrGo'), st = $('vrSt');
+  const ok = await VRRig.supported();
+  const enter = async () => { try { await vr.enter(); remoteLog('VR session started'); } catch (e) { toast('VR: ' + e.message); remoteLog('VR enter failed: ' + e.message); } };
+  if (btn) { btn.disabled = !ok; btn.textContent = ok ? 'Enter VR' : 'VR: open this page on the headset'; btn.onclick = enter; }
+  const onHeadset = /OculusBrowser|Quest|Pacific/i.test(navigator.userAgent) || Q.has('vr');
+  if (go && ok && onHeadset) { go.style.display = 'block'; go.onclick = () => { go.style.display = 'none'; enter(); }; }
+  vr.onEnd = () => { remoteLog('VR session ended'); if (go && ok && onHeadset) go.style.display = 'block'; };
+  if (!onHeadset) setInterval(() => remoteLog(`PC | theme ${theme} | audio ${audio.mode} | reactor ${audio.reactorActive ? 'LIVE' : 'off'} | sending ${sending()} | link ${relay.open ? 'open' : 'down'} | bpm ${audio.F.bpm.toFixed(1)} | ${D.cur.name}`), 10000);
+  if (onHeadset) remoteLog(`headset page loaded: ${location.href} | theme ${theme} | ${navigator.userAgent} | VR supported: ${ok}`);
+  setInterval(() => {
+    if (!vr.presenting && !onHeadset) return;            // the headset reports every 5 s (also before entering VR)
+    const p = vr.dolly.position, c = D.cur;
+    remoteLog(`VR ${fps.toFixed(0)} fps | world ${c.name} visible ${c.group.visible} master ${D.master.toFixed(2)} | rig ${p.x.toFixed(1)},${p.y.toFixed(1)},${p.z.toFixed(1)} theme ${theme} | following PC ${!!D.follower} | colour ${vr.presenting ? (vr.srgbLayer ? "sRGB layer" : "default") : "-"} | comfort ${S.vrComfort} | around ${many.sats.length}/${many.n} | music ${relay.live() ? 'PC ' + relay.rate.toFixed(0) + '/s, rtt ' + (relay.rtt !== null ? (relay.rtt * 1000).toFixed(0) + ' ms' : '?') + ', age ' + ((relay.age || 0) * 1000).toFixed(0) + ' ms, lead ' + ((music.lead || 0) * 1000).toFixed(0) + ' ms' : 'demo'}`);
+  }, 5000);
+  vr.onSelect = () => pick(choice(D.worlds.filter((w) => w !== D.cur)));                // trigger / pinch: a new world
+  vr.onSqueeze = () => {                                                              // grip: next comfort mode
+    const L = ['still', 'glide', 'fly']; S.vrComfort = L[(L.indexOf(S.vrComfort) + 1) % L.length]; save();
+    const el = $('vrComfort'); if (el) el.value = S.vrComfort;
+  };
+  setInterval(() => {
+    if (!st) return;
+    st.textContent = sending() ? (relay.open ? 'sending to headset' + (audio.reactorActive ? ' (reactor)' : '') : 'no link to server')
+      : relay.live() ? `PC music ${relay.rate.toFixed(0)}/s` + (relay.rtt !== null ? ` | clock synced, rtt ${(relay.rtt * 1000).toFixed(0)} ms` : ' | clock: arrival times') + ` | lead ${((music.lead || 0) * 1000).toFixed(0)} ms` : relay.open ? 'linked, no PC music' : 'off';
+  }, 500);
+}

@@ -43,6 +43,8 @@
   <div class="row">
     <select id="worldSel" title="Pick a world (the director resumes after 2 phrases)"></select>
     <label class="cb" title="Auto director (A): changes follow the music"><input type="checkbox" id="auto"> Auto</label>
+    <select id="theme" title="One theme at a time. Theme 1 = the mathematical meshes; Theme 2 = the 13 nature worlds, laid out as places all around you and seen from inside"><option value="math">Theme 1: math</option><option value="worlds">Theme 2: 3D worlds</option><option value="combo">Theme 1 + 2: patterns in worlds</option></select>
+    <label class="cb" title="SMART (as in the 2D show): worlds and colours are matched to the music's character - energy, brightness, grit, density, percussion, acid, mood, organic vs geometric"><input type="checkbox" id="smart"> Smart</label>
   </div>
   <div class="row">
     <select id="pace" title="How long scenes last. 2D speed = exactly like the 2D show (~10 s); Smooth = long trance-like scenes and blends"><option value="2d">Pace: 2D show (main)</option><option value="smooth">Pace: smooth (trance)</option></select>
@@ -68,8 +70,16 @@
   <div class="row">
     <label class="cb" title="FPV drone camera (G): momentum, nose into the flight, banks into turns, wide lens"><input type="checkbox" id="fpv"> FPV drone</label>
     <label class="cb" title="Dives into the models at irregular moments (I = dive now, Shift+I on/off)"><input type="checkbox" id="dives"> Dives</label>
-    <label class="cb" title="The big patterned shell around every world (E = new shape, Shift+E on/off)"><input type="checkbox" id="encl"> Enclosure</label>
   </div>
+  <div class="sec">VR (META QUEST)</div>
+  <div class="row">
+    <button id="btnVR" title="Enter VR (open this page in the Quest browser: https://PC-IP:8443/)" disabled>Enter VR</button>
+    <select id="vrComfort" title="VR comfort (grip button cycles): still = you stand, glide = you drift along the camera path, fly = close follow (intense)"><option value="still">Comfort: still</option><option value="glide">Comfort: glide</option><option value="fly">Comfort: fly</option></select>
+  </div>
+  <div class="row"><label class="cb" title="On the PC: stream this page's music analysis to the headset (keep this window visible)"><input type="checkbox" id="vrSend"> Send music to VR (auto)</label><span id="vrSt" class="small">off</span></div>
+  <div class="row"><label title="Theme 1 + 2: how many mathematical patterns float inside the 3D world at once (a breakdown thins them to one, a drop renews them all). 0 = none">Floating patterns</label><input type="range" id="overlays" min="4" max="6" step="1"><span id="overlaysV" class="v"></span></div>
+  <div class="row"><label title="In VR: how many more worlds float all around you (besides the main one), so there is always a pattern in view wherever the camera goes or you look. All follow the music; the director's next world flies in from among them. Fewer automatically if the headset's frame rate drops. 0 = one world at a time">Worlds around</label><input type="range" id="vrMany" min="0" max="8" step="1"><span id="vrManyV" class="v"></span></div>
+  <div class="row"><label title="On the headset: fine trim of the beat timing in VR, on top of the headset's own measured display delay (WebXR) and the network delay (measured). + = visuals earlier">VR timing</label><input type="range" id="vrLat" min="-60" max="120" step="1"><span id="vrLatV" class="v"></span></div>
   <div class="row small">H hide UI &middot; D debug &middot; / help</div>
 </div>
 
@@ -98,7 +108,6 @@
     <div><b>C</b> new camera path</div>
     <div><b>G</b> FPV drone on/off</div>
     <div><b>I</b> dive in now (Shift+I auto on/off)</div>
-    <div><b>E</b> new shell shape (Shift+E on/off)</div>
     <div><b>P</b> palette</div>
     <div><b>Enter</b> force DROP</div>
     <div><b>T</b> tap tempo</div>
@@ -113,14 +122,18 @@
   <div class="small">/ toggles this help</div>
 </div>
 <div id="toast"></div>
+<button id="vrGo" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;font:700 28px system-ui;padding:24px 48px;border-radius:16px;border:2px solid #7ff;background:#012;color:#bff;cursor:pointer">ENTER VR</button>
 <pre id="debug"></pre>
 <pre id="err"></pre>
 <div id="log" style="display:none"></div>
 
-<!-- the 2D show's analysis engine (main branch), unchanged: window.AEIOU.AudioEngine / ReactorClient / STEMBARS -->
+<!-- the 2D show's analysis engine (main branch), unchanged: window.AEIOU.AudioEngine / ReactorClient / STEMBARS / SMART / MUSICSTUDY / STEMDROP -->
 <script src="js/aeiou2d/reactor.js"></script>
 <script src="js/aeiou2d/audio.js"></script>
 <script src="js/aeiou2d/stembars.js"></script>
+<script src="js/aeiou2d/smart.js"></script>
+<script src="js/aeiou2d/musicstudy.js"></script>
+<script src="js/aeiou2d/stemdrop.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

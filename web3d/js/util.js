@@ -67,7 +67,11 @@ export const PALETTES = {
 };
 export class Palette {
   constructor() { this.cur = PALETTES.psy[0]; this.prev = this.cur; this.t0 = -99; }
-  set(flavor, now) { this.prev = this.list(now); this.cur = choice(PALETTES[flavor] || PALETTES.peak); this.t0 = now; }
+  set(flavor, now, idx) {                          // idx: a chosen palette of the flavor (SMART), else a random one
+    const L = PALETTES[flavor] || PALETTES.peak;
+    this.prev = this.list(now); this.cur = idx !== undefined && L[idx] ? L[idx] : choice(L); this.t0 = now;
+    this.flavor = flavor; this.idx = L.indexOf(this.cur);
+  }
   list(now) { const k = smooth((now - this.t0) / 1.5); return this.prev.map((a, i) => mix(a, this.cur[i], k)); }
   at(x, now, L) {
     const cl = L || this.list(now); const n = cl.length;

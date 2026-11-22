@@ -60,3 +60,8 @@ factory/classic_log/
 blender/*.blend
 blender/*.blend1
 blender/renders/
+
+# VR: self-signed certificate for the headset server
+web3d/certs/
+web3d/headset.log
+web3d/server.*.log

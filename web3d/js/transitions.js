@@ -126,14 +126,19 @@ export function transitionPass() {
 // ---- 3D particle morph -------------------------------------------------------------------------------------
 // Samples points on a world's live geometry: fat-line segments (their endpoint buffers) and solid meshes
 // (vertices through the object matrix). Samplers stay attached to the geometry, so targets keep moving.
+function spread(p, n) {                      // rough size of a position buffer (a few samples)
+  let mx = 0; for (let k = 0; k < 24; k++) { const i = Math.floor(Math.random() * n) * 3; mx = Math.max(mx, Math.abs(p[i]), Math.abs(p[i + 1]), Math.abs(p[i + 2])); }
+  return mx;
+}
 function sources(world) {
   const out = [];
   world.group.traverse((o) => {
     if (!o.visible) return;
     if (o.isLineSegments2 || (o.geometry && o.geometry.attributes && o.geometry.attributes.instanceStart)) {
       const g = o.geometry; out.push({ kind: 'L', p: g.attributes.instanceStart.data.array, c: g.attributes.instanceColorStart.data.array, n: g.attributes.instanceStart.data.array.length / 6 });
-    } else if (o.isMesh && o.geometry.attributes.position) {
-      out.push({ kind: 'M', o, p: o.geometry.attributes.position.array, n: o.geometry.attributes.position.count });
+    } else if ((o.isMesh || o.isPoints) && o.geometry.attributes.position) {      // meshes + point clouds (GPU-animated worlds)
+      const p = o.geometry.attributes.position.array, n = o.geometry.attributes.position.count;
+      if (n && spread(p, n) > .8) out.push({ kind: 'M', o, p, n: o.isPoints ? Math.min(n, 4000) : n });   // skip parametric (uv-like) buffers
     }
   });
   return out.filter((s) => s.n > 0);
@@ -166,9 +171,9 @@ function samplePos(sm, outP, outC, o) {
 }
 
 export class MorphCloud {
-  constructor(scene, K = 1800) {
+  constructor(scene, K = 3200) {
     this.K = K; this.group = new THREE.Group(); scene.add(this.group); this.group.visible = false;
-    this.l = new Polylines(this.group, K, 2, false, .045);
+    this.l = new Polylines(this.group, K, 2, false, .06);
     this.hue = new Float32Array(K);
     this.P = new Float32Array(K * 6); this.C = new Float32Array(K * 8);
     this.pa = new Float32Array(K * 3); this.pb = new Float32Array(K * 3); this.ca = new Float32Array(K * 3); this.cb = new Float32Array(K * 3);

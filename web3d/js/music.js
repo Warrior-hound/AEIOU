@@ -30,7 +30,9 @@ export class Music {
   toDown(b) { const a = this.audio.F.downAnchor; return a !== undefined ? (((a - b) % 4) + 4) % 4 : (4 - b % 4) % 4; }
   tick(t) {
     const dt = this.lastT === null ? 1 / 60 : clamp(t - this.lastT, 0, .1); this.lastT = t;
-    const au = this.audio; au.update(dt);
+    const au = this.audio;
+    // VR headset: when the PC page relays its analysis (and nothing is captured here), use the PC's music data
+    if (this.relay && !this.relaySend && au.mode === 'demo' && this.relay.live()) this.relay.apply(au, dt, this.lead || 0); else au.update(dt);
     const a = au.F, F = this.F, down = a.downAnchor !== undefined ? a.downAnchor : 0;
     F.t = t; F.bpm = a.bpm; F.beat_phase = a.beat; F.beat_count = a.beatCount;
     const rel = a.beatCount - down;

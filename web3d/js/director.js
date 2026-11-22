@@ -1,6 +1,13 @@
 // AEIOU 3D (web) - music-synchronous camera rig + the 2D show's director (main branch), ported to the 3D worlds.
 import { TAU, clamp, smooth, choice, Palette, add, scl, sub, cross, norm, dot, len as vlen } from './util.js';
 import { lookAt, setLens } from './gfx.js';
+import { worldAff, PAL_AFF } from './smartworlds.js';
+
+const AE = window.AEIOU || {};
+// the 2D show's opt-in experiments, same URL flags: ?try=drops (MUSICSTUDY is the only drop source), ?try=stems (the stem
+// service vetoes drops without a build + a cut), ?try=classic (the reactor's classical drop detector + its build hold)
+export const TRY = new Set((new URLSearchParams(location.search).get('try') || '').split(',').map((x) => x.trim()).filter(Boolean));
+if (TRY.has('classic')) TRY.add('fakeout');                // as in the 2D show: ?try=classic runs the twin (fake-out fix) detector
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 class Spring {
@@ -268,23 +275,23 @@ const nowS = () => performance.now() / 1000;
 
 export class Director {
   constructor(worlds, cams, music, S, note) {
-    this.worlds = worlds; this.music = music; this.audio = music.audio; this.S = S; this.toast = note || (() => {});
+    this.worlds = worlds; this.all = worlds; this.music = music; this.audio = music.audio; this.S = S; this.toast = note || (() => {});
     this.pal = new Palette(); this.cam = cams.main; this.camA = cams.a; this.camB = cams.b; this.rig = new CameraRig(this.cam);
     this.trans = null; this.q = null; this.master = 1; this.mGate = 1; this.flash = 0; this.punch = 0; this.hype = 0; this.sparkle = 0; this.blackout = false;
     this.B = null; this.tprev = null; this.hold = -1e9; this.eSlow = .5; this.dt = 0;
     this.hist = []; this.played = {}; this.lastNewBeat = 0; this.lastNewT = 0; this.evo = null; this.mood = 'mid';
     this.FL = { score: .5, cur: 'techno' };
     this.rig.onDive = (k, b) => this.note('camera dive: ' + k + ' (' + Math.round(b) + ' beats)');
-    this.CH = { lastAny: 0, lastMedium: -99, lastSmall: -99, lastVaryFallback: 0, log: [], lastDropB: -999, hypeT: -1e9, hypeMag: 1, layerB: -99, kickAwayB: undefined };
+    this.CH = { lastAny: 0, lastMedium: -99, lastSmall: -99, lastVaryFallback: 0, log: [], lastDropB: -999, lastDropT: -1e9, preDropT: 0, hypeT: -1e9, hypeMag: 1, layerB: -99, kickAwayB: undefined };
     this.LY = { keys: ['bass', 'lowmid', 'mid', 'high', 'kick', 'snare', 'hat'], acc: {}, n: 0, ref: {}, on: {}, away: {}, held: {}, lastBar: -1, warm: 0,
       sig: '', sec: null, cand: null, cn: 0, secBars: 0, nSec: 0, maxD: 0, hist: [] };
     if (S.flavor && S.flavor !== 'auto') this.FL.cur = S.flavor;
     this.flavor = this.FL.cur;
     const sc = this.make('mid', this.flavor); this.cur = sc.w;
     for (const w of worlds) w.show(w === this.cur);
-    this.pal.set(this.flavor, nowS()); this.played[this.cur.name] = 1; this.hist.push(this.cur.name);
+    this.setPal(this.flavor, nowS()); this.played[this.cur.name] = 1; this.hist.push(this.cur.name);
   }
-  get auto() { return this.S.auto; }
+  get auto() { return this.S.auto && !this.follower; }   // a VR headset following the PC makes no scene decisions of its own
   set auto(v) { this.S.auto = v; }
   get P() { return PACE[this.S.pace] || PACE.smooth; }
   get b() { return this.audio.lastBeatInt; }
@@ -308,14 +315,30 @@ export class Director {
   }
 
   // ---------------------------------------------------------------------------------------------- choosing a scene
-  // a world that fits the mood (its energy = 1 - calm) and the flavor; recent and often-played worlds step back
-  make(mood = 'mid', flavor = null) {
+  // a world that fits the mood (its energy = 1 - calm) and the flavor; recent and often-played worlds step back.
+  // SMART (on by default, as in the 2D show): the world's 8-axis profile is matched against the live music descriptor and
+  // the choice is sampled by softmax from all candidates (every world can still be chosen; the fit only weights it).
+  make(mood = 'mid', flavor = null, pool = null) {        // pool: choose from these worlds (default: the theme's)
     flavor = flavor || this.FL.cur;
     const E = MOOD_E[mood] ?? .6, busy = new Set([this.cur, this.trans && this.trans.w, this.q && this.q.sc.w].filter(Boolean));
-    const cands = this.worlds.filter((w) => !busy.has(w));
+    const cands = (pool || this.worlds).filter((w) => !busy.has(w));
     const recent = (w) => { const i = this.hist.lastIndexOf(w.name); return i < 0 ? 1 : this.hist.length - i <= 3 ? .1 : .5; };
-    const w = wpick(cands, (w) => (w.flavors[flavor] ?? 1) * (Math.exp(-((((1 - w.calm) - E) / .35) ** 2)) + .05) * recent(w) * Math.pow(1 + (this.played[w.name] || 0), -1));
+    const fit = (w) => (w.flavors[flavor] ?? 1) * (Math.exp(-((((1 - w.calm) - E) / .35) ** 2)) + .05) * recent(w) * Math.pow(1 + (this.played[w.name] || 0), -1);
+    const SM = AE.SMART;
+    let w;
+    if (this.S.smart !== false && SM) {
+      const sc = (w) => SM.score(worldAff(w)) + Math.log(fit(w) + 1e-4) + (this.forDrop ? 2.5 * (1 - w.calm) : 0);
+      w = SM.pick(cands, sc, .45, cands.length).i;
+    } else w = wpick(cands, fit);
     return { w, mood, flavor };
+  }
+  // colours: SMART picks the palette of the flavor that fits the music (never the one on screen); else a random one
+  setPal(flavor, t) {
+    if (this.follower) return;                                  // a VR headset following the PC takes the PC's colours
+    const SM = AE.SMART, L = PAL_AFF[flavor];
+    if (this.S.smart === false || !SM || !L) { this.pal.set(flavor, t); return; }
+    const cur = this.pal.flavor === flavor ? this.pal.idx : -1;
+    this.pal.set(flavor, t, SM.pick(L.map((_, i) => i), (i) => SM.score(L[i]) + (i === cur ? -1.5 : 0), .3, L.length).i);
   }
   moodNow() {
     const F = this.audio.F, LY = this.LY;
@@ -328,6 +351,7 @@ export class Director {
   // manual picks pass with immediate = true)
   fade(sc, beats, mode = null, immediate = false) {
     const b = this.b;
+    if (this.preDrop() && !this.dropping) return false;                          // ?try=classic: a drop is coming - hold the scene for it
     if (!immediate && (b - this.lastNewBeat < this.P.minBeats || this.trans) && this.lastNewT) return false;
     this.q = { sc, beats: Math.max(1, beats), mode, beat: immediate ? b : b + this.toDown(b) };
     if (immediate) { if (this.trans) this.finishTrans(); const q = this.q; this.q = null; this._start(q); }
@@ -335,7 +359,7 @@ export class Director {
   }
   _start(q) {
     const sc = q.sc, t = nowS();
-    if (sc.flavor !== this.flavor || Math.random() < .6) this.pal.set(sc.flavor, t);   // fresh colours for most scenes
+    if (sc.flavor !== this.flavor || Math.random() < .6) this.setPal(sc.flavor, t);   // fresh colours for most scenes
     this.flavor = sc.flavor; this.mood = sc.mood;
     if (sc.w === this.cur) this.vary();
     else {
@@ -345,6 +369,7 @@ export class Director {
       // the style is chosen from the PAIR once both worlds have framed themselves (first blend frame); the camera path stays
       // steady through the handoff and only glides to a new one after it (see finishTrans)
       this.trans = { w: sc.w, B0: this.B ?? 0, beats: q.beats, mode: q.mode || null, k: 0, e: 0, fresh: true };
+      if (this.onScene) this.onScene({ w: sc.w.name, v: sc.w.variant, beats: q.beats });   // PC -> VR headset: the same morph
     }
     this.lastNewBeat = this.b; this.lastNewT = t;
     this.evo = { next: this.b + 8 * (this.P.blendK > 1 ? 2 : 1), n: 0 };
@@ -355,35 +380,101 @@ export class Director {
     this.rig.setMode(this.B ?? 0, null, 0, false, 16 * this.P.blendK);           // now the new world's camera path eases in
   }
   cut(w) {
+    if (this.preDrop() && !this.dropping) return;
     if (this.trans) this.finishTrans(); this.q = null;
-    if (w !== this.cur) { this.cur.show(false); this.cur = w; w.vary(); w.show(true); this.hist.push(w.name); if (this.hist.length > 12) this.hist.shift(); this.played[w.name] = (this.played[w.name] || 0) + 1; }
+    if (w !== this.cur) { this.cur.show(false); this.cur = w; w.vary(); w.show(true); this.hist.push(w.name); if (this.hist.length > 12) this.hist.shift(); this.played[w.name] = (this.played[w.name] || 0) + 1;
+      if (this.onScene) this.onScene({ w: w.name, v: w.variant, cut: true }); }
     this.lastNewBeat = this.b; this.lastNewT = nowS();
   }
+  // VR MIRROR: a headset following the PC shows exactly the PC's scene: the same world and camera variant, the same morph
+  // at the same moment (the beat clocks are synced) and the same colours. scene = { w, v, beats, cut, pf, pi }
+  mirror(sc) {
+    const w = this.all.find((x) => x.name === sc.w); if (!w) return;
+    if (w === this.cur && !this.trans) { if (sc.v !== undefined && w.variant !== sc.v) w.variant = sc.v; return; }
+    if (this.trans && this.trans.w === w) return;
+    if (sc.cut) { this.cut(w); this.flavor = sc.pf || this.flavor; }
+    else this.fade({ w, mood: this.mood, flavor: this.flavor }, sc.beats || 4, this.xr ? 'morph' : null, true);
+    if (sc.v !== undefined) w.variant = sc.v;
+  }
+  mirrorPal(pf, pi) { if (pf && (this.pal.flavor !== pf || this.pal.idx !== pi)) { this.pal.set(pf, nowS(), pi); this.flavor = pf; } }
   morphTo(w, _t, beats = 8, mode = null) { this.fade({ w, mood: this.mood, flavor: this.flavor }, beats, mode, true); }
   // operator pick: blends over 1 bar right away; the director holds for 2 phrases
   goto(w) { this.fade({ w, mood: this.mood, flavor: this.flavor }, 4, null, true); this.hold = this.b + 2 * (this.S.phrase || 32); }
   // small musical variation: same world, a new camera path / colours / form
   vary() {
+    if (this.preDrop()) return;
     const r = Math.random();
     if (r < .4) { this.rig.setMode(this.B ?? 0, null, 0, false, 8 * this.P.blendK); this.note('vary: camera ' + this.rig.mode); }
-    else if (r < .75) { this.pal.set(this.flavor, nowS()); this.note('vary: palette'); }
+    else if (r < .75) { this.setPal(this.flavor, nowS()); this.note('vary: palette'); }
     else { this.cur.vary(); this.note('vary: new form'); }
   }
 
   // ---------------------------------------------------------------------------------------------- drops
+  // ?try=classic: once the reactor's classical detector heard a build in a vacuum, the scene holds for the drop (max 30 s)
+  preDrop() { return TRY.has('classic') && this.CH.preDropT > 0 && nowS() - this.CH.preDropT < 30; }
+  // the drop gates are the 2D show's (main js/main.js triggerDrop):
+  //   ?try=drops  only the MUSIC STUDY detector fires drops        ?try=stems  the stems veto a drop without a build + a cut
+  //   ?try=classic a classical drop right after the director's own drop only confirms + sizes it (no second cut)
+  //   VR headset following the PC: every drop is the PC's ('pc:' source), so both show the drop on the same kick
   triggerDrop(auto, src, mag) {
-    const b = this.b, CH = this.CH;
-    if (auto && b - CH.lastDropB < 32) return;                                    // a real drop never follows another within 8 bars
-    CH.lastDropB = b; CH.hypeMag = mag === undefined ? 1 : clamp(.35 + .65 * mag, .35, 1); CH.hypeT = nowS();
-    this.flash = Math.max(this.flash, (.3 + .6 * this.S.flashAmt) * CH.hypeMag); this.punch = 1;
+    const b = this.b, CH = this.CH, A = AE, s = src || '', t = nowS();
+    const fromPc = /^pc:/.test(s);
+    if (auto && this.follower && !fromPc) return;
+    if (!fromPc) {
+      if (TRY.has('drops') && auto && !/^study:/.test(s)) return;
+      if (TRY.has('stems') && auto && !/^stems:/.test(s) && A.STEMDROP && A.STEMDROP.connected) {
+        const lo = CH.lowHist || [], med = lo.length ? lo.map((x) => x[1]).sort((p, q) => p - q)[lo.length >> 1] : 0;
+        const rawCut = lo.length > 60 && Math.min(...lo.filter((x) => t - x[0] < 2.5).map((x) => x[1])) < .25 * med;
+        const why = !A.STEMDROP.armed() ? 'no build heard' : !(A.STEMDROP.cutRecent() || rawCut) ? 'build but the drums never cut' : '';
+        if (why) { this.note('stems vetoed a drop (' + (s || 'auto') + '): ' + why); return; }
+      }
+    }
+    const classic = /^(pc:)?classic:/.test(s);
+    if (auto && !classic && !fromPc && b - CH.lastDropB < 32) return;             // a real drop never follows another within 8 bars
+    if (classic && t - CH.lastDropT < 2) {                                         // the director already dropped on this slam: confirm + size it
+      CH.hypeMag = Math.max(CH.hypeMag, mag === undefined ? 1 : clamp(.35 + .65 * mag, .35, 1)); CH.hypeT = t;
+      this.flash = Math.max(this.flash, 1); this.punch = 1; this.note('classical drop confirms the drop');
+      if (this.onDrop) this.onDrop(mag, s); return;
+    }
+    CH.lastDropB = b; CH.lastDropT = t; CH.hypeMag = mag === undefined ? 1 : clamp(.35 + .65 * mag, .35, 1); CH.hypeT = t;
+    if (TRY.has('stems') && auto && !/^stems:/.test(s)) { CH.fastDropT = t; CH.fastDropSrc = s || 'auto'; }   // waits for the stems' confirmation
+    this.flash = Math.max(this.flash, (.3 + .6 * this.S.flashAmt) * CH.hypeMag); if (classic) this.flash = Math.max(this.flash, 1);
+    this.punch = 1;
     if (!auto) this.audio.drop = 1;
-    const sc = this.make('hard', this.chooseFlavor(true));
-    if (this.S.auto || !auto) {
+    CH.preDropT = 0;                                                               // the drop has landed: the hold is over
+    this.forDrop = TRY.has('classic') || TRY.has('drops') || TRY.has('stems');     // the drop scene: the most intense worlds win more often
+    let sc = this.make('hard', this.chooseFlavor(true));
+    for (let k = 0; k < 6 && this.forDrop && sc.w.calm > .6; k++) sc = this.make('hard', sc.flavor);
+    this.forDrop = false;
+    if (this.auto || !auto) {
+      this.dropping = true;
       if (this.P.blendK > 1) this.fade(sc, 4, null, true);                     // smooth pace: a fast 1-bar morph (style by pair)
-      else { this.cut(sc.w); this.flavor = sc.flavor; this.mood = sc.mood; this.pal.set(sc.flavor, nowS()); this.evo = { next: this.b + 8, n: 0 }; }   // 2D: a hard cut on the drop
+      else { this.cut(sc.w); this.flavor = sc.flavor; this.mood = sc.mood; this.setPal(sc.flavor, nowS()); this.evo = { next: this.b + 8, n: 0 }; }   // 2D: a hard cut on the drop
+      this.dropping = false;
     }
     this.rig.onDrop(this.B ?? 0);
-    this.note('DROP! (' + (src || (auto ? 'auto' : 'manual')) + ') ' + sc.w.name);
+    if (this.onDrop) this.onDrop(mag, s);                                          // PC -> VR headset
+    this.note('DROP! (' + (s || (auto ? 'auto' : 'manual')) + ')' + (this.follower ? '' : ' ' + sc.w.name));   // a following headset gets the world from the PC
+  }
+  // the 2D show's optional drop detectors (same wiring as main js/main.js), started once per page
+  startDetectors() {
+    const A = AE, CH = this.CH;
+    if (TRY.has('drops') && A.MUSICSTUDY) {
+      A.MUSICSTUDY.init();
+      A.MUSICSTUDY.onEvent = (e) => {
+        if (e.k === 'release' && e.kind === 'DROP') this.triggerDrop(true, 'study: drop ' + Math.round(e.mag * 100) + '% (release ' + e.score + ', biggest: ' + (e.what || []).join(' ') + ')', e.mag);
+      };
+    }
+    if (TRY.has('stems') && A.STEMDROP) {
+      A.STEMDROP.connect();
+      A.STEMDROP.onEvent = (e) => {
+        if (e.k === 'drop') {
+          const ago = nowS() - (CH.fastDropT ?? -1e9);
+          if (ago < 4) { this.note('stems: confirmed the drop (' + ago.toFixed(1) + ' s ago)'); CH.fastDropT = -1e9; }
+          else this.triggerDrop(true, 'stems: missed by the director - ' + e.why);
+        } else if (e.k === 'build' || e.k === 'cut') this.note('stems: ' + e.k + ' (' + e.why + ')');
+      };
+    }
   }
 
   // ---------------------------------------------------------------------------------------------- musical changes
@@ -392,7 +483,7 @@ export class Director {
     const b = this.b, F = this.audio.F, CH = this.CH, P = this.P;
     CH.lastAny = b;
     const label = c.kind + ' ' + (+c.mag).toFixed(1) + (c.src === 'reactor' ? ' (reactor)' : '');
-    if (!this.S.auto || b < this.hold) { this.note('change: ' + label + ' (manual hold)'); return; }
+    if (!this.auto || b < this.hold) { this.note('change: ' + label + ' (manual hold)'); return; }
     const fresh = b - this.lastNewBeat < P.fresh || !!this.q, medOk = !fresh && b - CH.lastMedium >= P.med, smallOk = b - CH.lastSmall >= P.small;
     const mk = (mood, fl) => this.make(mood, fl || this.flavor);
     switch (c.kind) {
@@ -429,7 +520,7 @@ export class Director {
         const b = this.b, td = this.toDown(b), t = nowS();
         if (!this.lastNewT) { this.lastNewT = t; this.lastNewBeat = b; }
         // TIMELY CHANGE on a bar boundary counted from the scene's start
-        if (this.S.auto && b >= this.hold && td === 0 && !this.trans && !this.q && !this.rig.dive) {   // a dive finishes first
+        if (this.auto && b >= this.hold && td === 0 && !this.trans && !this.q && !this.rig.dive) {   // a dive finishes first
           const bars = Math.round((b - this.lastNewBeat) / 4), held = t - this.lastNewT;
           if (bars % P.every === 0 || held > P.max) {
             const good = F.build > .35 || this.hype > .6;                           // a build waits for its drop; a hot scene plays on
@@ -441,28 +532,51 @@ export class Director {
         }
         // EVOLUTION: up to 2 stages per scene, on the bar's "1"; more likely when the music moves
         const ev2 = this.evo;
-        if (this.S.auto && ev2 && !this.trans && !this.q && td === 0 && b >= ev2.next && ev2.n < 2) {
+        if (this.auto && ev2 && !this.trans && !this.q && td === 0 && b >= ev2.next && ev2.n < 2) {
           const vibe = .15 + .4 * clamp((F.energy - .4) / .5) + .35 * this.hype + (b - CH.layerB <= 8 ? .3 : 0);
           ev2.n++; ev2.next = b + 8 * (P.blendK > 1 ? 2 : 1);
           if (Math.random() < vibe) { this.rig.setMode(this.B ?? 0, null, 0, false, 8 * P.blendK); this.note('evolves: stage ' + ev2.n + ' (camera ' + this.rig.mode + ')'); }
         }
         // FALLBACK only: no musical change for 4+ phrases -> a gentle variation
         const ph = this.S.phrase || 32;
-        if (this.S.auto && b >= this.hold && b % ph === 0 && b - CH.lastAny >= ph * 4 && b - CH.lastVaryFallback >= ph) {
+        if (this.auto && b >= this.hold && b % ph === 0 && b - CH.lastAny >= ph * 4 && b - CH.lastVaryFallback >= ph) {
           CH.lastVaryFallback = b; this.vary(); this.note('evolve (no change for ' + Math.round((b - CH.lastAny) / 4) + ' bars)');
         }
       } else if (ev === 'kick') {
         this.flash = Math.max(this.flash, this.S.flashAmt * .05 * F.kick * this.hype);   // kick flash only around drops / peaks
       } else if (ev === 'drop') {
         this.triggerDrop(true, F.source === 'reactor' ? 'reactor drop' : 'drop');
+      } else if (typeof ev === 'string' && ev.startsWith('xscene|')) {             // VR headset: the PC's director changed the scene
+        if (this.follower) { const [, w, v, beats, cut] = ev.split('|'); this.mirror({ w, v: +v, beats: +beats, cut: cut === '1' }); }
+      } else if (typeof ev === 'string' && ev.startsWith('xdrop|')) {              // VR headset: the PC's director dropped
+        const [, m, src] = ev.split('|'); this.triggerDrop(true, 'pc:' + (src || 'drop'), m === '' || m === undefined || m === 'undefined' ? undefined : +m);
+      } else if (/^classicb?_/.test(ev)) {                                          // ?try=classic: the reactor's classical raw-mix detector
+        if (!TRY.has('classic')) continue;
+        const fake = TRY.has('fakeout'), isB = /^classicb_/.test(ev);
+        if (isB !== fake) continue;                                                 // A/B: ?try=classic,fakeout drives from the twin detector
+        const k = ev.slice(isB ? 9 : 8), L = (this.audio.reactor && this.audio.reactor.latest) || {}, c = (fake ? L.classicb : L.classic) || {};
+        if (k === 'dip') { CH.dipOn = true; CH.dipT = nowS(); }
+        else if (k === 'back') {                                                    // the beat picks up again: a re-punch sized by the dip
+          const depth = +(c.depth || 0), kk = clamp(depth / 24, .2, 1);
+          CH.dipOn = false; CH.preDropT = 0; CH.backT = nowS(); CH.backK = kk;
+          this.flash = Math.max(this.flash, (.15 + .35 * kk) * this.S.flashAmt); this.punch = Math.max(this.punch, kk);
+          if (this.auto && this.b - this.lastNewBeat >= 4) {
+            if (+(c.down || 0) >= 1 || depth >= 8) { this.fade(this.make(this.hype > .4 ? 'hard' : 'mid', this.flavor), 3, null, true); this.note('pick-up: the new world merges in on the kick'); }
+            else this.vary();
+          }
+          this.note('pick-up after a ' + depth.toFixed(0) + ' dB dip');
+        } else if (k === 'drop') {
+          CH.dipOn = false;
+          this.triggerDrop(true, 'classic: low end slams back after ' + (c.down || '?') + ' s down (' + (c.depth || '?') + ' dB), build: ' + (c.why || '?'), c.depth !== undefined ? clamp((c.depth - 8) / 24) : undefined);
+        } else if (k === 'build') { CH.preDropT = nowS(); this.note('classic: build in the vacuum - holding the scene for the drop'); }
       } else if (ev === 'breakdown') {
-        if (this.S.auto && this.b >= this.hold) { const fl = this.flavor === 'peak' ? this.chooseFlavor(false) : this.flavor; this.fade(this.make('calm', fl), (fl === 'psy' ? 16 : 8) * P.blendK, 'liquid'); }
+        if (this.auto && this.b >= this.hold) { const fl = this.flavor === 'peak' ? this.chooseFlavor(false) : this.flavor; this.fade(this.make('calm', fl), (fl === 'psy' ? 16 : 8) * P.blendK, 'liquid'); }
         this.note('BREAKDOWN');
       } else if (ev === 'return') {
         if (!this.blackout) this.mGate = 1;                                            // punch back in
         const qd = F.lastQuietDur || 0;
         if (qd > 2.5) this.onChange({ kind: 'track_change', mag: 3, src: 'local' });
-        else if (this.S.auto) this.triggerDrop(true, 'music back after ' + qd.toFixed(1) + ' s stop');
+        else if (this.auto) this.triggerDrop(true, 'music back after ' + qd.toFixed(1) + ' s stop');
       } else if (ev === 'change') this.onChange(this.audio.lastChange);
       else if (ev === 'reactor-on') this.note('External reactor: LIVE');
       else if (ev === 'reactor-off') { if (this.S.reactor) this.note('Reactor silent - using in-browser analysis'); }
@@ -504,13 +618,13 @@ export class Director {
     const LY = this.LY, dens = [...sig].filter((x) => x !== '.').length;
     LY.maxD = Math.max(LY.maxD, dens);
     this.note('section (bars): ' + prev + ' -> ' + sig);
-    if (!this.S.auto || this.b < this.hold) return;
+    if (!this.auto || this.b < this.hold) return;
     if (this.b - this.lastNewBeat < this.P.section) return;                          // a section change needs the scene to have run a while
     const mood = dens >= LY.maxD ? 'hard' : dens <= Math.max(1, LY.maxD - 3) ? 'calm' : 'mid';
     if (this.fade(this.make(mood, this.flavor), 4 * this.P.blendK)) this.note('new section: ' + sig + ' (' + mood + ')');
   }
   layersChanged(ins, outs) {
-    if (!this.S.auto || this.b < this.hold) return;
+    if (!this.auto || this.b < this.hold) return;
     const kIn = ins.find((x) => x[0] === 'kick');
     if (kIn && kIn[1] >= 4 && nowS() - this.audio.lastDrop > 16) {                  // the beat was really gone (4+ bars)
       this.audio.lastDrop = nowS(); this.triggerDrop(true, 'kick back after ' + kIn[1] + ' bars'); return;
@@ -521,7 +635,7 @@ export class Director {
       else if (k === 'hat') { this.sparkle = .25; did.push('hats in: sparkle'); }
       else if (k === 'high') { this.sparkle = Math.max(this.sparkle, .15); did.push('highs in: sparkle'); }
       else if (k === 'snare') { rig.snareT = .7; did.push('snare in: sway'); }
-      else if (k === 'mid') { this.pal.set(this.flavor, nowS()); did.push('mids in: colours move'); }
+      else if (k === 'mid') { this.setPal(this.flavor, nowS()); did.push('mids in: colours move'); }
       else if (k === 'lowmid') { rig.setMode(this.B ?? 0, null, 0, false, 8 * this.P.blendK); did.push('pads in: camera drifts to ' + rig.mode); }
       else if (k === 'kick' && away >= 2) { this.punch = Math.max(this.punch, .5); did.push('kick back: punch'); }
     }
@@ -544,7 +658,7 @@ export class Director {
     if (Math.abs(err) > 1) {
       const old = this.B; this.B = target + 32 * Math.ceil((this.B - target) / 32); this.rig.onResync(this.B, old - this.B);
       if (this.trans) this.trans.B0 += this.B - old;
-    } else this.B += err * Math.min(1, dt * 4);
+    } else this.B += err * Math.min(1, dt * 10);                                 // catches the engine's beat corrections in ~0.1 s (main's clock: dt x 12)
     return dt;
   }
 
@@ -566,7 +680,7 @@ export class Director {
   // the patterns change with the pressure: when the sound rushes back into a vacuum, or surges, the form changes
   pressureEvents(F) {
     const CH = this.CH, b = this.b, k = this.S.pressure ?? 1;
-    if (!F.pzEvents || !F.pzEvents.length || k <= 0) return;
+    if (!F.pzEvents || !F.pzEvents.length || k <= 0 || this.follower) return;
     if (CH.lastPz === undefined) CH.lastPz = -99;
     for (const ev of F.pzEvents) {
       if (ev.type === 'vacuum') this.note('vacuum');
@@ -593,12 +707,23 @@ export class Director {
     const dt = this.clock(F, t), A = this.audio.F, CH = this.CH;
     this.dt = dt;
     this.flavorUpdate(dt);
+    if (AE.SMART) { const R = this.audio.reactor, rx = R && R.fresh && R.fresh(t) ? R.latest : null; AE.SMART.update(A, dt, rx); }
+    if (!this.follower) {
+      if (TRY.has('drops') && AE.MUSICSTUDY) try { AE.MUSICSTUDY.frame(A, dt, this.audio); } catch (e) {}
+      if (TRY.has('stems')) {
+        const H = CH.lowHist || (CH.lowHist = []);                                // the live low end, last 30 s (stems veto)
+        if (!H.length || t - H[H.length - 1][0] > .05) H.push([t, A.bass || 0]); while (H.length && t - H[0][0] > 30) H.shift();
+        if (CH.fastDropT > 0 && t - CH.fastDropT > 4) { this.note('stems: did NOT confirm the drop at ' + CH.fastDropSrc); CH.fastDropT = -1e9; }
+      }
+    }
     this.handleEvents();
     if (!this.trans && this.q && this.b >= this.q.beat) { const q = this.q; this.q = null; this._start(q); }
     this.layersTick(dt);
     F.flavor = this.flavor;
     // hype: the drop sets it, it fades over ~25 s; a build lifts it
-    const hT = Math.max(Math.exp(-(t - CH.hypeT) / 25) * CH.hypeMag, .7 * (A.build || 0));
+    let hT = Math.max(Math.exp(-(t - CH.hypeT) / 25) * CH.hypeMag, .7 * (A.build || 0));
+    if (CH.dipOn && t - (CH.dipT || 0) < 20) hT *= .45;                                                  // ?try=classic downhill: ease off
+    if (CH.backT) hT = Math.max(hT, (.55 + .4 * (CH.backK || .5)) * Math.exp(-(t - CH.backT) / 10));    // pick-up: back up
     this.hype += (hT - this.hype) * (1 - Math.exp(-dt / (hT > this.hype ? .05 : 1.5)));
     this.eSlow += (clamp(F.energy) - this.eSlow) * (1 - Math.exp(-dt / 4));
     this.punch *= Math.exp(-dt * 4); this.flash *= Math.exp(-dt * 8); this.sparkle *= Math.exp(-dt / 20);
@@ -606,7 +731,8 @@ export class Director {
     const q = A.quiet || 0, mT = this.blackout ? 0 : q > 5 ? .15 : q > .8 ? 0 : 1;
     this.mGate += (mT - this.mGate) * (1 - Math.exp(-dt / (this.blackout ? .25 : mT < this.mGate ? .3 : .06)));
     const I = this.S.intensity;
-    let master = this.mGate * this.S.bright * (1 + 1.2 * this.flash) * (.7 + .3 * clamp(F.level * 1.6 + .25));
+    const fk = this.cur.constructor.ownDrop || (this.trans && this.trans.w.constructor.ownDrop) ? .2 : 1;   // worlds that stage their own drop: no white-out
+    let master = this.mGate * this.S.bright * (1 + 1.2 * this.flash * fk) * (.7 + .3 * clamp(F.level * 1.6 + .25));
     master *= 1 + ((.04 + .12 * this.hype) * F.kick_env + this.sparkle * F.hat_env) * I;   // the kick thumps a little (more near drops)
     this.rig.motion = this.S.motion;
     this.rig.fpv = this.S.fpv !== false; this.rig.dives = this.S.dives !== false;
@@ -623,12 +749,13 @@ export class Director {
     // ---- both worlds live during the blend
     T.k = this.forceK ?? clamp((this.B - T.B0) / T.beats);                // forceK: test hook (?to=N&tk=0.5)
     const e = smooth(T.k), Aw = this.cur, Bw = T.w;
-    const mA = T.mode === 'morph' ? master * (1 - smooth(clamp(T.k / .65))) : master;          // overlapping fades:
-    const mB = T.mode === 'morph' ? master * smooth(clamp((T.k - .35) / .65)) : master;       // never a dark gap
+    const fadeX = T.mode === 'morph' || this.xr;                    // VR has no screen-space blends: always cross-fade
+    const mA = fadeX ? master * (1 - smooth(clamp(T.k / .65))) : master;          // overlapping fades:
+    const mB = fadeX ? master * smooth(clamp((T.k - .35) / .65)) : master;       // never a dark gap
     this.master = mA; Aw.setMaster(mA); Aw.update(F, this, t);
     this.master = mB; Bw.setMaster(mB); Bw.update(F, this, t);
     this.master = master;
-    if (!T.mode) T.mode = pairMode(Aw, Bw, this.eSlow);
+    if (!T.mode) { T.mode = pairMode(Aw, Bw, this.eSlow, { xr: this.xr, hype: this.hype, state: F.state }); this.note('morph: ' + T.mode); }
     this.rig.pose(Aw.stage, this.camA, Aw); this.rig.pose(Bw.stage, this.camB, Bw);
     blendCam(this.cam, this.camA, this.camB, e);
     this.enclosureStep(F, t, master);
@@ -642,11 +769,17 @@ export class Director {
 //   centred object -> object    : the registration morph, sometimes the 3D particle morph (both are framed alike, so the
 //                                 camera blend between the two framings stays sensible)
 //   fly-through <-> orbit       : screen space only (registration morph / liquid) - no camera travel between the framings
-export function pairMode(A, B, energy = .5) {
-  const ka = A.stage && A.stage.kind, kb = B.stage && B.stage.kind, hot = clamp((energy - .35) / .5);
-  const W = ka === 'fly' && kb === 'fly' ? [['zoom', .55], ['register', .45]]
-    : ka === 'orbit' && kb === 'orbit' ? [['register', .55], ['morph', .25], ['luma', .1 + .1 * (1 - hot)]]
-    : [['register', .7], ['liquid', .3]];
+// THE MUSIC PICKS THE MORPH (random, weighted by the moment): calm / breakdown -> slow liquid and registration morphs;
+// a normal groove -> mostly the registration morph (shapes transform into each other) and the 3D particle morph;
+// hot (energy, hype after a drop, a drop) -> mostly the 3D PARTICLE MORPH (the world dissolves into streaks that fly and
+// re-form as the next one). VR has no screen-space passes: there it is always the 3D particle morph.
+export function pairMode(A, B, energy = .5, m = {}) {
+  if (m.xr) return 'morph';
+  const ka = A.stage && A.stage.kind, kb = B.stage && B.stage.kind, hot = clamp(Math.max((energy - .35) / .5, m.hype || 0, m.state === 'drop' ? 1 : 0));
+  const calm = m.state === 'breakdown' ? 1 : clamp((.45 - energy) / .3);
+  const W = ka === 'fly' && kb === 'fly' ? [['zoom', .35 + .4 * hot], ['register', .45], ['morph', .2 + .3 * hot]]
+    : ka === 'orbit' && kb === 'orbit' ? [['register', .5 - .25 * hot], ['morph', .3 + .6 * hot], ['liquid', .05 + .4 * calm], ['luma', .05 + .1 * calm]]
+    : [['register', .55], ['morph', .15 + .35 * hot], ['liquid', .15 + .3 * calm]];
   let r = Math.random() * W.reduce((a, x) => a + x[1], 0); for (const [m, w] of W) { r -= w; if (r <= 0) return m; } return 'register';
 }
 function blendCam(out, a, b, e) {
